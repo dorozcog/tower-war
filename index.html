@@ -155,6 +155,11 @@
     .bg-emerald-600 { background-color: #059669; }
     .bg-emerald-600\/20 { background-color: rgba(5, 150, 105, 0.2); }
     .bg-purple-500 { background-color: #a855f7; }
+    .bg-emerald-500 { background-color: #10b981; }
+    .bg-orange-500 { background-color: #f97316; }
+    .bg-pink-500 { background-color: #ec4899; }
+    .bg-teal-500 { background-color: #14b8a6; }
+
     .bg-red-500 { background-color: #ef4444; }
     .bg-red-600 { background-color: #dc2626; }
     .bg-sky-400 { background-color: #38bdf8; }
@@ -317,6 +322,10 @@
         <div id="dom-red" class="h-full bg-red-500 transition-all duration-300" style="width:33%"></div>
         <div id="dom-yellow" class="h-full bg-amber-500 transition-all duration-300" style="width:0%"></div>
         <div id="dom-purple" class="h-full bg-purple-500 transition-all duration-300" style="width:0%"></div>
+        <div id="dom-emerald" class="h-full bg-emerald-500 transition-all duration-300" style="width:0%"></div>
+        <div id="dom-orange" class="h-full bg-orange-500 transition-all duration-300" style="width:0%"></div>
+        <div id="dom-pink" class="h-full bg-pink-500 transition-all duration-300" style="width:0%"></div>
+        <div id="dom-teal" class="h-full bg-teal-500 transition-all duration-300" style="width:0%"></div>
       </div>
       <div class="flex items-center justify-between w-full text-xs text-[var(--muted-foreground)] font-mono tabular-nums">
         <span id="hud-timer">00:00</span>
@@ -491,6 +500,7 @@
                   <option value="small">Small (10 Towers · Fast)</option>
                   <option value="medium" selected>Medium (14 Towers · Rich)</option>
                   <option value="large">Large (18 Towers · Massive)</option>
+                  <option value="massive">Epic (22 Towers · Grand War)</option>
                 </select>
               </div>
               <div class="p-3 rounded-xl bg-[var(--secondary)] border border-[var(--border)] space-y-1.5">
@@ -499,6 +509,10 @@
                   <option value="1">1 Rival (Blue vs Red)</option>
                   <option value="2" selected>2 Rivals (3-Way War)</option>
                   <option value="3">3 Rivals (4-Way Chaos)</option>
+                  <option value="4">4 Rivals (5-Way Battle)</option>
+                  <option value="5">5 Rivals (6-Way War)</option>
+                  <option value="6">6 Rivals (7-Way Mega War)</option>
+                  <option value="7">7 Rivals (All 8 Teams!)</option>
                 </select>
               </div>
               <div class="p-3 rounded-xl bg-[var(--secondary)] border border-[var(--border)] space-y-1.5">
@@ -610,11 +624,18 @@
       </div>
 
       <!-- Legend (wide screens) -->
-      <div class="hidden lg:flex items-center gap-3 text-xs text-[var(--muted-foreground)] shrink-0">
+      <div class="hidden lg:flex items-center gap-2 text-xs text-[var(--muted-foreground)] shrink-0">
         <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-blue-500 inline-block"></span>You</span>
-        <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-red-500 inline-block"></span>Red</span>
-        <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-amber-500 inline-block"></span>Gold</span>
-        <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-purple-500 inline-block"></span>Shadow</span>
+        <span class="flex items-center gap-1" title="7 AI Teams: Red, Gold, Shadow, Jade, Orange, Pink, Teal">
+          <span class="w-2 h-2 rounded-full bg-red-500 inline-block"></span>
+          <span class="w-2 h-2 rounded-full bg-amber-500 inline-block"></span>
+          <span class="w-2 h-2 rounded-full bg-purple-500 inline-block"></span>
+          <span class="w-2 h-2 rounded-full bg-emerald-500 inline-block"></span>
+          <span class="w-2 h-2 rounded-full bg-orange-500 inline-block"></span>
+          <span class="w-2 h-2 rounded-full bg-pink-500 inline-block"></span>
+          <span class="w-2 h-2 rounded-full bg-teal-500 inline-block"></span>
+          <span>AI Teams</span>
+        </span>
       </div>
     </div>
 
@@ -627,17 +648,21 @@
         <button data-tool="erase" class="bld-tool-btn px-2.5 py-1.5 rounded-lg bg-[var(--secondary)] border border-[var(--border)] font-semibold">Erase</button>
       </div>
 
-      <!-- Team Selector -->
-      <div class="flex items-center gap-1" id="bld-teams">
-        <button data-team="blue" class="bld-team-btn px-2 py-1 rounded-lg bg-blue-600 text-white font-bold">Blue</button>
-        <button data-team="neutral" class="bld-team-btn px-2 py-1 rounded-lg bg-[var(--secondary)] border border-[var(--border)] font-semibold">Grey</button>
-        <button data-team="red" class="bld-team-btn px-2 py-1 rounded-lg bg-[var(--secondary)] border border-[var(--border)] font-semibold">Red AI</button>
-        <button data-team="yellow" class="bld-team-btn px-2 py-1 rounded-lg bg-[var(--secondary)] border border-[var(--border)] font-semibold">Gold AI</button>
-        <button data-team="purple" class="bld-team-btn px-2 py-1 rounded-lg bg-[var(--secondary)] border border-[var(--border)] font-semibold">Shadow AI</button>
+      <!-- Team Selector (Blue, Grey + 7 AI Team Colors!) -->
+      <div class="flex flex-wrap items-center gap-1" id="bld-teams">
+        <button data-team="blue" class="bld-team-btn px-2 py-1 rounded-lg bg-blue-600 text-white font-bold flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-blue-500 inline-block"></span>Blue</button>
+        <button data-team="neutral" class="bld-team-btn px-2 py-1 rounded-lg bg-[var(--secondary)] border border-[var(--border)] font-semibold flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-slate-400 inline-block"></span>Grey</button>
+        <button data-team="red" class="bld-team-btn px-2 py-1 rounded-lg bg-[var(--secondary)] border border-[var(--border)] font-semibold flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-red-500 inline-block"></span>Red</button>
+        <button data-team="yellow" class="bld-team-btn px-2 py-1 rounded-lg bg-[var(--secondary)] border border-[var(--border)] font-semibold flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-amber-500 inline-block"></span>Gold</button>
+        <button data-team="purple" class="bld-team-btn px-2 py-1 rounded-lg bg-[var(--secondary)] border border-[var(--border)] font-semibold flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-purple-500 inline-block"></span>Shadow</button>
+        <button data-team="emerald" class="bld-team-btn px-2 py-1 rounded-lg bg-[var(--secondary)] border border-[var(--border)] font-semibold flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-emerald-500 inline-block"></span>Jade</button>
+        <button data-team="orange" class="bld-team-btn px-2 py-1 rounded-lg bg-[var(--secondary)] border border-[var(--border)] font-semibold flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-orange-500 inline-block"></span>Orange</button>
+        <button data-team="pink" class="bld-team-btn px-2 py-1 rounded-lg bg-[var(--secondary)] border border-[var(--border)] font-semibold flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-pink-500 inline-block"></span>Pink</button>
+        <button data-team="teal" class="bld-team-btn px-2 py-1 rounded-lg bg-[var(--secondary)] border border-[var(--border)] font-semibold flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-teal-500 inline-block"></span>Teal</button>
       </div>
 
       <!-- Tower Type Selector -->
-      <div class="flex items-center gap-1" id="bld-types">
+      <div class="flex flex-wrap items-center gap-1" id="bld-types">
         <button data-type="barracks" class="bld-type-btn px-2 py-1 rounded-lg bg-blue-600 text-white font-bold">Barracks</button>
         <button data-type="tank" class="bld-type-btn px-2 py-1 rounded-lg bg-[var(--secondary)] border border-[var(--border)] font-semibold">Tank (T)</button>
         <button data-type="artillery" class="bld-type-btn px-2 py-1 rounded-lg bg-[var(--secondary)] border border-[var(--border)] font-semibold">Artillery (A)</button>
@@ -664,12 +689,17 @@
      1. CONSTANTS, BIOMES, FACTIONS, 6 TOWER CLASSES & 12 DENSE SOUTH-TO-NORTH MAPS
      ============================================================================ */
   const MAX_TROOPS = 65;
+  const AI_FACTIONS = ['red', 'yellow', 'purple', 'emerald', 'orange', 'pink', 'teal'];
   const FACTIONS = {
-    neutral: { name: 'Neutral',       light: '#cbd5e1', main: '#94a3b8', dark: '#64748b', deep: '#334155', glow: 'rgba(148,163,184,0.34)', text: '#f8fafc' },
-    blue:    { name: 'Blue Alliance', light: '#60a5fa', main: '#2563eb', dark: '#1d4ed8', deep: '#1e3a8a', glow: 'rgba(59,130,246,0.48)',  text: '#ffffff' },
-    red:     { name: 'Red Legion',    light: '#f87171', main: '#dc2626', dark: '#b91c1c', deep: '#7f1d1d', glow: 'rgba(239,68,68,0.46)',   text: '#ffffff' },
-    yellow:  { name: 'Gold Vanguard', light: '#fbbf24', main: '#d97706', dark: '#b45309', deep: '#78350f', glow: 'rgba(245,158,11,0.46)',  text: '#ffffff' },
-    purple:  { name: 'Shadow Corps',  light: '#c084fc', main: '#9333ea', dark: '#7e22ce', deep: '#581c87', glow: 'rgba(168,85,247,0.46)',  text: '#ffffff' }
+    neutral: { name: 'Neutral',         light: '#cbd5e1', main: '#94a3b8', dark: '#64748b', deep: '#334155', glow: 'rgba(148,163,184,0.34)', courtyard: 'rgba(148,163,184,0.34)', text: '#f8fafc' },
+    blue:    { name: 'Blue Alliance',   light: '#60a5fa', main: '#2563eb', dark: '#1d4ed8', deep: '#1e3a8a', glow: 'rgba(59,130,246,0.48)',  courtyard: 'rgba(37,99,235,0.52)',   text: '#ffffff' },
+    red:     { name: 'Red Legion',      light: '#f87171', main: '#dc2626', dark: '#b91c1c', deep: '#7f1d1d', glow: 'rgba(239,68,68,0.46)',   courtyard: 'rgba(220,38,38,0.42)',   text: '#ffffff' },
+    yellow:  { name: 'Gold Vanguard',   light: '#fbbf24', main: '#d97706', dark: '#b45309', deep: '#78350f', glow: 'rgba(245,158,11,0.46)',  courtyard: 'rgba(217,119,6,0.42)',   text: '#ffffff' },
+    purple:  { name: 'Shadow Corps',    light: '#c084fc', main: '#9333ea', dark: '#7e22ce', deep: '#581c87', glow: 'rgba(168,85,247,0.46)',  courtyard: 'rgba(147,51,234,0.42)',  text: '#ffffff' },
+    emerald: { name: 'Jade Militia',    light: '#4ade80', main: '#16a34a', dark: '#15803d', deep: '#14532d', glow: 'rgba(34,197,94,0.46)',   courtyard: 'rgba(22,163,74,0.42)',   text: '#ffffff' },
+    orange:  { name: 'Ember Syndicate', light: '#fb923c', main: '#ea580c', dark: '#c2410c', deep: '#7c2d12', glow: 'rgba(249,115,22,0.46)',  courtyard: 'rgba(234,88,12,0.42)',   text: '#ffffff' },
+    pink:    { name: 'Crimson Rose',    light: '#f472b6', main: '#db2777', dark: '#be185d', deep: '#831843', glow: 'rgba(236,72,153,0.46)',  courtyard: 'rgba(219,39,119,0.42)',  text: '#ffffff' },
+    teal:    { name: 'Cyber Tide',      light: '#2dd4bf', main: '#0d9488', dark: '#0f766e', deep: '#134e4a', glow: 'rgba(20,184,166,0.46)',  courtyard: 'rgba(13,148,136,0.42)',  text: '#ffffff' }
   };
 
   const BIOMES = {
@@ -1349,6 +1379,7 @@
     aiTimers: {},
     shake: 0,
     result: null,
+    allAisDefeatedAnnounced: false,
     tutorialDismissed: false,
     builder: {
       active: false,
@@ -1750,7 +1781,7 @@
     for (const f of state.fortresses) prevByFac[f.faction] = f;
 
     const next = [];
-    for (const fac of ['blue', 'red', 'yellow', 'purple']) {
+    for (const fac of ['blue', ...AI_FACTIONS]) {
       const f = buildFortressForFaction(fac);
       if (f) {
         next.push(f);
@@ -1812,15 +1843,16 @@
 
   function generateSkirmishConfig() {
     const size = document.getElementById('sk-size').value;
-    const enemyCount = parseInt(document.getElementById('sk-enemies').value, 10);
+    const enemyCount = Math.min(AI_FACTIONS.length, Math.max(1, parseInt(document.getElementById('sk-enemies').value, 10) || 2));
     const diff = document.getElementById('sk-diff').value;
     let biomeKey = document.getElementById('sk-biome').value;
     const biomeKeys = Object.keys(BIOMES);
     if (biomeKey === 'random') biomeKey = biomeKeys[Math.floor(Math.random() * biomeKeys.length)];
 
-    const totalTowers = size === 'small' ? 10 : size === 'medium' ? 14 : 18;
+    const baseTowers = size === 'small' ? 10 : size === 'medium' ? 14 : size === 'large' ? 18 : 22;
+    const totalTowers = Math.max(baseTowers, enemyCount + 6);
     const aiSpeed = diff === 'easy' ? 2.25 : diff === 'normal' ? 1.6 : 1.22;
-    const reward = (size === 'small' ? 130 : size === 'medium' ? 190 : 260) + enemyCount * 40 + (diff === 'hard' ? 70 : 0);
+    const reward = (size === 'small' ? 130 : size === 'medium' ? 190 : size === 'large' ? 260 : 340) + enemyCount * 45 + (diff === 'hard' ? 70 : 0);
 
     // Blue always spawns in the foreground bottom center (looking behind your tower forward!)
     const towers = [
@@ -1829,8 +1861,12 @@
 
     const enemyAnchors = [
       { x: 0.50, y: 0.12, faction: 'red' },
-      { x: 0.86, y: 0.24, faction: 'yellow' },
-      { x: 0.14, y: 0.24, faction: 'purple' }
+      { x: 0.86, y: 0.22, faction: 'yellow' },
+      { x: 0.14, y: 0.22, faction: 'purple' },
+      { x: 0.88, y: 0.54, faction: 'emerald' },
+      { x: 0.12, y: 0.54, faction: 'orange' },
+      { x: 0.72, y: 0.13, faction: 'pink' },
+      { x: 0.28, y: 0.13, faction: 'teal' }
     ];
     for (let i = 0; i < enemyCount; i++) {
       const a = enemyAnchors[i];
@@ -1845,8 +1881,8 @@
 
     const typesPool = ['barracks', 'barracks', 'tank', 'artillery', 'bunker', 'airfield', 'tesla'];
     let attempts = 0;
-    const minDist = totalTowers >= 16 ? 0.145 : 0.165;
-    while (towers.length < totalTowers && attempts < 600) {
+    const minDist = totalTowers >= 20 ? 0.132 : totalTowers >= 16 ? 0.145 : 0.165;
+    while (towers.length < totalTowers && attempts < 700) {
       attempts++;
       const nx = 0.12 + Math.random() * 0.76;
       const ny = 0.14 + Math.random() * 0.74;
@@ -1880,7 +1916,7 @@
       name: `Skirmish · ${BIOMES[biomeKey].name}`,
       biome: biomeKey,
       aiSpeed,
-      parTime: size === 'small' ? 65 : size === 'medium' ? 90 : 120,
+      parTime: size === 'small' ? 65 : size === 'medium' ? 90 : size === 'large' ? 120 : 145,
       reward,
       tutorial: '',
       towers,
@@ -1889,28 +1925,37 @@
     };
   }
 
+  function makeDefaultAiTimers() {
+    const timers = {};
+    AI_FACTIONS.forEach((fac, idx) => { timers[fac] = 4.2 + idx * 0.55; });
+    return timers;
+  }
+
   function loadLevel(config, mode = 'campaign') {
     clearLiveMatch();
     state.mode = mode;
 
-    // Level 2 (Twin Bridges) sometimes spawns extra rival teams (Red + Gold, or Red + Gold + Shadow)!
+    // Level 2 (Twin Bridges) sometimes spawns extra rival teams across our vibrant AI colors!
     let activeConfig = config;
     if (mode === 'campaign' && config.id === 2) {
       const towersCopy = config.towers.map(t => ({ ...t }));
       const roll = Math.random();
       let extraTutorial = config.tutorial;
-      if (roll < 0.45) {
+      if (roll < 0.38) {
         // 3-Team Battle: Blue vs Red & Gold!
-        towersCopy[6].faction = 'red';    towersCopy[6].troops = 14;
-        towersCopy[7].faction = 'yellow'; towersCopy[7].troops = 14;
+        towersCopy[6].faction = 'red';     towersCopy[6].troops = 14;
+        towersCopy[7].faction = 'yellow';  towersCopy[7].troops = 14;
         towersCopy[8].faction = 'neutral'; towersCopy[8].troops = 7;
-        extraTutorial = 'Multi-Team Battle! Red & Gold both entered Twin Bridges — enclose 3+ towers (including T!) for a Fortress + Siege Cannon!';
-      } else if (roll < 0.68) {
-        // 4-Team Chaos: Blue vs Red, Gold & Shadow!
-        towersCopy[6].faction = 'purple'; towersCopy[6].troops = 12;
-        towersCopy[7].faction = 'yellow'; towersCopy[7].troops = 12;
-        towersCopy[8].faction = 'red';    towersCopy[8].troops = 14;
-        extraTutorial = '4-Team Surprise! Red, Gold & Shadow are clashing on Twin Bridges — build a Fortress around the T tower to dominate!';
+        extraTutorial = 'Multi-Team Battle! Red & Gold both entered Twin Bridges — destroy all AIs and claim every tower to win!';
+      } else if (roll < 0.72) {
+        // 4-Team Chaos using vibrant colors!
+        const pool = ['purple', 'emerald', 'orange', 'pink', 'teal'];
+        const pick1 = pool[Math.floor(Math.random() * pool.length)];
+        const pick2 = pool.filter(c => c !== pick1)[Math.floor(Math.random() * (pool.length - 1))];
+        towersCopy[6].faction = pick1; towersCopy[6].troops = 12;
+        towersCopy[7].faction = pick2; towersCopy[7].troops = 12;
+        towersCopy[8].faction = 'red'; towersCopy[8].troops = 14;
+        extraTutorial = `4-Team Surprise! Red, ${FACTIONS[pick1].name.split(' ')[0]} & ${FACTIONS[pick2].name.split(' ')[0]} are clashing — build a Fortress around the T tower to dominate!`;
       }
       activeConfig = { ...config, towers: towersCopy, tutorial: extraTutorial };
     }
@@ -1939,6 +1984,7 @@
     state.activeBooster = null;
     state.shake = 0;
     state.result = null;
+    state.allAisDefeatedAnnounced = false;
     state.tutorialDismissed = false;
     state.pointer.down = false;
     state.pointer.mode = null;
@@ -1993,7 +2039,7 @@
     recomputeFortresses(false);
 
     // Give the player a comfortable opening head start before AI begins expanding
-    state.aiTimers = { red: 4.2, yellow: 4.9, purple: 5.6 };
+    state.aiTimers = makeDefaultAiTimers();
 
     const prefix = mode === 'campaign' ? `Level ${activeConfig.id} · ` : (mode === 'custom' ? 'Custom · ' : '');
     document.getElementById('hud-level-title').textContent = `${prefix}${activeConfig.name}`;
@@ -2247,7 +2293,7 @@
      9. RELAXED & FAIR AI COMMANDER
      ============================================================================ */
   function updateAI(dt) {
-    const aiFactions = ['red', 'yellow', 'purple'];
+    const aiFactions = AI_FACTIONS;
     const baseInterval = (state.levelConfig?.aiSpeed || 2.2) * 2.35;
 
     for (const fac of aiFactions) {
@@ -2760,10 +2806,19 @@
     const blueTowers = state.towers.filter(t => t.faction === 'blue').length;
     const blueUnits = state.units.filter(u => u.faction === 'blue').length;
     const enemyTowers = state.towers.filter(t => t.faction !== 'blue' && t.faction !== 'neutral').length;
+    const neutralTowers = state.towers.filter(t => t.faction === 'neutral').length;
     const enemyUnits = state.units.filter(u => u.faction !== 'blue').length;
 
-    if (enemyTowers === 0 && enemyUnits === 0) triggerEnd('victory');
-    else if (blueTowers === 0 && blueUnits === 0) triggerEnd('defeat');
+    // Game only ends in victory when ALL AIs are destroyed AND EVERY tower on the map has been claimed!
+    if (enemyTowers === 0 && enemyUnits === 0 && neutralTowers === 0) {
+      triggerEnd('victory');
+    } else if (enemyTowers === 0 && enemyUnits === 0 && neutralTowers > 0 && !state.allAisDefeatedAnnounced) {
+      state.allAisDefeatedAnnounced = true;
+      addFloatText(viewW * 0.5, viewH * 0.34, `AIs DESTROYED! CLAIM ${neutralTowers} REMAINING TOWER${neutralTowers === 1 ? '' : 'S'}!`, '#fde047');
+      SFX.surge();
+    } else if (blueTowers === 0 && blueUnits === 0) {
+      triggerEnd('defeat');
+    }
   }
 
   function triggerEnd(outcome) {
@@ -2806,10 +2861,10 @@
 
       titleEl.textContent = 'VICTORY!';
       subEl.textContent = state.mode === 'campaign'
-        ? `${state.levelConfig.name} conquered!`
+        ? `${state.levelConfig.name} — 100% of towers claimed!`
         : state.mode === 'custom'
-          ? 'Custom stage conquered!'
-          : 'Skirmish arena secured!';
+          ? 'Custom stage 100% conquered!'
+          : 'All AIs destroyed & every tower claimed!';
       badgeEl.textContent = '★';
       badgeEl.className = 'inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-blue-600 text-white text-2xl font-black shadow-md mx-auto';
       starsEl.innerHTML = [1, 2, 3].map(n =>
@@ -2883,7 +2938,7 @@
   function drawFortressBases() {
     const now = performance.now() / 1000;
     for (const f of state.fortresses) {
-      const fac = FACTIONS[f.faction];
+      const fac = FACTIONS[f.faction] || FACTIONS.neutral;
       const verts = f.vertices.map(v => project(v.nx, v.ny));
       if (verts.length < 3) continue;
 
@@ -2894,13 +2949,7 @@
       for (let i = 1; i < verts.length; i++) ctx.lineTo(verts[i].x, verts[i].y);
       ctx.closePath();
 
-      ctx.fillStyle = f.faction === 'blue'
-        ? 'rgba(37, 99, 235, 0.52)'
-        : f.faction === 'red'
-          ? 'rgba(220, 38, 38, 0.42)'
-          : f.faction === 'yellow'
-            ? 'rgba(217, 119, 6, 0.42)'
-            : 'rgba(147, 51, 234, 0.42)';
+      ctx.fillStyle = fac.courtyard || 'rgba(37, 99, 235, 0.52)';
       ctx.fill();
 
       // Sunlit radial courtyard glow + crisp diagonal stone tile grid clipped inside the fortress
@@ -4528,8 +4577,8 @@
     document.querySelectorAll('.bld-team-btn').forEach(btn => {
       const active = btn.dataset.team === b.team;
       btn.className = active
-        ? 'bld-team-btn px-2 py-1 rounded-lg bg-blue-600 text-white font-bold'
-        : 'bld-team-btn px-2 py-1 rounded-lg bg-[var(--secondary)] border border-[var(--border)] font-semibold';
+        ? 'bld-team-btn px-2 py-1 rounded-lg bg-blue-600 text-white font-bold flex items-center gap-1'
+        : 'bld-team-btn px-2 py-1 rounded-lg bg-[var(--secondary)] border border-[var(--border)] font-semibold flex items-center gap-1';
     });
     document.querySelectorAll('.bld-type-btn').forEach(btn => {
       const active = btn.dataset.type === b.type;
@@ -4994,16 +5043,19 @@
     document.getElementById('hud-timer').textContent = timeStr;
     document.getElementById('hud-timer-mobile').textContent = timeStr;
 
-    const totals = { blue: 0, neutral: 0, red: 0, yellow: 0, purple: 0 };
-    for (const t of state.towers) totals[t.faction] += Math.max(1, t.troops);
-    for (const u of state.units) totals[u.faction] += u.power;
-    const sum = Math.max(1, totals.blue + totals.neutral + totals.red + totals.yellow + totals.purple);
+    const allFacs = ['blue', 'neutral', ...AI_FACTIONS];
+    const totals = {};
+    for (const fac of allFacs) totals[fac] = 0;
+    for (const t of state.towers) totals[t.faction] = (totals[t.faction] || 0) + Math.max(1, t.troops);
+    for (const u of state.units) totals[u.faction] = (totals[u.faction] || 0) + u.power;
+    let sum = 0;
+    for (const fac of allFacs) sum += totals[fac];
+    sum = Math.max(1, sum);
 
-    document.getElementById('dom-blue').style.width = `${(totals.blue / sum) * 100}%`;
-    document.getElementById('dom-neutral').style.width = `${(totals.neutral / sum) * 100}%`;
-    document.getElementById('dom-red').style.width = `${(totals.red / sum) * 100}%`;
-    document.getElementById('dom-yellow').style.width = `${(totals.yellow / sum) * 100}%`;
-    document.getElementById('dom-purple').style.width = `${(totals.purple / sum) * 100}%`;
+    for (const fac of allFacs) {
+      const el = document.getElementById(`dom-${fac}`);
+      if (el) el.style.width = `${(totals[fac] / sum) * 100}%`;
+    }
 
     const blueSum = Math.floor(totals.blue);
     document.getElementById('hud-troops-count').textContent = `Blue: ${blueSum}`;
@@ -5486,9 +5538,10 @@
       state.energy = snap.energy ?? 50;
       state.overdriveTimer = snap.overdriveTimer || 0;
       state.activeBooster = null;
-      state.aiTimers = snap.aiTimers || { red: 4.2, yellow: 4.9, purple: 5.6 };
+      state.aiTimers = { ...makeDefaultAiTimers(), ...(snap.aiTimers || {}) };
       state.shake = 0;
       state.result = null;
+      state.allAisDefeatedAnnounced = false;
       state.tutorialDismissed = true;
       nextId = Math.max(nextId, (snap.nextId || 100) + 1);
       state.decors = generateDecorations(state.towers, state.walls);
