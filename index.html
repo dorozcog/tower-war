@@ -532,7 +532,7 @@
               </div>
               <div class="p-3 rounded-xl bg-[var(--secondary)] border border-[var(--border)] space-y-1">
                 <div class="font-bold text-sm">2. Blue Fortresses, Houses &amp; Siege Cannon</div>
-                <p class="text-[var(--muted-foreground)]">Own <strong>3+ towers forming a closed shape</strong> that can send people between them: the whole interior <strong>turns Blue</strong>, stone castle walls rise, and <strong>village houses</strong> appear (+20% defense, bonus troops &amp; coin taxes!). Include a <strong>T</strong> tower for a half-map <strong>Siege Cannon</strong>!</p>
+                <p class="text-[var(--muted-foreground)]">Own <strong>3+ towers</strong> to raise a Fortress connecting <strong>all of your team's towers</strong> with stone castle walls: the whole interior <strong>turns Blue</strong> and <strong>village houses</strong> appear (+20% defense, faster growth &amp; coin taxes!). Include a <strong>T</strong> tower for a half-map <strong>Siege Cannon</strong>!</p>
               </div>
               <div class="p-3 rounded-xl bg-[var(--secondary)] border border-[var(--border)] space-y-1">
                 <div class="font-bold text-sm">3. All 6 Tower Classes</div>
@@ -1554,46 +1554,12 @@
     return inside;
   }
 
-  function isHullUnobstructed(poly) {
-    if (poly.length < 3 || polygonArea(poly) < 0.008) return false;
-    for (let i = 0; i < poly.length; i++) {
-      if (!canConnectRail(poly[i], poly[(i + 1) % poly.length])) return false;
-    }
-    return true;
-  }
-
   function findBestFortressPolygon(owned) {
     if (owned.length < 3) return null;
-    // Fast path: full convex hull can be connected with troop rails
+    // Always span ALL of this team's towers so the fort encloses every single tower on the team
     const fullHull = computeConvexHull(owned);
-    if (isHullUnobstructed(fullHull)) return fullHull;
-
-    // Fallback when a barricade wall cuts across the full set:
-    // Find the largest-area rail-connectable triangle and greedily expand it!
-    let bestTri = null;
-    let bestArea = 0.008;
-    for (let i = 0; i < owned.length; i++) {
-      for (let j = i + 1; j < owned.length; j++) {
-        if (!canConnectRail(owned[i], owned[j])) continue;
-        for (let k = j + 1; k < owned.length; k++) {
-          if (!canConnectRail(owned[j], owned[k]) || !canConnectRail(owned[k], owned[i])) continue;
-          const tri = computeConvexHull([owned[i], owned[j], owned[k]]);
-          const area = polygonArea(tri);
-          if (area > bestArea) { bestArea = area; bestTri = tri; }
-        }
-      }
-    }
-    if (!bestTri) return null;
-
-    let currentSet = bestTri.slice();
-    for (const candidate of owned) {
-      if (currentSet.some(t => t.id === candidate.id)) continue;
-      const nextHull = computeConvexHull(currentSet.concat([candidate]));
-      if (isHullUnobstructed(nextHull)) {
-        currentSet = nextHull;
-      }
-    }
-    return currentSet;
+    if (fullHull.length < 3 || polygonArea(fullHull) < 0.004) return null;
+    return fullHull;
   }
 
   function detectActiveFortressLoop(fort) {
@@ -1642,20 +1608,38 @@
     const poly = findBestFortressPolygon(owned);
     if (!poly) return null;
 
-    // Collect every owned tower on the boundary or inside the enclosed polygon
-    const enclosedIds = new Set(poly.map(t => t.id));
+    // Involve ALL of this team's towers in the fortress!
+    const enclosedIds = new Set(owned.map(t => t.id));
+    const hullIds = new Set(poly.map(t => t.id));
+
+    // Build interior stone wall connections for any team tower sitting inside the outer perimeter
+    // so that EVERY single tower of this team physically connects to the fortress walls!
+    const outerEdgeKeys = new Set();
+    for (let i = 0; i < poly.length; i++) {
+      const a = poly[i], b = poly[(i + 1) % poly.length];
+      outerEdgeKeys.add(`${Math.min(a.id, b.id)}-${Math.max(a.id, b.id)}`);
+    }
+    const innerEdgeKeys = new Set();
+    const innerWalls = [];
     for (const t of owned) {
-      if (enclosedIds.has(t.id) || pointInPolygon(t.nx, t.ny, poly)) {
-        enclosedIds.add(t.id);
+      if (hullIds.has(t.id)) continue;
+      const neighbors = owned
+        .filter(o => o.id !== t.id)
+        .sort((a, b) => Math.hypot(a.nx - t.nx, a.ny - t.ny) - Math.hypot(b.nx - t.nx, b.ny - t.ny))
+        .slice(0, 2);
+      for (const n of neighbors) {
+        const ek = `${Math.min(t.id, n.id)}-${Math.max(t.id, n.id)}`;
+        if (outerEdgeKeys.has(ek) || innerEdgeKeys.has(ek)) continue;
+        innerEdgeKeys.add(ek);
+        innerWalls.push({ a: t, b: n });
       }
     }
 
-    const enclosedTowers = owned.filter(t => enclosedIds.has(t.id));
-    const hasTankTower = enclosedTowers.some(t => t.type === 'tank');
+    const hasTankTower = owned.some(t => t.type === 'tank');
     const centroid = polygonCentroid(poly);
 
-    // Deterministic PRNG keyed to polygon vertex IDs so houses & cannon stay anchored smoothly
-    let seed = poly.reduce((acc, t, idx) => acc + t.id * (idx + 7) * 97, 1337) + (hasTankTower ? 53 : 0);
+    // Deterministic PRNG keyed to all owned tower IDs so houses & cannon stay anchored smoothly
+    let seed = owned.reduce((acc, t, idx) => acc + t.id * (idx + 7) * 97, 1337) + (hasTankTower ? 53 : 0);
     const rand = () => {
       seed = (seed * 16807) % 2147483647;
       return (seed - 1) / 2147483646;
@@ -1667,6 +1651,9 @@
         const a = poly[i], b = poly[(i + 1) % poly.length];
         md = Math.min(md, distToSegment(px, py, a.nx, a.ny, b.nx, b.ny));
       }
+      for (const iw of innerWalls) {
+        md = Math.min(md, distToSegment(px, py, iw.a.nx, iw.a.ny, iw.b.nx, iw.b.ny));
+      }
       return md;
     };
 
@@ -1677,15 +1664,15 @@
       return true;
     };
 
-    // Place the half-battlefield Siege Cannon Tower inside if a 'T' (Tank) tower is part of the fortress
+    // Place the half-battlefield Siege Cannon Tower inside if any 'T' (Tank) tower belongs to the team
     let cannonPos = null;
     if (hasTankTower) {
-      if (pointInPolygon(centroid.nx, centroid.ny, poly) && clearOfTowers(centroid.nx, centroid.ny, 0.062)) {
+      if (pointInPolygon(centroid.nx, centroid.ny, poly) && clearOfTowers(centroid.nx, centroid.ny, 0.062) && minDistToEdges(centroid.nx, centroid.ny) > 0.025) {
         cannonPos = { nx: centroid.nx, ny: centroid.ny };
       } else {
         // Search cleanly around the centroid inside the polygon
         let bestSpot = null, bestClear = -1;
-        for (let r = 0.03; r <= 0.14; r += 0.025) {
+        for (let r = 0.03; r <= 0.18; r += 0.025) {
           for (let a = 0; a < 12; a++) {
             const ang = (Math.PI * 2 * a) / 12;
             const cx = centroid.nx + Math.cos(ang) * r;
@@ -1701,34 +1688,41 @@
       }
     }
 
-    // Place charming miniature village houses inside the fortress walls
+    // Place charming miniature village houses EVENLY across the entire fortress courtyard
     let minX = 1, maxX = 0, minY = 1, maxY = 0;
     for (const v of poly) {
       minX = Math.min(minX, v.nx); maxX = Math.max(maxX, v.nx);
       minY = Math.min(minY, v.ny); maxY = Math.max(maxY, v.ny);
     }
 
-    const houses = [];
-    const step = 0.058;
+    const candidates = [];
+    const step = 0.056;
     for (let gy = minY + 0.025; gy <= maxY - 0.025; gy += step) {
       for (let gx = minX + 0.025; gx <= maxX - 0.025; gx += step) {
-        const hx = gx + (rand() - 0.5) * 0.024;
-        const hy = gy + (rand() - 0.5) * 0.024;
+        const hx = gx + (rand() - 0.5) * 0.022;
+        const hy = gy + (rand() - 0.5) * 0.022;
         if (!pointInPolygon(hx, hy, poly)) continue;
         if (minDistToEdges(hx, hy) < 0.024) continue;
         if (!clearOfTowers(hx, hy, 0.064)) continue;
-        if (cannonPos && Math.hypot(hx - cannonPos.nx, hy - cannonPos.ny) < 0.060) continue;
-        if (houses.some(h => Math.hypot(h.nx - hx, h.ny - hy) < 0.048)) continue;
-        houses.push({
+        if (cannonPos && Math.hypot(hx - cannonPos.nx, hy - cannonPos.ny) < 0.062) continue;
+        candidates.push({
           nx: hx, ny: hy,
           w: 0.85 + rand() * 0.35,
           h: 0.85 + rand() * 0.35,
           hasChimney: rand() < 0.65,
-          phase: rand() * Math.PI * 2
+          phase: rand() * Math.PI * 2,
+          sortKey: rand()
         });
-        if (houses.length >= 9) break;
       }
-      if (houses.length >= 9) break;
+    }
+    candidates.sort((a, b) => a.sortKey - b.sortKey);
+
+    const houses = [];
+    const maxHouses = Math.min(11, Math.max(5, Math.round(polygonArea(poly) * 45)));
+    for (const c of candidates) {
+      if (houses.some(h => Math.hypot(h.nx - c.nx, h.ny - c.ny) < 0.056)) continue;
+      houses.push(c);
+      if (houses.length >= maxHouses) break;
     }
 
     // Guarantee at least 2-3 cozy houses even inside compact triangles
@@ -1745,8 +1739,8 @@
       }
     }
 
-    const key = poly.map(t => t.id).sort((a, b) => a - b).join('-') + (hasTankTower ? ':T' : '');
-    const fort = { faction: fac, key, vertices: poly, enclosedIds, hasTankTower, centroid, houses, cannonPos, hasActiveLoop: false };
+    const key = owned.map(t => t.id).sort((a, b) => a - b).join('-') + (hasTankTower ? ':T' : '');
+    const fort = { faction: fac, key, vertices: poly, innerWalls, enclosedIds, hasTankTower, centroid, houses, cannonPos, hasActiveLoop: false };
     fort.hasActiveLoop = detectActiveFortressLoop(fort);
     return fort;
   }
@@ -2971,18 +2965,25 @@
         ctx.restore();
       }
 
-      // 3. 3D Crenellated Castle Walls around every edge of the closed polygon
+      // 3. 3D Crenellated Castle Walls connecting ALL of this team's towers (outer perimeter + inner walls)
       // Sort edges back-to-front so foreground fortress walls overlap cleanly
       const edges = [];
       for (let i = 0; i < verts.length; i++) {
         const a = verts[i], b = verts[(i + 1) % verts.length];
-        edges.push({ a, b, avgY: (a.y + b.y) * 0.5, avgS: (a.scale + b.scale) * 0.5 });
+        edges.push({ a, b, avgY: (a.y + b.y) * 0.5, avgS: (a.scale + b.scale) * 0.5, isInner: false });
+      }
+      if (f.innerWalls) {
+        for (const iw of f.innerWalls) {
+          const a = project(iw.a.nx, iw.a.ny);
+          const b = project(iw.b.nx, iw.b.ny);
+          edges.push({ a, b, avgY: (a.y + b.y) * 0.5, avgS: (a.scale + b.scale) * 0.5, isInner: true });
+        }
       }
       edges.sort((e1, e2) => e1.avgY - e2.avgY);
 
       for (const e of edges) {
-        const wallH = 11 * e.avgS;
-        const thick = Math.max(5.5, 7.5 * e.avgS);
+        const wallH = (e.isInner ? 8.5 : 11) * e.avgS;
+        const thick = Math.max(4.5, (e.isInner ? 5.8 : 7.5) * e.avgS);
 
         ctx.save();
         // Ground shadow along wall
