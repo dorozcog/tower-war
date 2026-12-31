@@ -455,8 +455,8 @@
                 </p>
               </div>
               <div class="p-3 rounded-xl bg-[var(--secondary)] border border-[var(--border)] space-y-1">
-                <div class="font-bold text-sm">4. Behind-Tower Camera &amp; Boosters</div>
-                <p class="text-[var(--muted-foreground)]">Clicking or dragging from any Blue tower shifts the 3D perspective camera smoothly behind that tower. Spend Command Energy on <strong>Airstrikes</strong>, <strong>Overdrive</strong>, and <strong>Paratrooper drops</strong>.</p>
+                <div class="font-bold text-sm">4. Fortresses, Houses &amp; Siege Cannons</div>
+                <p class="text-[var(--muted-foreground)]">Capture <strong>3+ towers forming a closed shape</strong> with clear lines to automatically raise a <strong>Fortress Wall</strong> with <strong>village houses</strong> inside (+20% defense &amp; bonus troop growth)! Include a <strong>T (Tank)</strong> tower in your fortress to spawn a <strong>Siege Cannon</strong> that shoots across half the battlefield!</p>
               </div>
             </div>
           </div>
@@ -708,10 +708,10 @@
       aiSpeed: 2.1,
       parTime: 60,
       reward: 120,
-      tutorial: 'Walls block ground lanes! Flank around the central barricade and build 10+ troops to unlock 2 simultaneous lanes.',
+      tutorial: 'Capture 3+ towers in a closed shape to raise a Fortress with houses inside! Include the T tower to unlock a half-map Siege Cannon.',
       towers: [
         { x: 0.50, y: 0.89, faction: 'blue',    troops: 18, type: 'barracks' },
-        { x: 0.20, y: 0.72, faction: 'neutral', troops: 6,  type: 'barracks' },
+        { x: 0.20, y: 0.72, faction: 'neutral', troops: 6,  type: 'tank' },
         { x: 0.80, y: 0.72, faction: 'neutral', troops: 6,  type: 'barracks' },
         { x: 0.16, y: 0.46, faction: 'neutral', troops: 7,  type: 'barracks' },
         { x: 0.50, y: 0.52, faction: 'neutral', troops: 9,  type: 'bunker' },
@@ -1164,6 +1164,8 @@
     jets: [],
     decors: [],
     walls: [],
+    fortresses: [],
+    fortressTurrets: {},
     running: true,
     paused: false,
     speedMult: 1,
@@ -1306,6 +1308,256 @@
   }
 
   /* ============================================================================
+     5B. FORTRESS ENCLOSURE ENGINE (CLOSED SHAPES -> WALLS, HOUSES & SIEGE CANNON)
+     ============================================================================ */
+  const FORTRESS_SIEGE_RANGE = 0.56; // Shoots across more than half the battlefield!
+
+  function edgeClearOfWalls(a, b) {
+    for (const w of state.walls) {
+      if (segIntersect(a.nx, a.ny, b.nx, b.ny, w.x1, w.y1, w.x2, w.y2)) return false;
+    }
+    return true;
+  }
+
+  function computeConvexHull(pts) {
+    if (pts.length < 3) return pts.slice();
+    const sorted = pts.slice().sort((a, b) => a.nx === b.nx ? a.ny - b.ny : a.nx - b.nx);
+    const cross = (o, a, b) => (a.nx - o.nx) * (b.ny - o.ny) - (a.ny - o.ny) * (b.nx - o.nx);
+    const lower = [];
+    for (const p of sorted) {
+      while (lower.length >= 2 && cross(lower[lower.length - 2], lower[lower.length - 1], p) <= 0) lower.pop();
+      lower.push(p);
+    }
+    const upper = [];
+    for (let i = sorted.length - 1; i >= 0; i--) {
+      const p = sorted[i];
+      while (upper.length >= 2 && cross(upper[upper.length - 2], upper[upper.length - 1], p) <= 0) upper.pop();
+      upper.push(p);
+    }
+    upper.pop();
+    lower.pop();
+    return lower.concat(upper);
+  }
+
+  function polygonArea(poly) {
+    let a = 0;
+    for (let i = 0; i < poly.length; i++) {
+      const p1 = poly[i], p2 = poly[(i + 1) % poly.length];
+      a += p1.nx * p2.ny - p2.nx * p1.ny;
+    }
+    return Math.abs(a) * 0.5;
+  }
+
+  function polygonCentroid(poly) {
+    let cx = 0, cy = 0;
+    for (const p of poly) { cx += p.nx; cy += p.ny; }
+    return { nx: cx / poly.length, ny: cy / poly.length };
+  }
+
+  function pointInPolygon(px, py, poly) {
+    let inside = false;
+    for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+      const xi = poly[i].nx, yi = poly[i].ny;
+      const xj = poly[j].nx, yj = poly[j].ny;
+      const intersect = ((yi > py) !== (yj > py)) &&
+        (px < (xj - xi) * (py - yi) / ((yj - yi) || 1e-9) + xi);
+      if (intersect) inside = !inside;
+    }
+    return inside;
+  }
+
+  function isHullUnobstructed(poly) {
+    if (poly.length < 3 || polygonArea(poly) < 0.010) return false;
+    for (let i = 0; i < poly.length; i++) {
+      if (!edgeClearOfWalls(poly[i], poly[(i + 1) % poly.length])) return false;
+    }
+    return true;
+  }
+
+  function findBestFortressPolygon(owned) {
+    if (owned.length < 3) return null;
+    // Fast path: full convex hull is unobstructed
+    const fullHull = computeConvexHull(owned);
+    if (isHullUnobstructed(fullHull)) return fullHull;
+
+    // Fallback when a barricade wall cuts across the full set:
+    // Find the largest-area unobstructed triangle and greedily expand it!
+    let bestTri = null;
+    let bestArea = 0.010;
+    for (let i = 0; i < owned.length; i++) {
+      for (let j = i + 1; j < owned.length; j++) {
+        if (!edgeClearOfWalls(owned[i], owned[j])) continue;
+        for (let k = j + 1; k < owned.length; k++) {
+          if (!edgeClearOfWalls(owned[j], owned[k]) || !edgeClearOfWalls(owned[k], owned[i])) continue;
+          const tri = computeConvexHull([owned[i], owned[j], owned[k]]);
+          const area = polygonArea(tri);
+          if (area > bestArea) { bestArea = area; bestTri = tri; }
+        }
+      }
+    }
+    if (!bestTri) return null;
+
+    let currentSet = bestTri.slice();
+    for (const candidate of owned) {
+      if (currentSet.some(t => t.id === candidate.id)) continue;
+      const nextHull = computeConvexHull(currentSet.concat([candidate]));
+      if (isHullUnobstructed(nextHull)) {
+        currentSet = nextHull;
+      }
+    }
+    return currentSet;
+  }
+
+  function buildFortressForFaction(fac) {
+    const owned = state.towers.filter(t => t.faction === fac);
+    const poly = findBestFortressPolygon(owned);
+    if (!poly) return null;
+
+    // Collect every owned tower on the boundary or inside the enclosed polygon
+    const enclosedIds = new Set(poly.map(t => t.id));
+    for (const t of owned) {
+      if (enclosedIds.has(t.id) || pointInPolygon(t.nx, t.ny, poly)) {
+        enclosedIds.add(t.id);
+      }
+    }
+
+    const enclosedTowers = owned.filter(t => enclosedIds.has(t.id));
+    const hasTankTower = enclosedTowers.some(t => t.type === 'tank');
+    const centroid = polygonCentroid(poly);
+
+    // Deterministic PRNG keyed to polygon vertex IDs so houses & cannon stay anchored smoothly
+    let seed = poly.reduce((acc, t, idx) => acc + t.id * (idx + 7) * 97, 1337) + (hasTankTower ? 53 : 0);
+    const rand = () => {
+      seed = (seed * 16807) % 2147483647;
+      return (seed - 1) / 2147483646;
+    };
+
+    const minDistToEdges = (px, py) => {
+      let md = Infinity;
+      for (let i = 0; i < poly.length; i++) {
+        const a = poly[i], b = poly[(i + 1) % poly.length];
+        md = Math.min(md, distToSegment(px, py, a.nx, a.ny, b.nx, b.ny));
+      }
+      return md;
+    };
+
+    const clearOfTowers = (px, py, pad) => {
+      for (const t of state.towers) {
+        if (Math.hypot(t.nx - px, t.ny - py) < pad) return false;
+      }
+      return true;
+    };
+
+    // Place the half-battlefield Siege Cannon Tower inside if a 'T' (Tank) tower is part of the fortress
+    let cannonPos = null;
+    if (hasTankTower) {
+      if (pointInPolygon(centroid.nx, centroid.ny, poly) && clearOfTowers(centroid.nx, centroid.ny, 0.062)) {
+        cannonPos = { nx: centroid.nx, ny: centroid.ny };
+      } else {
+        // Search cleanly around the centroid inside the polygon
+        let bestSpot = null, bestClear = -1;
+        for (let r = 0.03; r <= 0.14; r += 0.025) {
+          for (let a = 0; a < 12; a++) {
+            const ang = (Math.PI * 2 * a) / 12;
+            const cx = centroid.nx + Math.cos(ang) * r;
+            const cy = centroid.ny + Math.sin(ang) * r;
+            if (!pointInPolygon(cx, cy, poly)) continue;
+            if (!clearOfTowers(cx, cy, 0.055)) continue;
+            const ed = minDistToEdges(cx, cy);
+            if (ed > bestClear) { bestClear = ed; bestSpot = { nx: cx, ny: cy }; }
+          }
+          if (bestSpot) break;
+        }
+        cannonPos = bestSpot || { nx: centroid.nx, ny: centroid.ny };
+      }
+    }
+
+    // Place charming miniature village houses inside the fortress walls
+    let minX = 1, maxX = 0, minY = 1, maxY = 0;
+    for (const v of poly) {
+      minX = Math.min(minX, v.nx); maxX = Math.max(maxX, v.nx);
+      minY = Math.min(minY, v.ny); maxY = Math.max(maxY, v.ny);
+    }
+
+    const houses = [];
+    const step = 0.058;
+    for (let gy = minY + 0.025; gy <= maxY - 0.025; gy += step) {
+      for (let gx = minX + 0.025; gx <= maxX - 0.025; gx += step) {
+        const hx = gx + (rand() - 0.5) * 0.024;
+        const hy = gy + (rand() - 0.5) * 0.024;
+        if (!pointInPolygon(hx, hy, poly)) continue;
+        if (minDistToEdges(hx, hy) < 0.024) continue;
+        if (!clearOfTowers(hx, hy, 0.064)) continue;
+        if (cannonPos && Math.hypot(hx - cannonPos.nx, hy - cannonPos.ny) < 0.060) continue;
+        if (houses.some(h => Math.hypot(h.nx - hx, h.ny - hy) < 0.048)) continue;
+        houses.push({
+          nx: hx, ny: hy,
+          w: 0.85 + rand() * 0.35,
+          h: 0.85 + rand() * 0.35,
+          hasChimney: rand() < 0.65,
+          phase: rand() * Math.PI * 2
+        });
+        if (houses.length >= 9) break;
+      }
+      if (houses.length >= 9) break;
+    }
+
+    // Guarantee at least 2-3 cozy houses even inside compact triangles
+    if (houses.length < 3) {
+      for (let i = 0; i < poly.length && houses.length < 3; i++) {
+        const v = poly[i];
+        const hx = centroid.nx * 0.65 + v.nx * 0.35;
+        const hy = centroid.ny * 0.65 + v.ny * 0.35;
+        if (!pointInPolygon(hx, hy, poly)) continue;
+        if (!clearOfTowers(hx, hy, 0.052)) continue;
+        if (cannonPos && Math.hypot(hx - cannonPos.nx, hy - cannonPos.ny) < 0.048) continue;
+        if (houses.some(h => Math.hypot(h.nx - hx, h.ny - hy) < 0.036)) continue;
+        houses.push({ nx: hx, ny: hy, w: 0.95, h: 0.95, hasChimney: i % 2 === 0, phase: i * 1.9 });
+      }
+    }
+
+    const key = poly.map(t => t.id).sort((a, b) => a - b).join('-') + (hasTankTower ? ':T' : '');
+    return { faction: fac, key, vertices: poly, enclosedIds, hasTankTower, centroid, houses, cannonPos };
+  }
+
+  function recomputeFortresses(announce = false) {
+    const prevByFac = {};
+    for (const f of state.fortresses) prevByFac[f.faction] = f;
+
+    const next = [];
+    for (const fac of ['blue', 'red', 'yellow', 'purple']) {
+      const f = buildFortressForFaction(fac);
+      if (f) {
+        next.push(f);
+        if (!state.fortressTurrets[fac]) {
+          state.fortressTurrets[fac] = { angle: fac === 'blue' ? -Math.PI / 2 : Math.PI / 2, fireAcc: 1.4, recoil: 0 };
+        }
+        const prev = prevByFac[fac];
+        if (announce && fac === 'blue') {
+          const p = project(f.centroid.nx, f.centroid.ny, 14);
+          if (!prev) {
+            addFloatText(p.x, p.y - 18, f.hasTankTower ? '🏰 FORTRESS + SIEGE CANNON!' : '🏰 FORTRESS BUILT!', '#fde047');
+            spawnBurst(p.x, p.y, '#fde047', 24, 150);
+            SFX.capture(true);
+          } else if (!prev.hasTankTower && f.hasTankTower) {
+            addFloatText(p.x, p.y - 18, '💥 SIEGE CANNON ONLINE!', '#fbbf24');
+            spawnBurst(p.x, p.y, '#fbbf24', 22, 150);
+            SFX.surge();
+          }
+        }
+      }
+    }
+    state.fortresses = next;
+  }
+
+  function getFortressForTower(tower) {
+    for (const f of state.fortresses) {
+      if (f.faction === tower.faction && f.enclosedIds.has(tower.id)) return f;
+    }
+    return null;
+  }
+
+  /* ============================================================================
      6. LEVEL LOADING & SKIRMISH PROCEDURAL GENERATOR
      ============================================================================ */
   function generateDecorations(towers, walls) {
@@ -1414,8 +1666,31 @@
   function loadLevel(config, mode = 'campaign') {
     clearLiveMatch();
     state.mode = mode;
-    state.levelConfig = config;
-    state.biome = BIOMES[config.biome] || BIOMES.greenfield;
+
+    // Level 2 (Twin Bridges) sometimes spawns extra rival teams (Red + Gold, or Red + Gold + Shadow)!
+    let activeConfig = config;
+    if (mode === 'campaign' && config.id === 2) {
+      const towersCopy = config.towers.map(t => ({ ...t }));
+      const roll = Math.random();
+      let extraTutorial = config.tutorial;
+      if (roll < 0.45) {
+        // 3-Team Battle: Blue vs Red & Gold!
+        towersCopy[6].faction = 'red';    towersCopy[6].troops = 14;
+        towersCopy[7].faction = 'yellow'; towersCopy[7].troops = 14;
+        towersCopy[8].faction = 'neutral'; towersCopy[8].troops = 7;
+        extraTutorial = 'Multi-Team Battle! Red & Gold both entered Twin Bridges — enclose 3+ towers (including T!) for a Fortress + Siege Cannon!';
+      } else if (roll < 0.68) {
+        // 4-Team Chaos: Blue vs Red, Gold & Shadow!
+        towersCopy[6].faction = 'purple'; towersCopy[6].troops = 12;
+        towersCopy[7].faction = 'yellow'; towersCopy[7].troops = 12;
+        towersCopy[8].faction = 'red';    towersCopy[8].troops = 14;
+        extraTutorial = '4-Team Surprise! Red, Gold & Shadow are clashing on Twin Bridges — build a Fortress around the T tower to dominate!';
+      }
+      activeConfig = { ...config, towers: towersCopy, tutorial: extraTutorial };
+    }
+
+    state.levelConfig = activeConfig;
+    state.biome = BIOMES[activeConfig.biome] || BIOMES.greenfield;
     state.lanes = [];
     state.units = [];
     state.shells = [];
@@ -1423,7 +1698,9 @@
     state.particles = [];
     state.floatTexts = [];
     state.jets = [];
-    state.walls = (config.walls || []).map(w => ({ ...w }));
+    state.walls = (activeConfig.walls || []).map(w => ({ ...w }));
+    state.fortresses = [];
+    state.fortressTurrets = {};
     state.running = true;
     state.paused = false;
     state.elapsed = 0;
@@ -1440,7 +1717,7 @@
     state.pointer.cutTrail = [];
 
     const bonusStart = 2 + (saveData.upgrades.logistics || 0) * 2;
-    state.towers = config.towers.map((t, idx) => {
+    state.towers = activeConfig.towers.map((t, idx) => {
       const startTroops = t.faction === 'blue'
         ? Math.min(MAX_TROOPS, t.troops + bonusStart)
         : (t.faction === 'neutral' ? t.troops : Math.max(6, Math.round(t.troops * 0.8)));
@@ -1474,19 +1751,20 @@
     }
 
     state.decors = generateDecorations(state.towers, state.walls);
+    recomputeFortresses(false);
 
     // Give the player a comfortable opening head start before AI begins expanding
     state.aiTimers = { red: 4.2, yellow: 4.9, purple: 5.6 };
 
-    const prefix = mode === 'campaign' ? `Level ${config.id} · ` : '';
-    document.getElementById('hud-level-title').textContent = `${prefix}${config.name}`;
+    const prefix = mode === 'campaign' ? `Level ${activeConfig.id} · ` : '';
+    document.getElementById('hud-level-title').textContent = `${prefix}${activeConfig.name}`;
     document.getElementById('hud-biome-pill').textContent = state.biome.name;
     document.getElementById('result-overlay').classList.add('hidden');
     document.getElementById('aim-banner').classList.add('hidden');
 
     const tutEl = document.getElementById('tutorial-toast');
-    if (config.tutorial) {
-      document.getElementById('tutorial-text').textContent = config.tutorial;
+    if (activeConfig.tutorial) {
+      document.getElementById('tutorial-text').textContent = activeConfig.tutorial;
       tutEl.classList.remove('hidden');
     } else {
       tutEl.classList.add('hidden');
@@ -1583,8 +1861,9 @@
   function applyDamageToTower(tower, amount, attackerFaction, hitX, hitY) {
     const def = TOWER_TYPES[tower.type];
     let effective = amount;
-    if (tower.faction !== attackerFaction && tower.faction !== 'neutral' && def.defense > 1) {
-      effective = amount / def.defense;
+    if (tower.faction !== attackerFaction && tower.faction !== 'neutral') {
+      if (def.defense > 1) effective /= def.defense;
+      if (getFortressForTower(tower)) effective /= 1.2; // +20% Fortress stone-wall defense
     }
 
     tower.hitFlash = 1;
@@ -1622,12 +1901,12 @@
       } else if (prevFaction === 'blue') {
         addFloatText(pos.x, pos.y - 26, 'LOST!', '#f87171');
         SFX.capture(false);
-        // If our focused tower fell, smoothly shift focus to another surviving Blue tower
         if (state.cam.focusTowerId === tower.id) {
           const fallback = state.towers.find(t => t.faction === 'blue');
           if (fallback) setCameraFocusTower(fallback);
         }
       }
+      recomputeFortresses(true);
       checkEndCondition();
     } else {
       enforcePathLimit(tower);
@@ -1839,7 +2118,9 @@
       if (t.troops < MAX_TROOPS) {
         const outgoingCount = getOutgoingLanes(t.id).length;
         const flowFactor = outgoingCount === 0 ? 1.15 : 0.72;
-        t.regenAcc += dt * def.regenRate * logMult * overdrive * tierMult * flowFactor;
+        const fort = getFortressForTower(t);
+        const houseBonus = fort ? Math.min(0.48, fort.houses.length * 0.065) : 0;
+        t.regenAcc += dt * (def.regenRate + houseBonus) * logMult * overdrive * tierMult * flowFactor;
         if (t.regenAcc >= 1.0) {
           const add = Math.floor(t.regenAcc);
           t.regenAcc -= add;
@@ -1918,6 +2199,50 @@
             t.zapAcc = 0.25;
           }
         }
+      }
+    }
+
+    // 1B. Update Fortress Siege Cannons (active whenever a Fortress includes a 'T' Tank tower!)
+    for (const f of state.fortresses) {
+      if (!f.hasTankTower || !f.cannonPos) continue;
+      const turret = state.fortressTurrets[f.faction] || (state.fortressTurrets[f.faction] = { angle: -Math.PI / 2, fireAcc: 1.5, recoil: 0 });
+      turret.recoil = Math.max(0, turret.recoil - dt * 4.5);
+
+      const isBlue = f.faction === 'blue';
+      const overdrive = (isBlue && state.overdriveTimer > 0) ? 1.45 : 1.0;
+      const fireCd = (isBlue ? 2.75 : 3.95) / (isBlue ? (1 + artLvl * 0.12) : 1.0) / overdrive;
+      turret.fireAcc -= dt;
+
+      let targetTower = null;
+      let minD = FORTRESS_SIEGE_RANGE;
+      for (const other of state.towers) {
+        if (other.faction === f.faction || other.faction === 'neutral') continue;
+        const d = Math.hypot(other.nx - f.cannonPos.nx, other.ny - f.cannonPos.ny);
+        if (d <= minD) { minD = d; targetTower = other; }
+      }
+      if (targetTower) {
+        const p1 = project(f.cannonPos.nx, f.cannonPos.ny, 20);
+        const p2 = project(targetTower.nx, targetTower.ny, 6);
+        turret.angle = Math.atan2(p2.y - p1.y, p2.x - p1.x);
+
+        if (turret.fireAcc <= 0) {
+          turret.fireAcc = fireCd;
+          turret.recoil = 1.0;
+          const shellPower = isBlue ? (3.0 + artLvl * 0.65) : 1.9;
+          state.shells.push({
+            nx1: f.cannonPos.nx, ny1: f.cannonPos.ny,
+            nx2: targetTower.nx, ny2: targetTower.ny,
+            t: 0, dur: 0.95,
+            faction: f.faction,
+            targetId: targetTower.id,
+            power: shellPower,
+            isSiege: true
+          });
+          spawnBurst(p1.x + Math.cos(turret.angle) * 20, p1.y + Math.sin(turret.angle) * 20, '#fde047', 12, 95);
+          SFX.cannon();
+        }
+      } else {
+        turret.fireAcc = Math.min(turret.fireAcc, 0.5);
       }
     }
 
@@ -2070,10 +2395,10 @@
         if (tgt) {
           const p = project(tgt.nx, tgt.ny, 8);
           applyDamageToTower(tgt, s.power, s.faction, p.x, p.y);
-          spawnBurst(p.x, p.y, '#fb923c', 16, 140);
-          spawnBurst(p.x, p.y, '#fef08a', 8, 85);
-          state.shake = Math.max(state.shake, 4.5);
-          addFloatText(p.x, p.y - 18, `-${Math.round(s.power)}`, '#fb923c');
+          spawnBurst(p.x, p.y, '#fb923c', s.isSiege ? 22 : 16, s.isSiege ? 170 : 140);
+          spawnBurst(p.x, p.y, '#fef08a', s.isSiege ? 12 : 8, 95);
+          state.shake = Math.max(state.shake, s.isSiege ? 6.5 : 4.5);
+          addFloatText(p.x, p.y - 18, s.isSiege ? `-${Math.round(s.power)} SIEGE!` : `-${Math.round(s.power)}`, s.isSiege ? '#fde047' : '#fb923c');
         }
         state.shells.splice(i, 1);
       }
@@ -2255,10 +2580,11 @@
     }
 
     drawBackdropAndPlateau();
+    drawFortressBases();      // Fortress courtyards & 3D crenellated perimeter stone walls!
     drawWalls();
     drawLanes();
     drawDragPreview();
-    drawSceneObjectsSorted(); // Depth-sorted trees, ground units, and towers!
+    drawSceneObjectsSorted(); // Depth-sorted trees, fortress houses, siege cannons, units & towers!
     drawAirUnits();           // Choppers flying overhead!
     drawZaps();
     drawShells();
@@ -2269,6 +2595,127 @@
     drawFloatTexts();
 
     ctx.restore();
+  }
+
+  function drawFortressBases() {
+    for (const f of state.fortresses) {
+      const fac = FACTIONS[f.faction];
+      const verts = f.vertices.map(v => project(v.nx, v.ny));
+      if (verts.length < 3) continue;
+
+      // 1. Fortified courtyard interior ground fill
+      ctx.save();
+      ctx.beginPath();
+      ctx.moveTo(verts[0].x, verts[0].y);
+      for (let i = 1; i < verts.length; i++) ctx.lineTo(verts[i].x, verts[i].y);
+      ctx.closePath();
+      ctx.fillStyle = f.faction === 'blue'
+        ? 'rgba(59, 130, 246, 0.16)'
+        : f.faction === 'red'
+          ? 'rgba(239, 68, 68, 0.14)'
+          : f.faction === 'yellow'
+            ? 'rgba(245, 158, 11, 0.14)'
+            : 'rgba(168, 85, 247, 0.14)';
+      ctx.fill();
+
+      // Subtle warm cobblestone courtyard inner glow
+      ctx.fillStyle = 'rgba(248, 250, 252, 0.09)';
+      ctx.fill();
+      ctx.restore();
+
+      // 2. Subtle half-battlefield range ellipse for Blue's T-Fortress Siege Cannon
+      if (f.hasTankTower && f.cannonPos && f.faction === 'blue') {
+        const pc = project(f.cannonPos.nx, f.cannonPos.ny);
+        const pRight = project(f.cannonPos.nx + FORTRESS_SIEGE_RANGE, f.cannonPos.ny);
+        const rx = Math.abs(pRight.x - pc.x);
+        const ry = rx * 0.58;
+        ctx.save();
+        ctx.strokeStyle = 'rgba(251, 191, 36, 0.28)';
+        ctx.lineWidth = 2;
+        ctx.setLineDash([8, 8]);
+        ctx.beginPath();
+        ctx.ellipse(pc.x, pc.y, rx, ry, 0, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // 3. 3D Crenellated Castle Walls around every edge of the closed polygon
+      // Sort edges back-to-front so foreground fortress walls overlap cleanly
+      const edges = [];
+      for (let i = 0; i < verts.length; i++) {
+        const a = verts[i], b = verts[(i + 1) % verts.length];
+        edges.push({ a, b, avgY: (a.y + b.y) * 0.5, avgS: (a.scale + b.scale) * 0.5 });
+      }
+      edges.sort((e1, e2) => e1.avgY - e2.avgY);
+
+      for (const e of edges) {
+        const wallH = 11 * e.avgS;
+        const thick = Math.max(5.5, 7.5 * e.avgS);
+
+        ctx.save();
+        // Ground shadow along wall
+        ctx.strokeStyle = 'rgba(15, 23, 42, 0.28)';
+        ctx.lineWidth = thick + 4;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(e.a.x + 2, e.a.y + 4 * e.avgS);
+        ctx.lineTo(e.b.x + 2, e.b.y + 4 * e.avgS);
+        ctx.stroke();
+
+        // Extruded stone castle wall face (quad)
+        ctx.fillStyle = '#64748b';
+        ctx.beginPath();
+        ctx.moveTo(e.a.x, e.a.y);
+        ctx.lineTo(e.b.x, e.b.y);
+        ctx.lineTo(e.b.x, e.b.y - wallH);
+        ctx.lineTo(e.a.x, e.a.y - wallH);
+        ctx.closePath();
+        ctx.fill();
+
+        // Masonry horizontal stone trim
+        ctx.strokeStyle = 'rgba(15, 23, 42, 0.35)';
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        ctx.moveTo(e.a.x, e.a.y - wallH * 0.45);
+        ctx.lineTo(e.b.x, e.b.y - wallH * 0.45);
+        ctx.stroke();
+
+        // Sunlit top parapet ledge
+        ctx.strokeStyle = '#cbd5e1';
+        ctx.lineWidth = thick * 0.72;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(e.a.x, e.a.y - wallH);
+        ctx.lineTo(e.b.x, e.b.y - wallH);
+        ctx.stroke();
+
+        // Faction-colored banner trim stripe
+        ctx.strokeStyle = fac.light;
+        ctx.lineWidth = Math.max(2, 2.4 * e.avgS);
+        ctx.beginPath();
+        ctx.moveTo(e.a.x, e.a.y - wallH * 0.72);
+        ctx.lineTo(e.b.x, e.b.y - wallH * 0.72);
+        ctx.stroke();
+
+        // Crenellated Battlements (Merlons) along the top of the fortress wall!
+        const edgeLen = Math.hypot(e.b.x - e.a.x, e.b.y - e.a.y);
+        const merlonStep = Math.max(12, 16 * e.avgS);
+        const count = Math.max(2, Math.floor(edgeLen / merlonStep));
+        const mw = Math.max(4, 5.5 * e.avgS);
+        const mh = Math.max(3.5, 4.5 * e.avgS);
+        ctx.fillStyle = '#e2e8f0';
+        ctx.strokeStyle = '#334155';
+        ctx.lineWidth = 1;
+        for (let k = 1; k < count; k++) {
+          const t = k / count;
+          const mx = e.a.x + (e.b.x - e.a.x) * t;
+          const my = e.a.y + (e.b.y - e.a.y) * t - wallH;
+          ctx.fillRect(mx - mw * 0.5, my - mh, mw, mh);
+          ctx.strokeRect(mx - mw * 0.5, my - mh, mw, mh);
+        }
+        ctx.restore();
+      }
+    }
   }
 
   function drawBackdropAndPlateau() {
@@ -2620,10 +3067,16 @@
     }
   }
 
-  // Depth-sort trees, ground units, and towers back-to-front by world ny
+  // Depth-sort trees, fortress houses, siege cannons, ground units, and towers back-to-front by world ny
   function drawSceneObjectsSorted() {
     const items = [];
     for (const d of state.decors) items.push({ ny: d.ny, kind: 'decor', ref: d });
+    for (const f of state.fortresses) {
+      for (const h of f.houses) items.push({ ny: h.ny, kind: 'house', ref: h, faction: f.faction });
+      if (f.hasTankTower && f.cannonPos) {
+        items.push({ ny: f.cannonPos.ny, kind: 'siegeCannon', ref: f });
+      }
+    }
     for (const u of state.units) {
       if (u.kind !== 'chopper') items.push({ ny: u.ny, kind: 'unit', ref: u });
     }
@@ -2634,9 +3087,159 @@
 
     for (const item of items) {
       if (item.kind === 'decor') drawDecor(item.ref);
+      else if (item.kind === 'house') drawFortressHouse(item.ref, item.faction, now);
+      else if (item.kind === 'siegeCannon') drawFortressSiegeCannon(item.ref, now);
       else if (item.kind === 'unit') drawGroundUnit(item.ref);
       else drawSingleTower(item.ref, now);
     }
+  }
+
+  function drawFortressHouse(h, faction, now) {
+    const p = project(h.nx, h.ny);
+    const fac = FACTIONS[faction];
+    const s = p.scale * Math.max(0.8, baseTowerRadius() / 24);
+    const w = 15 * h.w * s;
+    const d = 10.5 * h.h * s;
+    const roofH = 7.5 * s;
+
+    ctx.save();
+    ctx.translate(p.x, p.y);
+
+    // Soft ground shadow
+    ctx.fillStyle = 'rgba(15, 23, 42, 0.28)';
+    ctx.beginPath();
+    ctx.ellipse(2.5 * s, 2.5 * s, w * 0.72, d * 0.42, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // House walls (warm cream front + shaded side)
+    ctx.fillStyle = '#f8fafc';
+    ctx.strokeStyle = '#334155';
+    ctx.lineWidth = 1.1;
+    ctx.fillRect(-w * 0.5, -d, w * 0.72, d);
+    ctx.strokeRect(-w * 0.5, -d, w * 0.72, d);
+
+    ctx.fillStyle = '#cbd5e1';
+    ctx.fillRect(w * 0.22, -d, w * 0.28, d);
+    ctx.strokeRect(w * 0.22, -d, w * 0.28, d);
+
+    // Cozy doorway & warm glowing golden windows
+    ctx.fillStyle = '#475569';
+    ctx.fillRect(-w * 0.14, -d * 0.48, w * 0.20, d * 0.48);
+
+    ctx.fillStyle = '#fde047';
+    ctx.fillRect(-w * 0.40, -d * 0.74, w * 0.18, d * 0.24);
+    ctx.fillRect(w * 0.28, -d * 0.70, w * 0.14, d * 0.24);
+
+    // Tiny chimney + rising translucent smoke puff
+    if (h.hasChimney) {
+      const chX = w * 0.18, chY = -d - roofH * 0.7;
+      ctx.fillStyle = '#64748b';
+      ctx.fillRect(chX, chY - 4 * s, 3.2 * s, 6 * s);
+      const puffT = (now * 0.75 + h.phase) % 1;
+      ctx.fillStyle = `rgba(241, 245, 249, ${(1 - puffT) * 0.55})`;
+      ctx.beginPath();
+      ctx.arc(chX + 1.6 * s + Math.sin(now * 2 + h.phase) * 2 * s, chY - 5 * s - puffT * 10 * s, (2 + puffT * 2.5) * s, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // Pitched Gabled Roof (tinted in faction color!)
+    ctx.fillStyle = fac.main;
+    ctx.strokeStyle = '#0f172a';
+    ctx.lineWidth = 1.2;
+    ctx.beginPath();
+    ctx.moveTo(-w * 0.62, -d + 1);
+    ctx.lineTo(0, -d - roofH);
+    ctx.lineTo(w * 0.62, -d + 1);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    // Sunlit roof ridge highlight
+    ctx.strokeStyle = fac.light;
+    ctx.lineWidth = 1.4;
+    ctx.beginPath();
+    ctx.moveTo(-w * 0.52, -d);
+    ctx.lineTo(0, -d - roofH + 1);
+    ctx.stroke();
+
+    ctx.restore();
+  }
+
+  function drawFortressSiegeCannon(f, now) {
+    const p = project(f.cannonPos.nx, f.cannonPos.ny);
+    const fac = FACTIONS[f.faction];
+    const turret = state.fortressTurrets[f.faction] || { angle: -Math.PI / 2, recoil: 0 };
+    const r = baseTowerRadius() * 0.78 * p.scale;
+    const h = 15 * p.scale;
+
+    ctx.save();
+    ctx.translate(p.x, p.y);
+
+    // Golden aura & drop shadow
+    ctx.fillStyle = 'rgba(15, 23, 42, 0.38)';
+    ctx.beginPath();
+    ctx.ellipse(2 * p.scale, 6 * p.scale, r * 1.18, r * 0.78, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Octagonal reinforced stone fortress keep base
+    ctx.fillStyle = '#334155';
+    drawHexagon(0, 2 * p.scale, r * 1.05, 0.70);
+    ctx.fill();
+
+    ctx.fillStyle = '#64748b';
+    drawHexagon(0, -h, r * 0.96, 0.70);
+    ctx.fill();
+    ctx.strokeStyle = '#fde047';
+    ctx.lineWidth = 2.4 * p.scale;
+    ctx.stroke();
+
+    // Inner faction command ring
+    ctx.fillStyle = fac.dark;
+    ctx.beginPath();
+    ctx.ellipse(0, -h, r * 0.68, r * 0.46, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Rotating Twin-Barrel Heavy Siege Cannon!
+    ctx.save();
+    ctx.translate(0, -h - 2 * p.scale);
+    ctx.rotate(turret.angle);
+    const kick = turret.recoil * 5 * p.scale;
+
+    // Turret cupola
+    ctx.fillStyle = '#1e293b';
+    ctx.strokeStyle = '#fde047';
+    ctx.lineWidth = 1.6 * p.scale;
+    ctx.beginPath();
+    ctx.arc(-kick * 0.4, 0, r * 0.44, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+
+    // Twin heavy barrels
+    ctx.fillStyle = '#e2e8f0';
+    ctx.fillRect(-kick, -5.2 * p.scale, r * 1.28, 3.6 * p.scale);
+    ctx.fillRect(-kick, 1.6 * p.scale, r * 1.28, 3.6 * p.scale);
+    // Muzzle brakes
+    ctx.fillStyle = '#f59e0b';
+    ctx.fillRect(r * 1.08 - kick, -6.0 * p.scale, 4.5 * p.scale, 5.2 * p.scale);
+    ctx.fillRect(r * 1.08 - kick, 0.8 * p.scale, 4.5 * p.scale, 5.2 * p.scale);
+    ctx.restore();
+
+    // Crisp golden badge underneath ("SIEGE")
+    ctx.fillStyle = '#0f172a';
+    ctx.strokeStyle = '#fde047';
+    ctx.lineWidth = 1.4;
+    const bw = 38 * p.scale, bh = 13 * p.scale;
+    ctx.beginPath();
+    ctx.roundRect(-bw * 0.5, r * 0.55, bw, bh, 5 * p.scale);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = '#fde047';
+    ctx.font = `900 ${Math.max(8, Math.round(9 * p.scale))}px system-ui, sans-serif`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('SIEGE', 0, r * 0.55 + bh * 0.52);
+
+    ctx.restore();
   }
 
   function drawDecor(d) {
@@ -3220,23 +3823,40 @@
     for (const s of state.shells) {
       const nx = s.nx1 + (s.nx2 - s.nx1) * s.t;
       const ny = s.ny1 + (s.ny2 - s.ny1) * s.t;
-      const arcH = Math.sin(s.t * Math.PI) * 62;
+      const peak = s.isSiege ? 92 : 62;
+      const arcH = Math.sin(s.t * Math.PI) * peak;
       const pGround = project(nx, ny, 0);
       const pAir = project(nx, ny, arcH);
 
-      ctx.fillStyle = 'rgba(0,0,0,0.22)';
+      ctx.fillStyle = 'rgba(0,0,0,0.24)';
       ctx.beginPath();
-      ctx.ellipse(pGround.x, pGround.y, 5 * pGround.scale, 3 * pGround.scale, 0, 0, Math.PI * 2);
+      ctx.ellipse(pGround.x, pGround.y, (s.isSiege ? 7 : 5) * pGround.scale, (s.isSiege ? 4 : 3) * pGround.scale, 0, 0, Math.PI * 2);
       ctx.fill();
 
-      ctx.fillStyle = '#fb923c';
-      ctx.beginPath();
-      ctx.arc(pAir.x, pAir.y, 5.5 * pAir.scale, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.fillStyle = '#fef08a';
-      ctx.beginPath();
-      ctx.arc(pAir.x, pAir.y, 2.8 * pAir.scale, 0, Math.PI * 2);
-      ctx.fill();
+      if (s.isSiege) {
+        // Fiery long-range Siege Cannon round with glow halo
+        ctx.fillStyle = 'rgba(249, 115, 22, 0.35)';
+        ctx.beginPath();
+        ctx.arc(pAir.x, pAir.y, 12 * pAir.scale, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#f97316';
+        ctx.beginPath();
+        ctx.arc(pAir.x, pAir.y, 7.2 * pAir.scale, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#fef08a';
+        ctx.beginPath();
+        ctx.arc(pAir.x, pAir.y, 3.8 * pAir.scale, 0, Math.PI * 2);
+        ctx.fill();
+      } else {
+        ctx.fillStyle = '#fb923c';
+        ctx.beginPath();
+        ctx.arc(pAir.x, pAir.y, 5.5 * pAir.scale, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#fef08a';
+        ctx.beginPath();
+        ctx.arc(pAir.x, pAir.y, 2.8 * pAir.scale, 0, Math.PI * 2);
+        ctx.fill();
+      }
     }
   }
 
@@ -3853,6 +4473,9 @@
       state.tutorialDismissed = true;
       nextId = Math.max(nextId, (snap.nextId || 100) + 1);
       state.decors = generateDecorations(state.towers, state.walls);
+      state.fortresses = [];
+      state.fortressTurrets = {};
+      recomputeFortresses(false);
 
       const focused = state.towers.find(t => t.id === snap.focusTowerId && t.faction === 'blue')
         || state.towers.filter(t => t.faction === 'blue').sort((a, b) => b.ny - a.ny)[0];
