@@ -1,0 +1,3912 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Tower War — Tactical Conquest</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%232563eb'/><text x='16' y='21' text-anchor='middle' fill='white' font-family='sans-serif' font-weight='900' font-size='14'>TW</text></svg>" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Tower War" />
+  <style>
+    :root {
+      --background: #0f172a;
+      --card: #1e293b;
+      --border: #334155;
+      --foreground: #f8fafc;
+      --muted-foreground: #94a3b8;
+      --secondary: #273549;
+      --secondary-foreground: #e2e8f0;
+    }
+    body { font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; color: var(--foreground); background: var(--background); }
+    button, select { font: inherit; color: inherit; background: transparent; border: 0; cursor: pointer; }
+    select { background: var(--card); color: var(--foreground); }
+    h1, h2, p { margin: 0; }
+    .hidden { display: none !important; }
+    .block { display: block; }
+    .inline-block { display: inline-block; }
+    .flex { display: flex; }
+    .inline-flex { display: inline-flex; }
+    .grid { display: grid; }
+    .flex-col { flex-direction: column; }
+    .flex-1 { flex: 1 1 0%; }
+    .shrink-0 { flex-shrink: 0; }
+    .items-center { align-items: center; }
+    .justify-between { justify-content: space-between; }
+    .justify-center { justify-content: center; }
+    .grid-cols-1 { grid-template-columns: repeat(1, minmax(0, 1fr)); }
+    .grid-cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .grid-cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .gap-1 { gap: 0.25rem; }
+    .gap-1\.5 { gap: 0.375rem; }
+    .gap-2 { gap: 0.5rem; }
+    .gap-2\.5 { gap: 0.625rem; }
+    .gap-3 { gap: 0.75rem; }
+    .space-y-1 > * + * { margin-top: 0.25rem; }
+    .space-y-1\.5 > * + * { margin-top: 0.375rem; }
+    .space-y-2\.5 > * + * { margin-top: 0.625rem; }
+    .space-y-3 > * + * { margin-top: 0.75rem; }
+    .space-y-4 > * + * { margin-top: 1rem; }
+    .relative { position: relative; }
+    .absolute { position: absolute; }
+    .inset-0 { inset: 0; }
+    .top-2 { top: 0.5rem; }
+    .top-2\.5 { top: 0.625rem; }
+    .top-3 { top: 0.75rem; }
+    .bottom-3 { bottom: 0.75rem; }
+    .left-2 { left: 0.5rem; }
+    .left-3 { left: 0.75rem; }
+    .left-1\/2 { left: 50%; }
+    .right-3 { right: 0.75rem; }
+    .-translate-x-1\/2 { transform: translateX(-50%); }
+    .z-10 { z-index: 10; }
+    .z-20 { z-index: 20; }
+    .z-30 { z-index: 30; }
+    .w-2 { width: 0.5rem; }
+    .w-2\.5 { width: 0.625rem; }
+    .w-6 { width: 1.5rem; }
+    .w-7 { width: 1.75rem; }
+    .w-10 { width: 2.5rem; }
+    .w-14 { width: 3.5rem; }
+    .w-48 { width: 12rem; }
+    .w-full { width: 100%; }
+    .w-screen { width: 100vw; }
+    .h-1\.5 { height: 0.375rem; }
+    .h-2 { height: 0.5rem; }
+    .h-2\.5 { height: 0.625rem; }
+    .h-7 { height: 1.75rem; }
+    .h-10 { height: 2.5rem; }
+    .h-14 { height: 3.5rem; }
+    .h-full { height: 100%; }
+    .h-screen { height: 100dvh; }
+    .min-h-0 { min-height: 0; }
+    .min-w-0 { min-width: 0; }
+    .max-h-full { max-height: 100%; }
+    .max-w-xs { max-width: 20rem; }
+    .max-w-sm { max-width: 24rem; }
+    .max-w-lg { max-width: 32rem; }
+    .max-w-2xl { max-width: 42rem; }
+    .mx-auto { margin-left: auto; margin-right: auto; }
+    .mt-0\.5 { margin-top: 0.125rem; }
+    .mt-1\.5 { margin-top: 0.375rem; }
+    .p-3 { padding: 0.75rem; }
+    .p-4 { padding: 1rem; }
+    .p-5 { padding: 1.25rem; }
+    .px-1\.5 { padding-left: 0.375rem; padding-right: 0.375rem; }
+    .px-2 { padding-left: 0.5rem; padding-right: 0.5rem; }
+    .px-2\.5 { padding-left: 0.625rem; padding-right: 0.625rem; }
+    .px-3 { padding-left: 0.75rem; padding-right: 0.75rem; }
+    .px-4 { padding-left: 1rem; padding-right: 1rem; }
+    .py-0\.5 { padding-top: 0.125rem; padding-bottom: 0.125rem; }
+    .py-1 { padding-top: 0.25rem; padding-bottom: 0.25rem; }
+    .py-1\.5 { padding-top: 0.375rem; padding-bottom: 0.375rem; }
+    .py-2 { padding-top: 0.5rem; padding-bottom: 0.5rem; }
+    .py-2\.5 { padding-top: 0.625rem; padding-bottom: 0.625rem; }
+    .py-3 { padding-top: 0.75rem; padding-bottom: 0.75rem; }
+    .pt-3 { padding-top: 0.75rem; }
+    .pb-2 { padding-bottom: 0.5rem; }
+    .overflow-hidden { overflow: hidden; }
+    .overflow-y-auto { overflow-y: auto; }
+    .truncate { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .pointer-events-none { pointer-events: none; }
+    .cursor-pointer { cursor: pointer; }
+    .cursor-default { cursor: default; }
+    .cursor-not-allowed { cursor: not-allowed; }
+    .opacity-60 { opacity: 0.6; }
+    .rounded { border-radius: 0.25rem; }
+    .rounded-md { border-radius: 0.375rem; }
+    .rounded-lg { border-radius: 0.5rem; }
+    .rounded-xl { border-radius: 0.75rem; }
+    .rounded-2xl { border-radius: 1rem; }
+    .rounded-full { border-radius: 9999px; }
+    .border { border: 1px solid var(--border); }
+    .border-b { border-bottom: 1px solid var(--border); }
+    .border-t { border-top: 1px solid var(--border); }
+    .border-\[var\(--border\)\] { border-color: var(--border); }
+    .border-white\/15 { border-color: rgba(255,255,255,0.15); }
+    .border-blue-500 { border-color: #3b82f6; }
+    .ring-1 { box-shadow: 0 0 0 1px rgba(59,130,246,0.45); }
+    .bg-\[var\(--background\)\] { background-color: var(--background); }
+    .bg-\[var\(--card\)\] { background-color: var(--card); }
+    .bg-\[var\(--secondary\)\] { background-color: var(--secondary); }
+    .bg-blue-500 { background-color: #3b82f6; }
+    .bg-blue-600 { background-color: #2563eb; }
+    .bg-blue-600\/20 { background-color: rgba(37,99,235,0.20); }
+    .bg-red-500 { background-color: #ef4444; }
+    .bg-red-600 { background-color: #dc2626; }
+    .bg-amber-500 { background-color: #f59e0b; }
+    .bg-amber-500\/15 { background-color: rgba(245,158,11,0.15); }
+    .bg-amber-500\/20 { background-color: rgba(245,158,11,0.20); }
+    .bg-purple-500 { background-color: #a855f7; }
+    .bg-sky-400 { background-color: #38bdf8; }
+    .bg-slate-400 { background-color: #94a3b8; }
+    .bg-slate-500\/25 { background-color: rgba(100,116,139,0.25); }
+    .bg-emerald-600\/20 { background-color: rgba(5,150,105,0.20); }
+    .bg-slate-900\/70 { background-color: rgba(15,23,42,0.70); }
+    .bg-slate-900\/75 { background-color: rgba(15,23,42,0.75); }
+    .bg-slate-900\/85 { background-color: rgba(15,23,42,0.85); }
+    .bg-slate-950\/20 { background-color: rgba(2,6,23,0.20); }
+    .bg-slate-950\/60 { background-color: rgba(2,6,23,0.62); }
+    .bg-gradient-to-r { background-image: linear-gradient(to right, #f59e0b, #f97316); }
+    .text-\[var\(--foreground\)\] { color: var(--foreground); }
+    .text-\[var\(--muted-foreground\)\] { color: var(--muted-foreground); }
+    .text-\[var\(--secondary-foreground\)\] { color: var(--secondary-foreground); }
+    .text-white { color: #ffffff; }
+    .text-slate-950 { color: #020617; }
+    .text-slate-500\/35 { color: rgba(100,116,139,0.35); }
+    .text-slate-500\/40 { color: rgba(100,116,139,0.40); }
+    .text-amber-400 { color: #fbbf24; }
+    .text-amber-500 { color: #f59e0b; }
+    .text-emerald-500 { color: #10b981; }
+    .text-red-500 { color: #ef4444; }
+    .text-sky-400 { color: #38bdf8; }
+    .text-xs { font-size: 0.75rem; line-height: 1rem; }
+    .text-sm { font-size: 0.875rem; line-height: 1.25rem; }
+    .text-base { font-size: 1rem; line-height: 1.5rem; }
+    .text-lg { font-size: 1.125rem; line-height: 1.75rem; }
+    .text-xl { font-size: 1.25rem; line-height: 1.75rem; }
+    .text-2xl { font-size: 1.5rem; line-height: 2rem; }
+    .font-medium { font-weight: 500; }
+    .font-semibold { font-weight: 600; }
+    .font-bold { font-weight: 700; }
+    .font-black { font-weight: 900; }
+    .font-mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+    .tracking-tight { letter-spacing: -0.025em; }
+    .leading-none { line-height: 1; }
+    .leading-tight { line-height: 1.25; }
+    .leading-relaxed { line-height: 1.625; }
+    .text-center { text-align: center; }
+    .text-left { text-align: left; }
+    .shadow-sm { box-shadow: 0 1px 2px rgba(0,0,0,0.25); }
+    .shadow-md { box-shadow: 0 4px 6px rgba(0,0,0,0.3); }
+    .shadow-lg { box-shadow: 0 10px 15px rgba(0,0,0,0.35); }
+    .shadow-2xl { box-shadow: 0 25px 50px rgba(0,0,0,0.55); }
+    .transition { transition: all 0.15s ease; }
+    .transition-all { transition: all 0.25s ease; }
+    .hover\:opacity-90:hover { opacity: 0.9; }
+    .hover\:bg-blue-500:hover { background-color: #3b82f6; }
+    .hover\:bg-slate-950\/30:hover { background-color: rgba(2,6,23,0.30); }
+    .hover\:border-blue-500\/70:hover { border-color: rgba(59,130,246,0.7); }
+    .hover\:underline:hover { text-decoration: underline; }
+    @media (min-width: 640px) {
+      .sm\:flex { display: flex !important; }
+      .sm\:inline { display: inline !important; }
+      .sm\:inline-block { display: inline-block !important; }
+      .sm\:inline-flex { display: inline-flex !important; }
+      .sm\:gap-2 { gap: 0.5rem; }
+      .sm\:grid-cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .sm\:grid-cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .sm\:p-5 { padding: 1.25rem; }
+      .sm\:px-3 { padding-left: 0.75rem; padding-right: 0.75rem; }
+      .sm\:text-sm { font-size: 0.875rem; line-height: 1.25rem; }
+    }
+    @media (min-width: 768px) {
+      .md\:flex { display: flex !important; }
+      .md\:hidden { display: none !important; }
+    }
+    @media (min-width: 1024px) {
+      .lg\:flex { display: flex !important; }
+    }
+  </style>
+  <style>
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    #game-canvas {
+      touch-action: none;
+      display: block;
+      width: 100%;
+      height: 100%;
+      cursor: crosshair;
+    }
+    .panel-glass {
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+    }
+    @keyframes pulseSoft {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.04); }
+    }
+    .animate-pulse-soft { animation: pulseSoft 1.8s ease-in-out infinite; }
+    .booster-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+      filter: grayscale(0.4);
+    }
+    .booster-active {
+      outline: 2px solid #f59e0b;
+      outline-offset: 2px;
+      box-shadow: 0 0 16px rgba(245, 158, 11, 0.55);
+    }
+    .custom-scroll::-webkit-scrollbar { width: 6px; height: 6px; }
+    .custom-scroll::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.4); border-radius: 999px; }
+  </style>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased flex flex-col h-screen w-screen overflow-hidden">
+
+  <!-- Top Tactical HUD -->
+  <header id="top-hud" class="shrink-0 z-20 flex items-center justify-between gap-2 px-3 py-2 bg-[var(--card)] border-b border-[var(--border)]">
+    <div class="flex items-center gap-2 min-w-0">
+      <div class="flex items-center gap-1.5 min-w-0">
+        <span class="inline-flex items-center justify-center w-7 h-7 rounded-lg bg-blue-600 text-white font-black text-sm shadow-sm shrink-0">TW</span>
+        <div class="leading-tight min-w-0">
+          <div class="flex items-center gap-1.5">
+            <button id="btn-prev-lvl" class="px-1.5 py-0.5 rounded bg-[var(--secondary)] hover:opacity-90 border border-[var(--border)] text-xs font-bold leading-none transition" title="Previous Level">‹</button>
+            <h1 id="hud-level-title" class="text-sm font-bold tracking-tight truncate">Level 1 · First Contact</h1>
+            <button id="btn-next-lvl" class="px-1.5 py-0.5 rounded bg-[var(--secondary)] hover:opacity-90 border border-[var(--border)] text-xs font-bold leading-none transition" title="Next Level">›</button>
+            <span id="hud-biome-pill" class="hidden sm:inline-block text-xs px-2 py-0.5 rounded-full bg-[var(--secondary)] text-[var(--secondary-foreground)] font-medium shrink-0">Greenfield</span>
+          </div>
+          <div id="hud-subtext" class="text-xs text-[var(--muted-foreground)] truncate">Drag from Blue towers to send troops · Click or swipe any Blue line to remove it</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Center Territory Domination Bar -->
+    <div class="hidden md:flex flex-col items-center gap-1 w-48 shrink-0">
+      <div class="w-full h-2.5 rounded-full overflow-hidden flex bg-[var(--secondary)] border border-[var(--border)]" id="dominance-bar">
+        <div id="dom-blue" class="h-full bg-blue-500 transition-all duration-300" style="width:33%"></div>
+        <div id="dom-neutral" class="h-full bg-slate-400 transition-all duration-300" style="width:34%"></div>
+        <div id="dom-red" class="h-full bg-red-500 transition-all duration-300" style="width:33%"></div>
+        <div id="dom-yellow" class="h-full bg-amber-500 transition-all duration-300" style="width:0%"></div>
+        <div id="dom-purple" class="h-full bg-purple-500 transition-all duration-300" style="width:0%"></div>
+      </div>
+      <div class="flex items-center justify-between w-full text-xs text-[var(--muted-foreground)] font-mono tabular-nums">
+        <span id="hud-timer">00:00</span>
+        <span id="hud-troops-count">Blue: 0</span>
+      </div>
+    </div>
+
+    <!-- Right Controls -->
+    <div class="flex items-center gap-1.5 shrink-0">
+      <div class="flex items-center gap-1 px-2 py-1 rounded-lg bg-[var(--secondary)] border border-[var(--border)] text-xs font-bold tabular-nums" title="War Coins">
+        <span class="text-amber-500">●</span>
+        <span id="hud-coins">0</span>
+      </div>
+      <button id="btn-cam" class="hidden sm:inline-flex px-2 py-1.5 rounded-lg bg-[var(--secondary)] hover:opacity-90 border border-[var(--border)] text-xs font-semibold transition" title="Toggle Behind-Tower 3D Camera Angle">Cam: Behind</button>
+      <button id="btn-speed" class="px-2 py-1.5 rounded-lg bg-[var(--secondary)] hover:opacity-90 border border-[var(--border)] text-xs font-bold tabular-nums transition" title="Toggle Game Speed">1x</button>
+      <button id="btn-armory" class="px-2.5 py-1.5 rounded-lg bg-[var(--secondary)] hover:opacity-90 border border-[var(--border)] text-xs font-semibold transition flex items-center gap-1" title="Unit Upgrades">
+        <span>Armory</span>
+        <span id="armory-badge" class="hidden w-2 h-2 rounded-full bg-amber-500"></span>
+      </button>
+      <button id="btn-levels" class="px-2.5 py-1.5 rounded-lg bg-[var(--secondary)] hover:opacity-90 border border-[var(--border)] text-xs font-semibold transition" title="Campaign, Skirmish &amp; How to Play">Maps</button>
+      <button id="btn-restart" class="px-2 py-1.5 rounded-lg bg-[var(--secondary)] hover:opacity-90 border border-[var(--border)] text-xs font-semibold transition" title="Restart Level">↺</button>
+      <button id="btn-sound" class="px-2 py-1.5 rounded-lg bg-[var(--secondary)] hover:opacity-90 border border-[var(--border)] text-xs font-semibold transition" title="Toggle Audio">🔊</button>
+    </div>
+  </header>
+
+  <!-- Main Battlefield Canvas Area -->
+  <main id="arena-wrap" class="relative flex-1 min-h-0 w-full overflow-hidden">
+    <canvas id="game-canvas"></canvas>
+
+    <!-- Active Booster Banner -->
+    <div id="aim-banner" class="hidden absolute top-3 left-1/2 -translate-x-1/2 z-20 px-4 py-1.5 rounded-full bg-amber-500 text-slate-950 font-bold text-xs shadow-lg flex items-center gap-2">
+      <span id="aim-banner-text">Select target enemy tower for Airstrike</span>
+      <button id="btn-cancel-aim" class="px-2 py-0.5 rounded-full bg-slate-950/20 hover:bg-slate-950/30 text-xs font-bold">Cancel</button>
+    </div>
+
+    <!-- Active Camera Focus Indicator (bottom-left) -->
+    <div id="focus-pill" class="hidden sm:flex absolute top-2.5 left-3 z-10 px-2.5 py-1 rounded-full bg-slate-900/70 text-white border border-white/15 text-xs font-medium items-center gap-1.5 pointer-events-none">
+      <span class="w-2 h-2 rounded-full bg-sky-400 inline-block"></span>
+      <span id="focus-pill-text">Behind Tower #1 · Barracks</span>
+    </div>
+
+    <!-- Floating Mobile Stats Pill -->
+    <div class="md:hidden absolute top-2 left-2 z-10 px-2.5 py-1 rounded-full bg-slate-900/75 text-white border border-white/15 text-xs font-mono tabular-nums shadow-sm flex items-center gap-2">
+      <span id="hud-timer-mobile">00:00</span>
+      <span class="text-sky-400 font-bold" id="hud-troops-mobile">0</span>
+    </div>
+
+    <!-- Overdrive Active Indicator -->
+    <div id="overdrive-pill" class="hidden absolute top-3 right-3 z-20 px-3 py-1 rounded-full bg-blue-600 text-white font-bold text-xs shadow-lg animate-pulse-soft">
+      ⚡ OVERDRIVE <span id="overdrive-sec">7s</span>
+    </div>
+
+    <!-- Tutorial Floating Hint -->
+    <div id="tutorial-toast" class="hidden absolute bottom-3 left-1/2 -translate-x-1/2 z-20 max-w-lg px-4 py-2 rounded-xl bg-slate-900/85 text-white border border-white/15 shadow-lg text-xs text-center font-medium">
+      <span id="tutorial-text"></span>
+    </div>
+
+    <!-- Victory / Defeat Overlay -->
+    <div id="result-overlay" class="hidden absolute inset-0 z-30 flex items-center justify-center p-4 bg-slate-950/60 panel-glass">
+      <div class="w-full max-w-sm rounded-2xl bg-[var(--card)] border border-[var(--border)] shadow-2xl p-5 text-center space-y-4">
+        <div id="result-badge" class="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-blue-600 text-white text-2xl font-black shadow-md mx-auto">★</div>
+        <div class="space-y-1">
+          <h2 id="result-title" class="text-xl font-black tracking-tight">VICTORY!</h2>
+          <p id="result-subtitle" class="text-xs text-[var(--muted-foreground)]">All enemy towers conquered</p>
+        </div>
+        <div id="result-stars" class="flex items-center justify-center gap-2 text-2xl">
+          <span class="text-amber-400">★</span><span class="text-amber-400">★</span><span class="text-amber-400">★</span>
+        </div>
+        <div class="grid grid-cols-3 gap-2 py-2.5 px-3 rounded-xl bg-[var(--secondary)] border border-[var(--border)] text-xs">
+          <div>
+            <div class="text-[var(--muted-foreground)]">Time</div>
+            <div id="res-time" class="font-bold font-mono tabular-nums mt-0.5">00:34</div>
+          </div>
+          <div>
+            <div class="text-[var(--muted-foreground)]">Captures</div>
+            <div id="res-captures" class="font-bold font-mono tabular-nums mt-0.5">5</div>
+          </div>
+          <div>
+            <div class="text-[var(--muted-foreground)]">Reward</div>
+            <div id="res-coins" class="font-bold font-mono tabular-nums text-amber-500 mt-0.5">+120</div>
+          </div>
+        </div>
+        <div class="flex gap-2">
+          <button id="btn-res-replay" class="flex-1 py-2.5 px-3 rounded-xl bg-[var(--secondary)] border border-[var(--border)] text-xs font-bold hover:opacity-90 transition">Replay</button>
+          <button id="btn-res-armory" class="py-2.5 px-3 rounded-xl bg-[var(--secondary)] border border-[var(--border)] text-xs font-bold hover:opacity-90 transition">Armory</button>
+          <button id="btn-res-next" class="flex-1 py-2.5 px-3 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold shadow-sm transition">Next Level →</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Campaign, Skirmish & Field Manual Modal -->
+    <div id="maps-modal" class="hidden absolute inset-0 z-30 flex items-center justify-center p-3 sm:p-5 bg-slate-950/60 panel-glass">
+      <div class="w-full max-w-2xl max-h-full flex flex-col rounded-2xl bg-[var(--card)] border border-[var(--border)] shadow-2xl overflow-hidden">
+        <div class="flex items-center justify-between px-4 py-3 border-b border-[var(--border)] shrink-0">
+          <div class="flex items-center gap-2">
+            <h2 class="text-base font-bold">Battle Map &amp; Skirmish</h2>
+            <span id="total-stars-pill" class="text-xs px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-500 font-bold">★ 0 / 36</span>
+          </div>
+          <button id="btn-close-maps" class="px-2.5 py-1 rounded-lg bg-[var(--secondary)] border border-[var(--border)] text-xs font-bold hover:opacity-90">Close</button>
+        </div>
+
+        <!-- Tabs -->
+        <div class="flex gap-2 px-4 pt-3 pb-2 border-b border-[var(--border)] shrink-0">
+          <button id="tab-campaign" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-blue-600 text-white transition">Campaign (12)</button>
+          <button id="tab-skirmish" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-[var(--secondary)] text-[var(--foreground)] border border-[var(--border)] transition">Skirmish Generator</button>
+          <button id="tab-guide" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-[var(--secondary)] text-[var(--foreground)] border border-[var(--border)] transition">How to Play</button>
+        </div>
+
+        <!-- Tab Body -->
+        <div class="p-4 overflow-y-auto custom-scroll flex-1 min-h-0">
+          <!-- Campaign Grid -->
+          <div id="view-campaign" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5"></div>
+
+          <!-- Skirmish Config -->
+          <div id="view-skirmish" class="hidden space-y-4">
+            <p class="text-xs text-[var(--muted-foreground)]">Generate an endless supply of dense tactical arenas oriented behind your foreground command tower.</p>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div class="p-3 rounded-xl bg-[var(--secondary)] border border-[var(--border)] space-y-1.5">
+                <label class="text-xs font-bold block">Battlefield Size</label>
+                <select id="sk-size" class="w-full px-2.5 py-2 rounded-lg bg-[var(--card)] border border-[var(--border)] text-xs font-medium">
+                  <option value="small">Small (10 Towers · Fast)</option>
+                  <option value="medium" selected>Medium (14 Towers · Rich)</option>
+                  <option value="large">Large (18 Towers · Massive)</option>
+                </select>
+              </div>
+              <div class="p-3 rounded-xl bg-[var(--secondary)] border border-[var(--border)] space-y-1.5">
+                <label class="text-xs font-bold block">Enemy Factions</label>
+                <select id="sk-enemies" class="w-full px-2.5 py-2 rounded-lg bg-[var(--card)] border border-[var(--border)] text-xs font-medium">
+                  <option value="1">1 Rival (Blue vs Red)</option>
+                  <option value="2" selected>2 Rivals (3-Way War)</option>
+                  <option value="3">3 Rivals (4-Way Chaos)</option>
+                </select>
+              </div>
+              <div class="p-3 rounded-xl bg-[var(--secondary)] border border-[var(--border)] space-y-1.5">
+                <label class="text-xs font-bold block">AI Difficulty</label>
+                <select id="sk-diff" class="w-full px-2.5 py-2 rounded-lg bg-[var(--card)] border border-[var(--border)] text-xs font-medium">
+                  <option value="easy" selected>Recruit (Relaxed)</option>
+                  <option value="normal">Commander (Tactical)</option>
+                  <option value="hard">General (Aggressive)</option>
+                </select>
+              </div>
+              <div class="p-3 rounded-xl bg-[var(--secondary)] border border-[var(--border)] space-y-1.5">
+                <label class="text-xs font-bold block">Terrain Biome</label>
+                <select id="sk-biome" class="w-full px-2.5 py-2 rounded-lg bg-[var(--card)] border border-[var(--border)] text-xs font-medium">
+                  <option value="random" selected>Random Biome</option>
+                  <option value="greenfield">Greenfield Foothills</option>
+                  <option value="canyon">Sandstone Canyon</option>
+                  <option value="bastion">Iron Bastion</option>
+                  <option value="frostpeak">Frostpeak Citadel</option>
+                </select>
+              </div>
+            </div>
+            <button id="btn-launch-skirmish" class="w-full py-3 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-sm font-bold shadow-md transition">Deploy to Skirmish Arena →</button>
+          </div>
+
+          <!-- How to Play Guide -->
+          <div id="view-guide" class="hidden space-y-3 text-xs leading-relaxed">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <div class="p-3 rounded-xl bg-[var(--secondary)] border border-[var(--border)] space-y-1">
+                <div class="font-bold text-sm">1. Connect &amp; Remove Lines</div>
+                <p class="text-[var(--muted-foreground)]">You look from behind your active Blue tower across the field. <strong>Drag from any Blue tower</strong> to a Grey, Enemy, or Allied tower to send walking soldiers. <strong>Click directly on any Blue line</strong> (or swipe across it) to remove it and stop sending troops.</p>
+              </div>
+              <div class="p-3 rounded-xl bg-[var(--secondary)] border border-[var(--border)] space-y-1">
+                <div class="font-bold text-sm">2. Tower Tiers &amp; Lane Slots</div>
+                <p class="text-[var(--muted-foreground)]"><strong>0–9 troops:</strong> 1 outgoing lane.<br/><strong>10–29 troops:</strong> 2 lanes.<br/><strong>30–65 troops:</strong> 3 lanes.<br/>Push enemies below 10 or 30 to snap their extra lanes!</p>
+              </div>
+              <div class="p-3 rounded-xl bg-[var(--secondary)] border border-[var(--border)] space-y-1">
+                <div class="font-bold text-sm">3. All 6 Tower Classes</div>
+                <p class="text-[var(--muted-foreground)]">
+                  <strong>Barracks:</strong> Fast infantry.<br/>
+                  <strong>Tank Factory (T):</strong> Armored tanks (2.6+ power).<br/>
+                  <strong>Artillery (A):</strong> Shells nearby enemy towers.<br/>
+                  <strong>Shield Bunker (S):</strong> 35% damage reduction.<br/>
+                  <strong>Helipad (H):</strong> Attack choppers fly OVER walls!<br/>
+                  <strong>Tesla Turret (Z):</strong> Zaps enemy troops in range.
+                </p>
+              </div>
+              <div class="p-3 rounded-xl bg-[var(--secondary)] border border-[var(--border)] space-y-1">
+                <div class="font-bold text-sm">4. Behind-Tower Camera &amp; Boosters</div>
+                <p class="text-[var(--muted-foreground)]">Clicking or dragging from any Blue tower shifts the 3D perspective camera smoothly behind that tower. Spend Command Energy on <strong>Airstrikes</strong>, <strong>Overdrive</strong>, and <strong>Paratrooper drops</strong>.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Armory Upgrade Modal -->
+    <div id="armory-modal" class="hidden absolute inset-0 z-30 flex items-center justify-center p-3 sm:p-5 bg-slate-950/60 panel-glass">
+      <div class="w-full max-w-lg max-h-full flex flex-col rounded-2xl bg-[var(--card)] border border-[var(--border)] shadow-2xl overflow-hidden">
+        <div class="flex items-center justify-between px-4 py-3 border-b border-[var(--border)] shrink-0">
+          <div class="flex items-center gap-2">
+            <h2 class="text-base font-bold">Command Armory</h2>
+            <span class="px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-500 text-xs font-bold tabular-nums">● <span id="armory-coins">0</span></span>
+          </div>
+          <button id="btn-close-armory" class="px-2.5 py-1 rounded-lg bg-[var(--secondary)] border border-[var(--border)] text-xs font-bold hover:opacity-90">Close</button>
+        </div>
+        <div id="armory-list" class="p-4 space-y-2.5 overflow-y-auto custom-scroll flex-1 min-h-0"></div>
+        <div class="px-4 py-2.5 border-t border-[var(--border)] flex items-center justify-between text-xs text-[var(--muted-foreground)] shrink-0">
+          <span>Upgrades apply immediately in Campaign &amp; Skirmish</span>
+          <button id="btn-reset-save" class="text-red-500 hover:underline font-medium">Reset Progress</button>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Bottom Tactical Booster Bar -->
+  <footer id="bottom-bar" class="shrink-0 z-20 flex items-center justify-between gap-2 px-3 py-2 bg-[var(--card)] border-t border-[var(--border)]">
+    <!-- Command Charge Meter -->
+    <div class="flex items-center gap-2 min-w-0 flex-1 max-w-xs">
+      <div class="flex flex-col w-full gap-1">
+        <div class="flex items-center justify-between text-xs">
+          <span class="font-bold tracking-tight">Command Energy</span>
+          <span id="energy-label" class="font-mono tabular-nums text-[var(--muted-foreground)]">50 / 100</span>
+        </div>
+        <div class="w-full h-2 rounded-full bg-[var(--secondary)] border border-[var(--border)] overflow-hidden">
+          <div id="energy-fill" class="h-full bg-gradient-to-r from-amber-500 to-orange-500 transition-all duration-150" style="width:50%"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Booster Buttons -->
+    <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+      <button id="boost-bomb" class="booster-btn flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-xl bg-[var(--secondary)] border border-[var(--border)] hover:opacity-90 transition text-xs font-bold" title="Drop an Airstrike (-12 troops) on an enemy tower (Cost: 50)">
+        <span>💣</span>
+        <span class="hidden sm:inline">Airstrike</span>
+        <span class="px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-500 font-mono text-xs">50</span>
+      </button>
+      <button id="boost-surge" class="booster-btn flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-xl bg-[var(--secondary)] border border-[var(--border)] hover:opacity-90 transition text-xs font-bold" title="2x Spawn &amp; +45% Speed for 7s (Cost: 60)">
+        <span>⚡</span>
+        <span class="hidden sm:inline">Overdrive</span>
+        <span class="px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-500 font-mono text-xs">60</span>
+      </button>
+      <button id="boost-drop" class="booster-btn flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-xl bg-[var(--secondary)] border border-[var(--border)] hover:opacity-90 transition text-xs font-bold" title="Air-drop +10 troops on any Blue tower (Cost: 45)">
+        <span>🪂</span>
+        <span class="hidden sm:inline">Reinforce</span>
+        <span class="px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-500 font-mono text-xs">45</span>
+      </button>
+    </div>
+
+    <!-- Legend (wide screens) -->
+    <div class="hidden lg:flex items-center gap-3 text-xs text-[var(--muted-foreground)] shrink-0">
+      <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-blue-500 inline-block"></span>You</span>
+      <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-red-500 inline-block"></span>Red</span>
+      <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-amber-500 inline-block"></span>Gold</span>
+      <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-purple-500 inline-block"></span>Shadow</span>
+    </div>
+  </footer>
+
+<script>
+(() => {
+  'use strict';
+
+  /* ============================================================================
+     1. CONSTANTS, BIOMES, FACTIONS, 6 TOWER CLASSES & 12 DENSE SOUTH-TO-NORTH MAPS
+     ============================================================================ */
+  const MAX_TROOPS = 65;
+  const FACTIONS = {
+    neutral: { name: 'Neutral',       light: '#cbd5e1', main: '#94a3b8', dark: '#64748b', deep: '#334155', glow: 'rgba(148,163,184,0.34)', text: '#f8fafc' },
+    blue:    { name: 'Blue Alliance', light: '#60a5fa', main: '#2563eb', dark: '#1d4ed8', deep: '#1e3a8a', glow: 'rgba(59,130,246,0.48)',  text: '#ffffff' },
+    red:     { name: 'Red Legion',    light: '#f87171', main: '#dc2626', dark: '#b91c1c', deep: '#7f1d1d', glow: 'rgba(239,68,68,0.46)',   text: '#ffffff' },
+    yellow:  { name: 'Gold Vanguard', light: '#fbbf24', main: '#d97706', dark: '#b45309', deep: '#78350f', glow: 'rgba(245,158,11,0.46)',  text: '#ffffff' },
+    purple:  { name: 'Shadow Corps',  light: '#c084fc', main: '#9333ea', dark: '#7e22ce', deep: '#581c87', glow: 'rgba(168,85,247,0.46)',  text: '#ffffff' }
+  };
+
+  const BIOMES = {
+    greenfield: {
+      name: 'Greenfield',
+      skyTop: '#38bdf8',
+      skyBot: '#bae6fd',
+      mountainFar: '#6497b1',
+      mountainNear: '#4d7c6f',
+      voidBg: '#1e3a5f',
+      cliffSide: '#5c4632',
+      cliffFront: '#463425',
+      bgTop: '#86cf75',
+      bgBot: '#5ba34f',
+      patch: '#6bb85c',
+      patchAlt: '#95db84',
+      road: 'rgba(235, 217, 174, 0.36)',
+      wallTop: '#9ca3af',
+      wallSide: '#6b7280',
+      wallTrim: '#e5e7eb',
+      decorType: 'pine'
+    },
+    canyon: {
+      name: 'Sandstone',
+      skyTop: '#f59e0b',
+      skyBot: '#fde68a',
+      mountainFar: '#b4653f',
+      mountainNear: '#924c2e',
+      voidBg: '#452315',
+      cliffSide: '#7c4428',
+      cliffFront: '#5a2f1a',
+      bgTop: '#ebca91',
+      bgBot: '#c98e4e',
+      patch: '#d69d5c',
+      patchAlt: '#f2d7a4',
+      road: 'rgba(154, 96, 46, 0.30)',
+      wallTop: '#a86942',
+      wallSide: '#7c4829',
+      wallTrim: '#d99e75',
+      decorType: 'cactus'
+    },
+    bastion: {
+      name: 'Iron Bastion',
+      skyTop: '#475569',
+      skyBot: '#94a3b8',
+      mountainFar: '#334155',
+      mountainNear: '#1e293b',
+      voidBg: '#0f172a',
+      cliffSide: '#334155',
+      cliffFront: '#1e293b',
+      bgTop: '#8b9987',
+      bgBot: '#5f6b5c',
+      patch: '#707d6d',
+      patchAlt: '#9aa896',
+      road: 'rgba(51, 65, 81, 0.30)',
+      wallTop: '#64748b',
+      wallSide: '#334155',
+      wallTrim: '#cbd5e1',
+      decorType: 'rock'
+    },
+    frostpeak: {
+      name: 'Frostpeak',
+      skyTop: '#1d4ed8',
+      skyBot: '#93c5fd',
+      mountainFar: '#60a5fa',
+      mountainNear: '#3b82f6',
+      voidBg: '#172554',
+      cliffSide: '#64748b',
+      cliffFront: '#475569',
+      bgTop: '#e0f2fe',
+      bgBot: '#b6d2ef',
+      patch: '#cce3fa',
+      patchAlt: '#f8fafc',
+      road: 'rgba(100, 116, 139, 0.24)',
+      wallTop: '#94a3b8',
+      wallSide: '#475569',
+      wallTrim: '#f1f5f9',
+      decorType: 'snowpine'
+    }
+  };
+
+  const TOWER_TYPES = {
+    barracks:  { label: 'Barracks',      badge: '',  regenRate: 0.68, spawnInterval: 1.08, unitKind: 'soldier', defense: 1.0,  fliesOverWalls: false },
+    tank:      { label: 'Tank Factory',  badge: 'T', regenRate: 0.58, spawnInterval: 1.90, unitKind: 'tank',    defense: 1.08, fliesOverWalls: false },
+    artillery: { label: 'Artillery',     badge: 'A', regenRate: 0.54, spawnInterval: 1.38, unitKind: 'soldier', defense: 1.0,  fliesOverWalls: false, range: 0.35, fireCooldown: 3.6 },
+    bunker:    { label: 'Shield Bunker', badge: 'S', regenRate: 0.62, spawnInterval: 1.18, unitKind: 'soldier', defense: 1.54, fliesOverWalls: false },
+    airfield:  { label: 'Helipad',       badge: 'H', regenRate: 0.58, spawnInterval: 1.52, unitKind: 'chopper', defense: 1.0,  fliesOverWalls: true },
+    tesla:     { label: 'Tesla Turret',  badge: 'Z', regenRate: 0.58, spawnInterval: 1.25, unitKind: 'soldier', defense: 1.12, fliesOverWalls: false, zapRange: 0.24, zapCooldown: 1.65 }
+  };
+
+  const UPGRADE_DEFS = [
+    {
+      id: 'infantry',
+      name: 'Infantry Training',
+      icon: '🪖',
+      desc: '+10% Soldier speed & +8% twin-spawn chance per level',
+      baseCost: 80,
+      costStep: 70,
+      maxLevel: 5
+    },
+    {
+      id: 'tank',
+      name: 'Armored Division',
+      icon: '🛡️',
+      desc: '+0.45 Tank combat power & +8% Tank speed per level',
+      baseCost: 110,
+      costStep: 85,
+      maxLevel: 5
+    },
+    {
+      id: 'artillery',
+      name: 'Artillery Corps',
+      icon: '💥',
+      desc: '+14% faster shelling & +0.7 shell blast power per level',
+      baseCost: 120,
+      costStep: 90,
+      maxLevel: 5
+    },
+    {
+      id: 'airtech',
+      name: 'Air & Tesla Tech',
+      icon: '🚁',
+      desc: '+0.35 Chopper power, +10% air speed & +16% Tesla zap speed',
+      baseCost: 115,
+      costStep: 85,
+      maxLevel: 5
+    },
+    {
+      id: 'logistics',
+      name: 'Logistics Command',
+      icon: '⚙️',
+      desc: '+2 starting troops on Blue towers & +9% troop growth rate',
+      baseCost: 90,
+      costStep: 75,
+      maxLevel: 5
+    }
+  ];
+
+  // All 12 Campaign Maps oriented SOUTH-TO-NORTH:
+  // ny = 0.88 is foreground right in front of the player camera ("looking behind your tower")
+  // ny = 0.12 is far horizon / enemy stronghold!
+  const CAMPAIGN_LEVELS = [
+    {
+      id: 1,
+      name: 'First Contact',
+      biome: 'greenfield',
+      aiSpeed: 2.35,
+      parTime: 50,
+      reward: 100,
+      tutorial: 'Drag from your foreground Blue tower to capture Grey towers! Click any Blue line (or swipe across it) to remove it and stop sending people.',
+      towers: [
+        { x: 0.50, y: 0.88, faction: 'blue',    troops: 16, type: 'barracks' },
+        { x: 0.24, y: 0.68, faction: 'neutral', troops: 5,  type: 'barracks' },
+        { x: 0.76, y: 0.68, faction: 'neutral', troops: 5,  type: 'barracks' },
+        { x: 0.50, y: 0.50, faction: 'neutral', troops: 7,  type: 'barracks' },
+        { x: 0.26, y: 0.30, faction: 'neutral', troops: 6,  type: 'barracks' },
+        { x: 0.74, y: 0.30, faction: 'neutral', troops: 6,  type: 'barracks' },
+        { x: 0.50, y: 0.13, faction: 'red',     troops: 14, type: 'barracks' }
+      ],
+      walls: []
+    },
+    {
+      id: 2,
+      name: 'Twin Bridges',
+      biome: 'greenfield',
+      aiSpeed: 2.1,
+      parTime: 60,
+      reward: 120,
+      tutorial: 'Walls block ground lanes! Flank around the central barricade and build 10+ troops to unlock 2 simultaneous lanes.',
+      towers: [
+        { x: 0.50, y: 0.89, faction: 'blue',    troops: 18, type: 'barracks' },
+        { x: 0.20, y: 0.72, faction: 'neutral', troops: 6,  type: 'barracks' },
+        { x: 0.80, y: 0.72, faction: 'neutral', troops: 6,  type: 'barracks' },
+        { x: 0.16, y: 0.46, faction: 'neutral', troops: 7,  type: 'barracks' },
+        { x: 0.50, y: 0.52, faction: 'neutral', troops: 9,  type: 'bunker' },
+        { x: 0.84, y: 0.46, faction: 'neutral', troops: 7,  type: 'barracks' },
+        { x: 0.26, y: 0.22, faction: 'neutral', troops: 7,  type: 'barracks' },
+        { x: 0.74, y: 0.22, faction: 'neutral', troops: 7,  type: 'barracks' },
+        { x: 0.50, y: 0.12, faction: 'red',     troops: 18, type: 'barracks' }
+      ],
+      walls: [
+        { x1: 0.33, y1: 0.62, x2: 0.67, y2: 0.62 }
+      ]
+    },
+    {
+      id: 3,
+      name: 'Fortress Valley',
+      biome: 'greenfield',
+      aiSpeed: 1.95,
+      parTime: 68,
+      reward: 140,
+      tutorial: 'Shield Bunkers (S) absorb 35% of incoming damage. Tap or drag from either Blue tower to shift your behind-tower view!',
+      towers: [
+        { x: 0.30, y: 0.88, faction: 'blue',    troops: 15, type: 'barracks' },
+        { x: 0.70, y: 0.88, faction: 'blue',    troops: 15, type: 'barracks' },
+        { x: 0.15, y: 0.64, faction: 'neutral', troops: 6,  type: 'barracks' },
+        { x: 0.50, y: 0.68, faction: 'neutral', troops: 8,  type: 'bunker' },
+        { x: 0.85, y: 0.64, faction: 'neutral', troops: 6,  type: 'barracks' },
+        { x: 0.32, y: 0.44, faction: 'neutral', troops: 8,  type: 'bunker' },
+        { x: 0.68, y: 0.44, faction: 'neutral', troops: 8,  type: 'bunker' },
+        { x: 0.50, y: 0.28, faction: 'neutral', troops: 9,  type: 'barracks' },
+        { x: 0.28, y: 0.14, faction: 'red',     troops: 16, type: 'barracks' },
+        { x: 0.72, y: 0.14, faction: 'red',     troops: 16, type: 'barracks' }
+      ],
+      walls: [
+        { x1: 0.38, y1: 0.56, x2: 0.62, y2: 0.56 }
+      ]
+    },
+    {
+      id: 4,
+      name: 'Armored Rollout',
+      biome: 'canyon',
+      aiSpeed: 1.85,
+      parTime: 72,
+      reward: 165,
+      tutorial: 'Tank Factories (T) deploy heavy tanks worth 2.6+ soldiers! Capture the center Tank depot to break Red lines.',
+      towers: [
+        { x: 0.50, y: 0.89, faction: 'blue',    troops: 18, type: 'barracks' },
+        { x: 0.22, y: 0.74, faction: 'neutral', troops: 6,  type: 'barracks' },
+        { x: 0.78, y: 0.74, faction: 'neutral', troops: 6,  type: 'barracks' },
+        { x: 0.50, y: 0.60, faction: 'neutral', troops: 10, type: 'tank' },
+        { x: 0.18, y: 0.44, faction: 'neutral', troops: 8,  type: 'tank' },
+        { x: 0.82, y: 0.44, faction: 'neutral', troops: 8,  type: 'tank' },
+        { x: 0.50, y: 0.38, faction: 'neutral', troops: 9,  type: 'bunker' },
+        { x: 0.28, y: 0.20, faction: 'red',     troops: 12, type: 'barracks' },
+        { x: 0.72, y: 0.20, faction: 'red',     troops: 12, type: 'barracks' },
+        { x: 0.50, y: 0.11, faction: 'red',     troops: 20, type: 'tank' }
+      ],
+      walls: []
+    },
+    {
+      id: 5,
+      name: 'Three-Way Ambush',
+      biome: 'canyon',
+      aiSpeed: 1.8,
+      parTime: 80,
+      reward: 185,
+      tutorial: 'Red and Gold hold the northern flanks! Claim the midfield Tank Factories while your rivals clash.',
+      towers: [
+        { x: 0.50, y: 0.89, faction: 'blue',    troops: 20, type: 'tank' },
+        { x: 0.22, y: 0.76, faction: 'neutral', troops: 6,  type: 'barracks' },
+        { x: 0.78, y: 0.76, faction: 'neutral', troops: 6,  type: 'barracks' },
+        { x: 0.36, y: 0.58, faction: 'neutral', troops: 8,  type: 'bunker' },
+        { x: 0.64, y: 0.58, faction: 'neutral', troops: 8,  type: 'bunker' },
+        { x: 0.50, y: 0.42, faction: 'neutral', troops: 11, type: 'tank' },
+        { x: 0.16, y: 0.46, faction: 'neutral', troops: 7,  type: 'barracks' },
+        { x: 0.84, y: 0.46, faction: 'neutral', troops: 7,  type: 'barracks' },
+        { x: 0.50, y: 0.18, faction: 'neutral', troops: 10, type: 'tank' },
+        { x: 0.18, y: 0.16, faction: 'red',     troops: 20, type: 'barracks' },
+        { x: 0.82, y: 0.16, faction: 'yellow',  troops: 20, type: 'barracks' }
+      ],
+      walls: []
+    },
+    {
+      id: 6,
+      name: 'Sky Assault',
+      biome: 'canyon',
+      aiSpeed: 1.75,
+      parTime: 82,
+      reward: 205,
+      tutorial: 'NEW TOWER: Helipads (H) launch Attack Choppers that FLY STRAIGHT OVER barricade walls!',
+      towers: [
+        { x: 0.50, y: 0.89, faction: 'blue',    troops: 20, type: 'airfield' },
+        { x: 0.20, y: 0.78, faction: 'blue',    troops: 12, type: 'barracks' },
+        { x: 0.80, y: 0.78, faction: 'neutral', troops: 6,  type: 'barracks' },
+        { x: 0.34, y: 0.60, faction: 'neutral', troops: 8,  type: 'tank' },
+        { x: 0.66, y: 0.60, faction: 'neutral', troops: 8,  type: 'airfield' },
+        { x: 0.15, y: 0.44, faction: 'neutral', troops: 8,  type: 'bunker' },
+        { x: 0.85, y: 0.44, faction: 'neutral', troops: 8,  type: 'bunker' },
+        { x: 0.50, y: 0.34, faction: 'neutral', troops: 10, type: 'tank' },
+        { x: 0.24, y: 0.16, faction: 'red',     troops: 18, type: 'airfield' },
+        { x: 0.76, y: 0.16, faction: 'yellow',  troops: 18, type: 'tank' },
+        { x: 0.50, y: 0.12, faction: 'red',     troops: 16, type: 'bunker' }
+      ],
+      walls: [
+        { x1: 0.22, y1: 0.48, x2: 0.45, y2: 0.48 },
+        { x1: 0.55, y1: 0.48, x2: 0.78, y2: 0.48 }
+      ]
+    },
+    {
+      id: 7,
+      name: 'Thunder Ridge',
+      biome: 'bastion',
+      aiSpeed: 1.7,
+      parTime: 85,
+      reward: 230,
+      tutorial: 'Artillery Posts (A) automatically fire explosive shells at enemy towers in range! Capture the ridge guns.',
+      towers: [
+        { x: 0.34, y: 0.89, faction: 'blue',    troops: 18, type: 'barracks' },
+        { x: 0.66, y: 0.89, faction: 'blue',    troops: 16, type: 'tank' },
+        { x: 0.16, y: 0.70, faction: 'neutral', troops: 7,  type: 'artillery' },
+        { x: 0.50, y: 0.70, faction: 'neutral', troops: 8,  type: 'bunker' },
+        { x: 0.84, y: 0.70, faction: 'neutral', troops: 7,  type: 'airfield' },
+        { x: 0.30, y: 0.48, faction: 'neutral', troops: 10, type: 'artillery' },
+        { x: 0.70, y: 0.48, faction: 'neutral', troops: 10, type: 'artillery' },
+        { x: 0.50, y: 0.38, faction: 'red',     troops: 14, type: 'bunker' },
+        { x: 0.18, y: 0.26, faction: 'red',     troops: 13, type: 'tank' },
+        { x: 0.82, y: 0.26, faction: 'red',     troops: 13, type: 'barracks' },
+        { x: 0.38, y: 0.13, faction: 'red',     troops: 16, type: 'artillery' },
+        { x: 0.62, y: 0.13, faction: 'red',     troops: 18, type: 'tank' }
+      ],
+      walls: [
+        { x1: 0.38, y1: 0.58, x2: 0.62, y2: 0.58 }
+      ]
+    },
+    {
+      id: 8,
+      name: 'High Voltage',
+      biome: 'bastion',
+      aiSpeed: 1.62,
+      parTime: 88,
+      reward: 255,
+      tutorial: 'NEW TOWER: Tesla Turrets (Z) zap approaching enemy troops with chain lightning! Hold the center coils.',
+      towers: [
+        { x: 0.50, y: 0.89, faction: 'blue',    troops: 22, type: 'tank' },
+        { x: 0.20, y: 0.82, faction: 'blue',    troops: 14, type: 'barracks' },
+        { x: 0.80, y: 0.82, faction: 'neutral', troops: 6,  type: 'airfield' },
+        { x: 0.34, y: 0.64, faction: 'neutral', troops: 9,  type: 'tesla' },
+        { x: 0.66, y: 0.64, faction: 'neutral', troops: 9,  type: 'tesla' },
+        { x: 0.15, y: 0.46, faction: 'neutral', troops: 8,  type: 'barracks' },
+        { x: 0.50, y: 0.46, faction: 'neutral', troops: 12, type: 'bunker' },
+        { x: 0.85, y: 0.46, faction: 'neutral', troops: 8,  type: 'barracks' },
+        { x: 0.32, y: 0.28, faction: 'red',     troops: 14, type: 'tesla' },
+        { x: 0.68, y: 0.28, faction: 'yellow',  troops: 14, type: 'tesla' },
+        { x: 0.20, y: 0.12, faction: 'red',     troops: 20, type: 'tank' },
+        { x: 0.80, y: 0.12, faction: 'yellow',  troops: 20, type: 'tank' }
+      ],
+      walls: [
+        { x1: 0.44, y1: 0.34, x2: 0.56, y2: 0.34 }
+      ]
+    },
+    {
+      id: 9,
+      name: 'Siege Line',
+      biome: 'bastion',
+      aiSpeed: 1.55,
+      parTime: 95,
+      reward: 280,
+      tutorial: 'Combine Helipad air raids with Airstrike boosters to dismantle the enemy Artillery & Tesla line!',
+      towers: [
+        { x: 0.26, y: 0.89, faction: 'blue',    troops: 20, type: 'tank' },
+        { x: 0.74, y: 0.89, faction: 'blue',    troops: 20, type: 'airfield' },
+        { x: 0.50, y: 0.78, faction: 'neutral', troops: 7,  type: 'barracks' },
+        { x: 0.15, y: 0.64, faction: 'neutral', troops: 8,  type: 'barracks' },
+        { x: 0.38, y: 0.60, faction: 'neutral', troops: 10, type: 'tesla' },
+        { x: 0.62, y: 0.60, faction: 'neutral', troops: 10, type: 'artillery' },
+        { x: 0.85, y: 0.64, faction: 'neutral', troops: 8,  type: 'barracks' },
+        { x: 0.24, y: 0.40, faction: 'neutral', troops: 10, type: 'bunker' },
+        { x: 0.50, y: 0.42, faction: 'red',     troops: 15, type: 'bunker' },
+        { x: 0.76, y: 0.40, faction: 'neutral', troops: 10, type: 'bunker' },
+        { x: 0.20, y: 0.16, faction: 'red',     troops: 20, type: 'artillery' },
+        { x: 0.50, y: 0.14, faction: 'red',     troops: 22, type: 'tank' },
+        { x: 0.80, y: 0.16, faction: 'yellow',  troops: 22, type: 'airfield' }
+      ],
+      walls: [
+        { x1: 0.26, y1: 0.51, x2: 0.44, y2: 0.51 },
+        { x1: 0.56, y1: 0.51, x2: 0.74, y2: 0.51 }
+      ]
+    },
+    {
+      id: 10,
+      name: 'Four-Front War',
+      biome: 'frostpeak',
+      aiSpeed: 1.5,
+      parTime: 100,
+      reward: 320,
+      tutorial: '4-faction alpine warfare! Blue foreground vs Shadow (west), Gold (east), and Red (north summit).',
+      towers: [
+        { x: 0.50, y: 0.90, faction: 'blue',    troops: 24, type: 'tank' },
+        { x: 0.24, y: 0.84, faction: 'blue',    troops: 14, type: 'airfield' },
+        { x: 0.76, y: 0.84, faction: 'neutral', troops: 7,  type: 'barracks' },
+        { x: 0.36, y: 0.66, faction: 'neutral', troops: 8,  type: 'tesla' },
+        { x: 0.64, y: 0.66, faction: 'neutral', troops: 8,  type: 'artillery' },
+        { x: 0.12, y: 0.54, faction: 'purple',  troops: 20, type: 'tank' },
+        { x: 0.88, y: 0.54, faction: 'yellow',  troops: 20, type: 'tank' },
+        { x: 0.50, y: 0.50, faction: 'neutral', troops: 14, type: 'bunker' },
+        { x: 0.28, y: 0.38, faction: 'neutral', troops: 9,  type: 'barracks' },
+        { x: 0.72, y: 0.38, faction: 'neutral', troops: 9,  type: 'barracks' },
+        { x: 0.16, y: 0.22, faction: 'purple',  troops: 16, type: 'airfield' },
+        { x: 0.84, y: 0.22, faction: 'yellow',  troops: 16, type: 'artillery' },
+        { x: 0.50, y: 0.26, faction: 'neutral', troops: 11, type: 'tesla' },
+        { x: 0.50, y: 0.11, faction: 'red',     troops: 26, type: 'tank' }
+      ],
+      walls: []
+    },
+    {
+      id: 11,
+      name: 'Frozen Bastion',
+      biome: 'frostpeak',
+      aiSpeed: 1.44,
+      parTime: 108,
+      reward: 370,
+      tutorial: 'Assault the layered Red mountain citadel! Funnel rear towers forward to hit 30 troops (3 lanes).',
+      towers: [
+        { x: 0.32, y: 0.90, faction: 'blue',    troops: 22, type: 'tank' },
+        { x: 0.68, y: 0.90, faction: 'blue',    troops: 22, type: 'airfield' },
+        { x: 0.14, y: 0.76, faction: 'neutral', troops: 7,  type: 'barracks' },
+        { x: 0.50, y: 0.76, faction: 'neutral', troops: 9,  type: 'artillery' },
+        { x: 0.86, y: 0.76, faction: 'neutral', troops: 7,  type: 'barracks' },
+        { x: 0.28, y: 0.58, faction: 'neutral', troops: 10, type: 'tesla' },
+        { x: 0.72, y: 0.58, faction: 'neutral', troops: 10, type: 'tesla' },
+        { x: 0.50, y: 0.54, faction: 'neutral', troops: 12, type: 'tank' },
+        { x: 0.16, y: 0.38, faction: 'red',     troops: 14, type: 'bunker' },
+        { x: 0.40, y: 0.36, faction: 'red',     troops: 16, type: 'bunker' },
+        { x: 0.60, y: 0.36, faction: 'red',     troops: 16, type: 'bunker' },
+        { x: 0.84, y: 0.38, faction: 'red',     troops: 14, type: 'bunker' },
+        { x: 0.28, y: 0.18, faction: 'red',     troops: 18, type: 'artillery' },
+        { x: 0.72, y: 0.18, faction: 'red',     troops: 18, type: 'airfield' },
+        { x: 0.50, y: 0.11, faction: 'red',     troops: 36, type: 'tank' }
+      ],
+      walls: [
+        { x1: 0.20, y1: 0.47, x2: 0.40, y2: 0.47 },
+        { x1: 0.60, y1: 0.47, x2: 0.80, y2: 0.47 }
+      ]
+    },
+    {
+      id: 12,
+      name: 'Grand Conquest',
+      biome: 'frostpeak',
+      aiSpeed: 1.35,
+      parTime: 125,
+      reward: 500,
+      tutorial: 'Final 17-Tower Showdown — Master Tanks, Artillery, Helipads, Teslas, and Bunkers to claim Frostpeak!',
+      towers: [
+        { x: 0.50, y: 0.91, faction: 'blue',    troops: 28, type: 'tank' },
+        { x: 0.22, y: 0.86, faction: 'blue',    troops: 18, type: 'airfield' },
+        { x: 0.78, y: 0.86, faction: 'blue',    troops: 16, type: 'artillery' },
+        { x: 0.36, y: 0.72, faction: 'neutral', troops: 9,  type: 'tesla' },
+        { x: 0.64, y: 0.72, faction: 'neutral', troops: 9,  type: 'tesla' },
+        { x: 0.12, y: 0.64, faction: 'neutral', troops: 8,  type: 'barracks' },
+        { x: 0.88, y: 0.64, faction: 'neutral', troops: 8,  type: 'barracks' },
+        { x: 0.50, y: 0.56, faction: 'neutral', troops: 14, type: 'bunker' },
+        { x: 0.26, y: 0.50, faction: 'neutral', troops: 11, type: 'tank' },
+        { x: 0.74, y: 0.50, faction: 'neutral', troops: 11, type: 'tank' },
+        { x: 0.14, y: 0.34, faction: 'purple',  troops: 20, type: 'artillery' },
+        { x: 0.86, y: 0.34, faction: 'yellow',  troops: 20, type: 'artillery' },
+        { x: 0.38, y: 0.32, faction: 'neutral', troops: 12, type: 'airfield' },
+        { x: 0.62, y: 0.32, faction: 'neutral', troops: 12, type: 'bunker' },
+        { x: 0.24, y: 0.15, faction: 'purple',  troops: 22, type: 'tank' },
+        { x: 0.76, y: 0.15, faction: 'yellow',  troops: 22, type: 'tank' },
+        { x: 0.50, y: 0.11, faction: 'red',     troops: 36, type: 'tank' }
+      ],
+      walls: [
+        { x1: 0.34, y1: 0.63, x2: 0.45, y2: 0.63 },
+        { x1: 0.55, y1: 0.63, x2: 0.66, y2: 0.63 },
+        { x1: 0.42, y1: 0.22, x2: 0.58, y2: 0.22 }
+      ]
+    }
+  ];
+
+  /* ============================================================================
+     2. PERSISTENT SAVE & UPGRADES
+     ============================================================================ */
+  const SAVE_KEY = 'tower_war_remake_save_v2';
+  const defaultSave = () => ({
+    coins: 140,
+    unlockedLevel: 1,
+    stars: {},
+    upgrades: { infantry: 0, tank: 0, artillery: 0, airtech: 0, logistics: 0 },
+    muted: false,
+    camMode: 'behind' // 'behind' | 'high'
+  });
+
+  let saveData = loadSave();
+  function loadSave() {
+    try {
+      const raw = localStorage.getItem(SAVE_KEY);
+      if (!raw) return defaultSave();
+      const parsed = JSON.parse(raw);
+      return {
+        ...defaultSave(),
+        ...parsed,
+        upgrades: { ...defaultSave().upgrades, ...(parsed.upgrades || {}) },
+        stars: parsed.stars || {}
+      };
+    } catch {
+      return defaultSave();
+    }
+  }
+  function persistSave() {
+    try { localStorage.setItem(SAVE_KEY, JSON.stringify(saveData)); } catch {}
+  }
+
+  function getUpgradeCost(def) {
+    const lvl = saveData.upgrades[def.id] || 0;
+    return def.baseCost + lvl * def.costStep;
+  }
+
+  function hasAffordableUpgrade() {
+    return UPGRADE_DEFS.some(d => (saveData.upgrades[d.id] || 0) < d.maxLevel && saveData.coins >= getUpgradeCost(d));
+  }
+
+  /* ============================================================================
+     3. SYNTHESIZED WEB AUDIO ENGINE
+     ============================================================================ */
+  const SFX = (() => {
+    let ctx = null;
+    let lastClashTime = 0;
+    let lastZapTime = 0;
+
+    function ensureCtx() {
+      if (saveData.muted) return null;
+      if (!ctx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return null;
+        ctx = new AC();
+      }
+      if (ctx.state === 'suspended') ctx.resume().catch(() => {});
+      return ctx;
+    }
+
+    function tone(freq, endFreq, dur, type = 'sine', gainVal = 0.12, delay = 0) {
+      const ac = ensureCtx();
+      if (!ac) return;
+      const t = ac.currentTime + delay;
+      const osc = ac.createOscillator();
+      const g = ac.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, t);
+      if (endFreq !== freq) osc.frequency.exponentialRampToValueAtTime(Math.max(20, endFreq), t + dur);
+      g.gain.setValueAtTime(gainVal, t);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      osc.connect(g);
+      g.connect(ac.destination);
+      osc.start(t);
+      osc.stop(t + dur + 0.01);
+    }
+
+    function noise(dur, gainVal = 0.14, filterFreq = 600) {
+      const ac = ensureCtx();
+      if (!ac) return;
+      const len = Math.floor(ac.sampleRate * dur);
+      const buf = ac.createBuffer(1, len, ac.sampleRate);
+      const data = buf.getChannelData(0);
+      for (let i = 0; i < len; i++) data[i] = Math.random() * 2 - 1;
+      const src = ac.createBufferSource();
+      src.buffer = buf;
+      const filt = ac.createBiquadFilter();
+      filt.type = 'lowpass';
+      filt.frequency.value = filterFreq;
+      const g = ac.createGain();
+      const t = ac.currentTime;
+      g.gain.setValueAtTime(gainVal, t);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      src.connect(filt);
+      filt.connect(g);
+      g.connect(ac.destination);
+      src.start(t);
+    }
+
+    return {
+      connect() { tone(420, 660, 0.10, 'triangle', 0.12); },
+      cut()     { tone(720, 240, 0.11, 'sawtooth', 0.09); },
+      blocked() { tone(180, 110, 0.14, 'square', 0.08); },
+      clash()   {
+        const now = performance.now();
+        if (now - lastClashTime < 95) return;
+        lastClashTime = now;
+        tone(220 + Math.random() * 140, 90, 0.05, 'triangle', 0.045);
+      },
+      zap()     {
+        const now = performance.now();
+        if (now - lastZapTime < 140) return;
+        lastZapTime = now;
+        tone(980, 420, 0.08, 'sawtooth', 0.06);
+      },
+      capture(isBlue) {
+        if (isBlue) {
+          tone(440, 440, 0.12, 'triangle', 0.13, 0);
+          tone(554, 554, 0.12, 'triangle', 0.13, 0.08);
+          tone(659, 659, 0.22, 'triangle', 0.14, 0.16);
+        } else {
+          tone(310, 220, 0.18, 'sawtooth', 0.09, 0);
+          tone(220, 165, 0.22, 'sawtooth', 0.09, 0.1);
+        }
+      },
+      cannon()  {
+        noise(0.22, 0.16, 480);
+        tone(140, 45, 0.20, 'sine', 0.16);
+      },
+      bomb()    {
+        noise(0.42, 0.22, 380);
+        tone(160, 32, 0.38, 'sawtooth', 0.18);
+      },
+      surge()   {
+        tone(330, 880, 0.28, 'triangle', 0.13);
+        tone(440, 1100, 0.28, 'sine', 0.10, 0.06);
+      },
+      drop()    {
+        tone(520, 780, 0.15, 'sine', 0.12);
+        tone(780, 1040, 0.16, 'triangle', 0.12, 0.1);
+      },
+      victory() {
+        [523, 659, 784, 1046].forEach((f, i) => tone(f, f, 0.22, 'triangle', 0.14, i * 0.1));
+      },
+      defeat()  {
+        [392, 349, 311, 261].forEach((f, i) => tone(f, f, 0.24, 'sawtooth', 0.10, i * 0.12));
+      }
+    };
+  })();
+
+  /* ============================================================================
+     4. GAME STATE & BEHIND-THE-TOWER 3D PERSPECTIVE CAMERA
+     ============================================================================ */
+  const canvas = document.getElementById('game-canvas');
+  const ctx = canvas.getContext('2d');
+  const arenaWrap = document.getElementById('arena-wrap');
+
+  let viewW = 900, viewH = 600, dpr = 1;
+
+  const state = {
+    mode: 'campaign',
+    levelConfig: null,
+    biome: BIOMES.greenfield,
+    towers: [],
+    lanes: [],
+    units: [],
+    shells: [],
+    zaps: [],       // Tesla lightning bolts [{x1,y1,x2,y2,life,maxLife}]
+    particles: [],
+    floatTexts: [],
+    jets: [],
+    decors: [],
+    walls: [],
+    running: true,
+    paused: false,
+    speedMult: 1,
+    elapsed: 0,
+    capturesByBlue: 0,
+    energy: 50,
+    maxEnergy: 100,
+    overdriveTimer: 0,
+    activeBooster: null,
+    aiTimers: {},
+    shake: 0,
+    result: null,
+    tutorialDismissed: false,
+    // Behind-the-tower perspective camera state
+    cam: {
+      focusTowerId: null,
+      focusX: 0.5,      // smooth world X the camera sits behind
+      focusY: 0.88,     // smooth world Y
+      targetX: 0.5,
+      targetY: 0.88
+    },
+    pointer: {
+      down: false,
+      mode: null,
+      sourceTower: null,
+      hoverTower: null,
+      x: 0, y: 0,
+      prevX: 0, prevY: 0,
+      cutTrail: []
+    }
+  };
+
+  let nextId = 1;
+
+  // Compute current 3D perspective trapezoid geometry
+  function getPerspectiveMetrics() {
+    const behind = saveData.camMode !== 'high';
+    const topY = viewH * (behind ? 0.145 : 0.085);
+    const botY = viewH * (behind ? 0.935 : 0.945);
+    const nearW = Math.min(viewW * 0.93, viewH * 1.62);
+    const farRatio = behind ? 0.58 : 0.78;
+    const farW = nearW * farRatio;
+    const curveExp = behind ? 1.24 : 1.08;
+
+    // Gentle behind-the-tower horizontal camera shift so you literally gaze from behind your active Blue tower
+    const maxShift = Math.max(0, (viewW - nearW) * 0.35 + nearW * 0.045);
+    const panNear = (0.5 - state.cam.focusX) * (behind ? Math.min(maxShift + 26, viewW * 0.09) : 0);
+    const panFar = panNear * 0.35;
+
+    return { topY, botY, nearW, farW, curveExp, panNear, panFar, behind };
+  }
+
+  // Project normalized battlefield coordinates (nx: 0..1 left-right, ny: 0..1 far-near)
+  // into 3D perspective screen space { x, y, scale, depthT }
+  function project(nx, ny, elev = 0) {
+    const m = getPerspectiveMetrics();
+    const clampedY = Math.max(-0.08, Math.min(1.08, ny));
+    const depthT = clampedY <= 0 ? 0 : Math.pow(Math.min(1.08, clampedY), m.curveExp);
+    const sy = m.topY + depthT * (m.botY - m.topY);
+    const rowW = m.farW + (m.nearW - m.farW) * depthT;
+    const cx = viewW * 0.5 + m.panFar + (m.panNear - m.panFar) * depthT;
+    const sx = cx + (nx - 0.5) * rowW;
+    const minScale = m.behind ? 0.66 : 0.80;
+    const maxScale = m.behind ? 1.22 : 1.08;
+    const scale = minScale + (maxScale - minScale) * depthT;
+    return { x: sx, y: sy - elev * scale, groundY: sy, scale, depthT };
+  }
+
+  function unproject(sx, sy) {
+    const m = getPerspectiveMetrics();
+    const depthT = Math.max(0, Math.min(1, (sy - m.topY) / Math.max(1, m.botY - m.topY)));
+    const ny = Math.pow(depthT, 1 / m.curveExp);
+    const rowW = m.farW + (m.nearW - m.farW) * depthT;
+    const cx = viewW * 0.5 + m.panFar + (m.panNear - m.panFar) * depthT;
+    const nx = 0.5 + (sx - cx) / Math.max(1, rowW);
+    return { nx, ny };
+  }
+
+  function baseTowerRadius() {
+    return Math.max(20, Math.min(31, Math.min(viewW, viewH) * 0.047));
+  }
+
+  function towerScreenRadius(t) {
+    const p = project(t.nx, t.ny);
+    return baseTowerRadius() * p.scale;
+  }
+
+  function maxPathsForTroops(troops) {
+    if (troops >= 30) return 3;
+    if (troops >= 10) return 2;
+    return 1;
+  }
+
+  function tierForTroops(troops) {
+    if (troops >= 30) return 3;
+    if (troops >= 10) return 2;
+    return 1;
+  }
+
+  function setCameraFocusTower(tower) {
+    if (!tower || tower.faction !== 'blue') return;
+    state.cam.focusTowerId = tower.id;
+    state.cam.targetX = tower.nx;
+    state.cam.targetY = tower.ny;
+    const def = TOWER_TYPES[tower.type];
+    const pill = document.getElementById('focus-pill-text');
+    if (pill) pill.textContent = `Behind Tower #${tower.idx + 1} · ${def.label}`;
+  }
+
+  /* ============================================================================
+     5. GEOMETRY & COLLISION HELPERS
+     ============================================================================ */
+  function segIntersect(ax, ay, bx, by, cx, cy, dx, dy) {
+    const ccw = (p1x, p1y, p2x, p2y, p3x, p3y) =>
+      (p3y - p1y) * (p2x - p1x) > (p2y - p1y) * (p3x - p1x);
+    return (
+      ccw(ax, ay, cx, cy, dx, dy) !== ccw(bx, by, cx, cy, dx, dy) &&
+      ccw(ax, ay, bx, by, cx, cy) !== ccw(ax, ay, bx, by, dx, dy)
+    );
+  }
+
+  function distToSegment(px, py, x1, y1, x2, y2) {
+    const dx = x2 - x1, dy = y2 - y1;
+    const lenSq = dx * dx + dy * dy;
+    if (lenSq < 1e-6) return Math.hypot(px - x1, py - y1);
+    let t = ((px - x1) * dx + (py - y1) * dy) / lenSq;
+    t = Math.max(0, Math.min(1, t));
+    return Math.hypot(px - (x1 + t * dx), py - (y1 + t * dy));
+  }
+
+  function isBlockedByWall(t1, t2) {
+    // Airfield helicopters fly directly OVER barricade walls!
+    if (TOWER_TYPES[t1.type]?.fliesOverWalls) return false;
+    for (const w of state.walls) {
+      if (segIntersect(t1.nx, t1.ny, t2.nx, t2.ny, w.x1, w.y1, w.x2, w.y2)) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  /* ============================================================================
+     6. LEVEL LOADING & SKIRMISH PROCEDURAL GENERATOR
+     ============================================================================ */
+  function generateDecorations(towers, walls) {
+    const decors = [];
+    let seed = (state.levelConfig?.id || 42) * 7919 + towers.length * 131;
+    const rand = () => {
+      seed = (seed * 16807) % 2147483647;
+      return (seed - 1) / 2147483646;
+    };
+    for (let i = 0; i < 38; i++) {
+      const nx = 0.04 + rand() * 0.92;
+      const ny = 0.06 + rand() * 0.88;
+      let clear = true;
+      for (const t of towers) {
+        if (Math.hypot(t.nx - nx, t.ny - ny) < 0.095) { clear = false; break; }
+      }
+      if (!clear) continue;
+      for (const w of walls) {
+        if (distToSegment(nx, ny, w.x1, w.y1, w.x2, w.y2) < 0.055) { clear = false; break; }
+      }
+      if (!clear) continue;
+      decors.push({ nx, ny, size: 0.7 + rand() * 0.6 });
+    }
+    return decors;
+  }
+
+  function generateSkirmishConfig() {
+    const size = document.getElementById('sk-size').value;
+    const enemyCount = parseInt(document.getElementById('sk-enemies').value, 10);
+    const diff = document.getElementById('sk-diff').value;
+    let biomeKey = document.getElementById('sk-biome').value;
+    const biomeKeys = Object.keys(BIOMES);
+    if (biomeKey === 'random') biomeKey = biomeKeys[Math.floor(Math.random() * biomeKeys.length)];
+
+    const totalTowers = size === 'small' ? 10 : size === 'medium' ? 14 : 18;
+    const aiSpeed = diff === 'easy' ? 2.25 : diff === 'normal' ? 1.6 : 1.22;
+    const reward = (size === 'small' ? 130 : size === 'medium' ? 190 : 260) + enemyCount * 40 + (diff === 'hard' ? 70 : 0);
+
+    // Blue always spawns in the foreground bottom center (looking behind your tower forward!)
+    const towers = [
+      { x: 0.50, y: 0.90, faction: 'blue', troops: 20, type: 'barracks' }
+    ];
+
+    const enemyAnchors = [
+      { x: 0.50, y: 0.12, faction: 'red' },
+      { x: 0.86, y: 0.24, faction: 'yellow' },
+      { x: 0.14, y: 0.24, faction: 'purple' }
+    ];
+    for (let i = 0; i < enemyCount; i++) {
+      const a = enemyAnchors[i];
+      towers.push({
+        x: a.x,
+        y: a.y,
+        faction: a.faction,
+        troops: 18 + (diff === 'hard' ? 5 : 0),
+        type: Math.random() < 0.35 ? 'tank' : 'barracks'
+      });
+    }
+
+    const typesPool = ['barracks', 'barracks', 'tank', 'artillery', 'bunker', 'airfield', 'tesla'];
+    let attempts = 0;
+    const minDist = totalTowers >= 16 ? 0.145 : 0.165;
+    while (towers.length < totalTowers && attempts < 600) {
+      attempts++;
+      const nx = 0.12 + Math.random() * 0.76;
+      const ny = 0.14 + Math.random() * 0.74;
+      let ok = true;
+      for (const t of towers) {
+        if (Math.hypot(t.x - nx, t.y - ny) < minDist) { ok = false; break; }
+      }
+      if (!ok) continue;
+      const type = typesPool[Math.floor(Math.random() * typesPool.length)];
+      towers.push({
+        x: nx, y: ny,
+        faction: 'neutral',
+        troops: 6 + Math.floor(Math.random() * 7),
+        type
+      });
+    }
+
+    // Optional horizontal mid-field wall that choppers can fly over
+    const walls = [];
+    if (Math.random() < 0.75) {
+      const w = { x1: 0.36, y1: 0.52, x2: 0.64, y2: 0.52 };
+      let clear = true;
+      for (const t of towers) {
+        if (distToSegment(t.x, t.y, w.x1, w.y1, w.x2, w.y2) < 0.075) { clear = false; break; }
+      }
+      if (clear) walls.push(w);
+    }
+
+    return {
+      id: Math.floor(100 + Math.random() * 900),
+      name: `Skirmish · ${BIOMES[biomeKey].name}`,
+      biome: biomeKey,
+      aiSpeed,
+      parTime: size === 'small' ? 65 : size === 'medium' ? 90 : 120,
+      reward,
+      tutorial: '',
+      towers,
+      walls,
+      isSkirmish: true
+    };
+  }
+
+  function loadLevel(config, mode = 'campaign') {
+    clearLiveMatch();
+    state.mode = mode;
+    state.levelConfig = config;
+    state.biome = BIOMES[config.biome] || BIOMES.greenfield;
+    state.lanes = [];
+    state.units = [];
+    state.shells = [];
+    state.zaps = [];
+    state.particles = [];
+    state.floatTexts = [];
+    state.jets = [];
+    state.walls = (config.walls || []).map(w => ({ ...w }));
+    state.running = true;
+    state.paused = false;
+    state.elapsed = 0;
+    state.capturesByBlue = 0;
+    state.energy = 50;
+    state.overdriveTimer = 0;
+    state.activeBooster = null;
+    state.shake = 0;
+    state.result = null;
+    state.tutorialDismissed = false;
+    state.pointer.down = false;
+    state.pointer.mode = null;
+    state.pointer.sourceTower = null;
+    state.pointer.cutTrail = [];
+
+    const bonusStart = 2 + (saveData.upgrades.logistics || 0) * 2;
+    state.towers = config.towers.map((t, idx) => {
+      const startTroops = t.faction === 'blue'
+        ? Math.min(MAX_TROOPS, t.troops + bonusStart)
+        : (t.faction === 'neutral' ? t.troops : Math.max(6, Math.round(t.troops * 0.8)));
+      return {
+        id: nextId++,
+        idx,
+        nx: t.x,
+        ny: t.y,
+        faction: t.faction,
+        troops: startTroops,
+        type: t.type || 'barracks',
+        regenAcc: 0,
+        artilleryAcc: 2.2 + Math.random() * 1.5,
+        zapAcc: 1.0 + Math.random() * 0.7,
+        turretAngle: t.faction === 'blue' ? -Math.PI / 2 : Math.PI / 2,
+        pulse: 0,
+        hitFlash: 0,
+        captureAnim: 0,
+        lastTier: tierForTroops(startTroops)
+      };
+    });
+
+    // Focus camera right behind the primary foreground Blue tower
+    const blueStart = state.towers
+      .filter(t => t.faction === 'blue')
+      .sort((a, b) => b.ny - a.ny)[0];
+    if (blueStart) {
+      state.cam.focusX = blueStart.nx;
+      state.cam.focusY = blueStart.ny;
+      setCameraFocusTower(blueStart);
+    }
+
+    state.decors = generateDecorations(state.towers, state.walls);
+
+    // Give the player a comfortable opening head start before AI begins expanding
+    state.aiTimers = { red: 4.2, yellow: 4.9, purple: 5.6 };
+
+    const prefix = mode === 'campaign' ? `Level ${config.id} · ` : '';
+    document.getElementById('hud-level-title').textContent = `${prefix}${config.name}`;
+    document.getElementById('hud-biome-pill').textContent = state.biome.name;
+    document.getElementById('result-overlay').classList.add('hidden');
+    document.getElementById('aim-banner').classList.add('hidden');
+
+    const tutEl = document.getElementById('tutorial-toast');
+    if (config.tutorial) {
+      document.getElementById('tutorial-text').textContent = config.tutorial;
+      tutEl.classList.remove('hidden');
+    } else {
+      tutEl.classList.add('hidden');
+    }
+
+    syncHudUI();
+  }
+
+  /* ============================================================================
+     7. LANE & TOWER OPERATIONS
+     ============================================================================ */
+  function getOutgoingLanes(towerId) {
+    return state.lanes.filter(l => l.fromId === towerId);
+  }
+
+  function findTower(id) {
+    return state.towers.find(t => t.id === id);
+  }
+
+  function createOrToggleLane(fromTower, toTower, isPlayer = false) {
+    if (!fromTower || !toTower || fromTower.id === toTower.id) return false;
+    if (isBlockedByWall(fromTower, toTower)) {
+      if (isPlayer) {
+        SFX.blocked();
+        const p = project((fromTower.nx + toTower.nx) / 2, (fromTower.ny + toTower.ny) / 2);
+        addFloatText(p.x, p.y, 'BLOCKED (Use Helipad!)', '#f87171');
+      }
+      return false;
+    }
+
+    const existing = state.lanes.find(l => l.fromId === fromTower.id && l.toId === toTower.id);
+    if (existing) return true;
+
+    const outgoing = getOutgoingLanes(fromTower.id);
+    const maxP = maxPathsForTroops(Math.floor(fromTower.troops));
+    if (outgoing.length >= maxP) {
+      removeLane(outgoing[0].id, false);
+    }
+
+    if (fromTower.faction === toTower.faction) {
+      const reverse = state.lanes.find(l => l.fromId === toTower.id && l.toId === fromTower.id);
+      if (reverse) removeLane(reverse.id, false);
+    }
+
+    state.lanes.push({
+      id: nextId++,
+      fromId: fromTower.id,
+      toId: toTower.id,
+      faction: fromTower.faction,
+      isAir: !!TOWER_TYPES[fromTower.type].fliesOverWalls,
+      spawnTimer: 0.14,
+      flowOffset: 0
+    });
+
+    fromTower.pulse = 1;
+    if (isPlayer) {
+      setCameraFocusTower(fromTower);
+      SFX.connect();
+      if (!state.tutorialDismissed && state.elapsed > 2.2) {
+        state.tutorialDismissed = true;
+        document.getElementById('tutorial-toast').classList.add('hidden');
+      }
+    }
+    return true;
+  }
+
+  function removeLane(laneId, withEffect = true) {
+    const idx = state.lanes.findIndex(l => l.id === laneId);
+    if (idx === -1) return;
+    const lane = state.lanes[idx];
+    state.lanes.splice(idx, 1);
+
+    if (withEffect) {
+      const f = findTower(lane.fromId);
+      const t = findTower(lane.toId);
+      if (f && t) {
+        const p1 = project(f.nx, f.ny);
+        const p2 = project(t.nx, t.ny);
+        spawnBurst((p1.x + p2.x) / 2, (p1.y + p2.y) / 2, '#ffffff', 10, 90);
+      }
+      SFX.cut();
+    }
+  }
+
+  function enforcePathLimit(tower) {
+    const maxP = maxPathsForTroops(Math.floor(tower.troops));
+    const outgoing = getOutgoingLanes(tower.id);
+    while (outgoing.length > maxP) {
+      const drop = outgoing.shift();
+      removeLane(drop.id, false);
+    }
+  }
+
+  function applyDamageToTower(tower, amount, attackerFaction, hitX, hitY) {
+    const def = TOWER_TYPES[tower.type];
+    let effective = amount;
+    if (tower.faction !== attackerFaction && tower.faction !== 'neutral' && def.defense > 1) {
+      effective = amount / def.defense;
+    }
+
+    tower.hitFlash = 1;
+    tower.pulse = 0.65;
+
+    if (tower.faction === attackerFaction) {
+      tower.troops = Math.min(MAX_TROOPS, tower.troops + amount);
+      spawnBurst(hitX, hitY, FACTIONS[attackerFaction].light, 4, 45);
+      return;
+    }
+
+    tower.troops -= effective;
+    spawnBurst(hitX, hitY, FACTIONS[attackerFaction].light, 5, 55);
+
+    if (tower.troops <= 0) {
+      const leftover = Math.max(1, Math.round(Math.abs(tower.troops)));
+      const prevFaction = tower.faction;
+      tower.faction = attackerFaction;
+      tower.troops = Math.min(MAX_TROOPS, leftover);
+      tower.captureAnim = 1;
+      tower.regenAcc = 0;
+      tower.lastTier = tierForTroops(tower.troops);
+
+      state.lanes = state.lanes.filter(l => l.fromId !== tower.id);
+
+      const pos = project(tower.nx, tower.ny);
+      spawnBurst(pos.x, pos.y, FACTIONS[attackerFaction].light, 22, 160);
+      state.shake = Math.max(state.shake, 7);
+
+      if (attackerFaction === 'blue') {
+        state.capturesByBlue++;
+        state.energy = Math.min(state.maxEnergy, state.energy + 16);
+        addFloatText(pos.x, pos.y - 26, 'CAPTURED!', '#60a5fa');
+        SFX.capture(true);
+      } else if (prevFaction === 'blue') {
+        addFloatText(pos.x, pos.y - 26, 'LOST!', '#f87171');
+        SFX.capture(false);
+        // If our focused tower fell, smoothly shift focus to another surviving Blue tower
+        if (state.cam.focusTowerId === tower.id) {
+          const fallback = state.towers.find(t => t.faction === 'blue');
+          if (fallback) setCameraFocusTower(fallback);
+        }
+      }
+      checkEndCondition();
+    } else {
+      enforcePathLimit(tower);
+    }
+  }
+
+  /* ============================================================================
+     8. BOOSTERS (AIRSTRIKE, OVERDRIVE, PARATROOPERS)
+     ============================================================================ */
+  function setActiveBooster(kind) {
+    if (state.result) return;
+    if (kind === 'surge') {
+      if (state.energy < 60 || state.overdriveTimer > 0) return;
+      state.energy -= 60;
+      state.overdriveTimer = 7.0;
+      SFX.surge();
+      for (const t of state.towers) {
+        if (t.faction === 'blue') {
+          const p = project(t.nx, t.ny);
+          spawnBurst(p.x, p.y, '#60a5fa', 14, 110);
+        }
+      }
+      syncBoosterButtons();
+      return;
+    }
+
+    if (state.activeBooster === kind) {
+      state.activeBooster = null;
+      document.getElementById('aim-banner').classList.add('hidden');
+      syncBoosterButtons();
+      return;
+    }
+
+    const cost = kind === 'bomb' ? 50 : 45;
+    if (state.energy < cost) return;
+    state.activeBooster = kind;
+    const banner = document.getElementById('aim-banner');
+    document.getElementById('aim-banner-text').textContent =
+      kind === 'bomb'
+        ? 'Tap or click an enemy tower to call an Airstrike (-12 troops)'
+        : 'Tap or click any Blue tower to drop +10 Paratroopers';
+    banner.classList.remove('hidden');
+    syncBoosterButtons();
+  }
+
+  function executeTargetedBooster(tower) {
+    if (!state.activeBooster || !tower) return false;
+    if (state.activeBooster === 'bomb') {
+      if (tower.faction === 'blue') { SFX.blocked(); return false; }
+      state.energy -= 50;
+      state.activeBooster = null;
+      document.getElementById('aim-banner').classList.add('hidden');
+
+      const p = project(tower.nx, tower.ny);
+      state.jets.push({
+        x: -80,
+        y: p.y - 42,
+        targetX: p.x,
+        targetY: p.y,
+        towerId: tower.id,
+        dropped: false,
+        speed: Math.max(700, viewW * 0.95)
+      });
+      SFX.surge();
+      syncBoosterButtons();
+      return true;
+    }
+
+    if (state.activeBooster === 'drop') {
+      if (tower.faction !== 'blue') { SFX.blocked(); return false; }
+      state.energy -= 45;
+      state.activeBooster = null;
+      document.getElementById('aim-banner').classList.add('hidden');
+      tower.troops = Math.min(MAX_TROOPS, tower.troops + 10);
+      tower.pulse = 1;
+      const p = project(tower.nx, tower.ny);
+      spawnBurst(p.x, p.y, '#60a5fa', 18, 130);
+      addFloatText(p.x, p.y - 24, '+10 DROP', '#93c5fd');
+      SFX.drop();
+      syncBoosterButtons();
+      return true;
+    }
+    return false;
+  }
+
+  /* ============================================================================
+     9. RELAXED & FAIR AI COMMANDER
+     ============================================================================ */
+  function updateAI(dt) {
+    const aiFactions = ['red', 'yellow', 'purple'];
+    const baseInterval = (state.levelConfig?.aiSpeed || 2.2) * 2.35;
+
+    for (const fac of aiFactions) {
+      const myTowers = state.towers.filter(t => t.faction === fac);
+      if (myTowers.length === 0) continue;
+
+      state.aiTimers[fac] = (state.aiTimers[fac] || 4.0) - dt;
+      if (state.aiTimers[fac] > 0) continue;
+      state.aiTimers[fac] = baseInterval * (0.85 + Math.random() * 0.55);
+
+      // Occasional human-like hesitation so the AI isn't relentless
+      if (Math.random() < 0.22) continue;
+
+      const eligible = myTowers.filter(t => t.troops >= 7);
+      if (eligible.length === 0) continue;
+
+      // Pick a randomish tower with spare lanes instead of always executing the optimal move
+      const candidates = eligible.slice().sort((a, b) => {
+        const aFree = maxPathsForTroops(Math.floor(a.troops)) - getOutgoingLanes(a.id).length;
+        const bFree = maxPathsForTroops(Math.floor(b.troops)) - getOutgoingLanes(b.id).length;
+        return (bFree * 14 + b.troops + (Math.random() - 0.5) * 14) - (aFree * 14 + a.troops);
+      });
+
+      const src = candidates[0];
+      if (!src) continue;
+
+      const outgoing = getOutgoingLanes(src.id);
+      const maxP = maxPathsForTroops(Math.floor(src.troops));
+
+      for (const l of outgoing) {
+        const tgt = findTower(l.toId);
+        if (tgt && tgt.faction === fac && tgt.troops >= MAX_TROOPS - 2) {
+          removeLane(l.id, false);
+        }
+      }
+
+      // If this tower already has an active lane and isn't big yet, let it stay steady
+      if (outgoing.length >= maxP && src.troops < 22) continue;
+
+      let bestTarget = null;
+      let bestScore = -Infinity;
+
+      for (const tgt of state.towers) {
+        if (tgt.id === src.id) continue;
+        if (isBlockedByWall(src, tgt)) continue;
+        if (outgoing.some(l => l.toId === tgt.id)) continue;
+
+        const dist = Math.hypot(tgt.nx - src.nx, tgt.ny - src.ny);
+        let score = -dist * 62;
+
+        if (tgt.faction === 'neutral') {
+          score += 44 - tgt.troops * 1.7;
+          if (tgt.type === 'tank' || tgt.type === 'artillery' || tgt.type === 'airfield') score += 9;
+          if (src.troops > tgt.troops + 3) score += 8;
+        } else if (tgt.faction !== fac) {
+          score += 24 - tgt.troops * 1.25;
+          if (tgt.troops <= 8 && src.troops >= 12) score += 10;
+        } else {
+          if (src.troops >= 30 && tgt.troops < 32) {
+            score += 12;
+          } else {
+            score -= 42;
+          }
+        }
+
+        score += (Math.random() - 0.5) * 24;
+        if (score > bestScore) { bestScore = score; bestTarget = tgt; }
+      }
+
+      if (bestTarget && (outgoing.length < maxP || bestScore > 48)) {
+        createOrToggleLane(src, bestTarget, false);
+      }
+    }
+  }
+
+  /* ============================================================================
+     10. MAIN SIMULATION TICK
+     ============================================================================ */
+  function stepSimulation(rawDt) {
+    // Smooth camera pan behind focused tower even while paused slightly
+    state.cam.focusX += (state.cam.targetX - state.cam.focusX) * Math.min(1, rawDt * 4.5);
+    state.cam.focusY += (state.cam.targetY - state.cam.focusY) * Math.min(1, rawDt * 4.5);
+
+    if (!state.running || state.paused || state.result) return;
+    const dt = Math.min(rawDt, 0.05) * state.speedMult;
+    state.elapsed += dt;
+
+    if (state.overdriveTimer > 0) state.overdriveTimer = Math.max(0, state.overdriveTimer - dt);
+    state.energy = Math.min(state.maxEnergy, state.energy + dt * 3.8);
+
+    const infLvl = saveData.upgrades.infantry || 0;
+    const tnkLvl = saveData.upgrades.tank || 0;
+    const artLvl = saveData.upgrades.artillery || 0;
+    const airLvl = saveData.upgrades.airtech || 0;
+    const logLvl = saveData.upgrades.logistics || 0;
+
+    // 1. Update Towers
+    for (const t of state.towers) {
+      t.pulse = Math.max(0, t.pulse - dt * 3.4);
+      t.hitFlash = Math.max(0, t.hitFlash - dt * 4.5);
+      t.captureAnim = Math.max(0, t.captureAnim - dt * 2.2);
+
+      const curTier = tierForTroops(t.troops);
+      if (curTier > t.lastTier) {
+        t.pulse = 1;
+        const p = project(t.nx, t.ny);
+        spawnBurst(p.x, p.y, '#fde047', 10, 75);
+      }
+      t.lastTier = curTier;
+
+      if (t.faction === 'neutral') continue;
+
+      const def = TOWER_TYPES[t.type];
+      const isBlue = t.faction === 'blue';
+      const overdrive = (isBlue && state.overdriveTimer > 0) ? 1.85 : 1.0;
+      const logMult = isBlue ? (1 + logLvl * 0.09) : 0.72;
+      const tierMult = curTier === 3 ? 1.22 : curTier === 2 ? 1.08 : 1.0;
+
+      if (t.troops < MAX_TROOPS) {
+        const outgoingCount = getOutgoingLanes(t.id).length;
+        const flowFactor = outgoingCount === 0 ? 1.15 : 0.72;
+        t.regenAcc += dt * def.regenRate * logMult * overdrive * tierMult * flowFactor;
+        if (t.regenAcc >= 1.0) {
+          const add = Math.floor(t.regenAcc);
+          t.regenAcc -= add;
+          t.troops = Math.min(MAX_TROOPS, t.troops + add);
+        }
+      } else {
+        t.regenAcc = 0;
+      }
+
+      // Artillery Auto-Shelling
+      if (t.type === 'artillery') {
+        const aiSlow = isBlue ? 1.0 : 1.38;
+        const fireCd = (def.fireCooldown * aiSlow) / (isBlue ? (1 + artLvl * 0.14) : 1.0) / (overdrive > 1 ? 1.35 : 1.0);
+        t.artilleryAcc -= dt;
+        let targetTower = null;
+        let minD = def.range;
+        for (const other of state.towers) {
+          if (other.faction === t.faction || other.faction === 'neutral') continue;
+          const d = Math.hypot(other.nx - t.nx, other.ny - t.ny);
+          if (d < minD) { minD = d; targetTower = other; }
+        }
+        if (targetTower) {
+          const p1 = project(t.nx, t.ny, 14);
+          const p2 = project(targetTower.nx, targetTower.ny);
+          t.turretAngle = Math.atan2(p2.y - p1.y, p2.x - p1.x);
+
+          if (t.artilleryAcc <= 0) {
+            t.artilleryAcc = fireCd;
+            const shellPower = isBlue ? (2.4 + artLvl * 0.7) : 1.8;
+            state.shells.push({
+              nx1: t.nx, ny1: t.ny,
+              nx2: targetTower.nx, ny2: targetTower.ny,
+              t: 0, dur: 0.85,
+              faction: t.faction,
+              targetId: targetTower.id,
+              power: shellPower
+            });
+            t.pulse = 0.8;
+            spawnBurst(p1.x + Math.cos(t.turretAngle) * 16, p1.y + Math.sin(t.turretAngle) * 16, '#fbbf24', 7, 65);
+            SFX.cannon();
+          }
+        } else {
+          t.artilleryAcc = Math.min(t.artilleryAcc, 0.5);
+        }
+      }
+
+      // Tesla Turret Chain-Lightning Anti-Unit Defense
+      if (t.type === 'tesla') {
+        const aiSlow = isBlue ? 1.0 : 1.35;
+        const zapCd = (def.zapCooldown * aiSlow) / (isBlue ? (1 + airLvl * 0.16) : 1.0) / (overdrive > 1 ? 1.35 : 1.0);
+        t.zapAcc -= dt;
+        if (t.zapAcc <= 0) {
+          const inRange = [];
+          for (const u of state.units) {
+            if (!u.alive || u.faction === t.faction) continue;
+            const d = Math.hypot(u.nx - t.nx, u.ny - t.ny);
+            if (d <= def.zapRange) inRange.push({ u, d });
+          }
+          if (inRange.length > 0) {
+            t.zapAcc = zapCd;
+            inRange.sort((a, b) => a.d - b.d);
+            const hits = inRange.slice(0, 2);
+            const pOrigin = project(t.nx, t.ny, 24);
+            let prevX = pOrigin.x, prevY = pOrigin.y;
+            for (const { u } of hits) {
+              const pU = project(u.nx, u.ny, u.kind === 'chopper' ? 22 : 4);
+              state.zaps.push({ x1: prevX, y1: prevY, x2: pU.x, y2: pU.y, life: 0.22, maxLife: 0.22 });
+              prevX = pU.x; prevY = pU.y;
+              u.power -= isBlue ? 1.35 : 1.0;
+              spawnBurst(pU.x, pU.y, '#38bdf8', 5, 70);
+              if (u.power <= 0.05) u.alive = false;
+            }
+            t.pulse = 0.6;
+            SFX.zap();
+          } else {
+            t.zapAcc = 0.25;
+          }
+        }
+      }
+    }
+
+    // 2. Update Active Lanes & Spawn Units
+    for (let i = state.lanes.length - 1; i >= 0; i--) {
+      const lane = state.lanes[i];
+      const fromT = findTower(lane.fromId);
+      const toT = findTower(lane.toId);
+      if (!fromT || !toT || fromT.faction !== lane.faction || fromT.faction === 'neutral') {
+        state.lanes.splice(i, 1);
+        continue;
+      }
+
+      const isBlue = fromT.faction === 'blue';
+      const overdrive = (isBlue && state.overdriveTimer > 0) ? 2.0 : 1.0;
+      lane.flowOffset = (lane.flowOffset + dt * 36 * (overdrive > 1 ? 1.5 : 1)) % 24;
+
+      const def = TOWER_TYPES[fromT.type];
+      const outCount = getOutgoingLanes(fromT.id).length;
+      const tierBoost = tierForTroops(fromT.troops) === 3 ? 0.86 : tierForTroops(fromT.troops) === 2 ? 0.93 : 1.0;
+      const aiSpawnHandicap = isBlue ? 1.0 : 1.30;
+      const interval = (def.spawnInterval * aiSpawnHandicap * (1 + (outCount - 1) * 0.28) * tierBoost) / overdrive;
+
+      lane.spawnTimer -= dt;
+      if (lane.spawnTimer <= 0 && fromT.troops >= 1.5) {
+        lane.spawnTimer = interval;
+        const kind = def.unitKind;
+        let power = 1.0;
+        let cost = 1.0;
+        let speedBase = 0.138 * (isBlue ? (1 + infLvl * 0.10) : 0.92);
+
+        if (kind === 'tank') {
+          power = 2.6 + (isBlue ? tnkLvl * 0.45 : -0.2);
+          cost = 1.5;
+          speedBase = 0.095 * (isBlue ? (1 + tnkLvl * 0.08) : 0.92);
+        } else if (kind === 'chopper') {
+          power = 1.45 + (isBlue ? airLvl * 0.35 : -0.15);
+          cost = 1.15;
+          speedBase = 0.175 * (isBlue ? (1 + airLvl * 0.10) : 0.92);
+        }
+
+        if (fromT.troops < MAX_TROOPS - 0.5) {
+          fromT.troops = Math.max(1, fromT.troops - cost * 0.65);
+          enforcePathLimit(fromT);
+        }
+
+        const speed = speedBase * (overdrive > 1 ? 1.45 : 1.0);
+
+        const spawnUnit = (lateralOffset) => {
+          state.units.push({
+            id: nextId++,
+            fromId: fromT.id,
+            toId: toT.id,
+            faction: fromT.faction,
+            kind,
+            power,
+            progress: 0.04,
+            speed,
+            lateral: lateralOffset,
+            wobble: Math.random() * Math.PI * 2,
+            nx: fromT.nx,
+            ny: fromT.ny,
+            sx: 0, sy: 0, angle: 0, scale: 1,
+            alive: true
+          });
+        };
+
+        spawnUnit((Math.random() - 0.5) * 0.016);
+
+        if (isBlue && kind === 'soldier' && infLvl > 0 && Math.random() < infLvl * 0.08) {
+          spawnUnit((Math.random() - 0.5) * 0.026);
+        }
+      }
+    }
+
+    // 3. Move Units in Normalized World Space & Project to 3D Perspective
+    const activeUnits = [];
+    for (const u of state.units) {
+      if (!u.alive) continue;
+      const fromT = findTower(u.fromId);
+      const toT = findTower(u.toId);
+      if (!fromT || !toT) { u.alive = false; continue; }
+
+      const dxN = toT.nx - fromT.nx;
+      const dyN = toT.ny - fromT.ny;
+      const distNorm = Math.max(0.08, Math.hypot(dxN, dyN));
+      u.progress += (u.speed * dt) / distNorm;
+      u.wobble += dt * (u.kind === 'chopper' ? 28 : 11);
+
+      const perpX = -dyN / distNorm;
+      const perpY = dxN / distNorm;
+      u.nx = fromT.nx + dxN * u.progress + perpX * u.lateral;
+      u.ny = fromT.ny + dyN * u.progress + perpY * u.lateral;
+
+      const elev = u.kind === 'chopper' ? 22 : 0;
+      const pCur = project(u.nx, u.ny, elev);
+      const pNext = project(u.nx + dxN * 0.02, u.ny + dyN * 0.02, elev);
+      u.sx = pCur.x;
+      u.sy = pCur.y;
+      u.groundY = pCur.groundY;
+      u.scale = pCur.scale;
+      u.angle = Math.atan2(pNext.y - pCur.y, pNext.x - pCur.x);
+
+      if (u.progress >= 0.94) {
+        u.alive = false;
+        const pHit = project(toT.nx, toT.ny, 8);
+        applyDamageToTower(toT, u.power, u.faction, pHit.x, pHit.y);
+        if (u.faction === 'blue' && toT.faction !== 'blue') {
+          state.energy = Math.min(state.maxEnergy, state.energy + 0.8);
+        }
+      } else {
+        activeUnits.push(u);
+      }
+    }
+
+    // Mid-lane unit clashes (in world space for accurate perspective fairness!)
+    for (let i = 0; i < activeUnits.length; i++) {
+      const a = activeUnits[i];
+      if (!a.alive) continue;
+      for (let j = i + 1; j < activeUnits.length; j++) {
+        const b = activeUnits[j];
+        if (!b.alive || a.faction === b.faction) continue;
+        // Choppers only clash with other choppers mid-air (ground units can't bump choppers!)
+        if ((a.kind === 'chopper') !== (b.kind === 'chopper')) continue;
+        if (Math.hypot(a.nx - b.nx, a.ny - b.ny) < 0.028) {
+          const mx = (a.sx + b.sx) / 2;
+          const my = (a.sy + b.sy) / 2;
+          const dmg = Math.min(a.power, b.power);
+          a.power -= dmg;
+          b.power -= dmg;
+          if (a.power <= 0.05) a.alive = false;
+          if (b.power <= 0.05) b.alive = false;
+          spawnBurst(mx, my, '#fef08a', 5, 70);
+          SFX.clash();
+          if (a.faction === 'blue' || b.faction === 'blue') {
+            state.energy = Math.min(state.maxEnergy, state.energy + 0.55);
+          }
+          if (!a.alive) break;
+        }
+      }
+    }
+    state.units = state.units.filter(u => u.alive);
+
+    // 4. Update Artillery Shells
+    for (let i = state.shells.length - 1; i >= 0; i--) {
+      const s = state.shells[i];
+      s.t += dt / s.dur;
+      if (s.t >= 1) {
+        const tgt = findTower(s.targetId);
+        if (tgt) {
+          const p = project(tgt.nx, tgt.ny, 8);
+          applyDamageToTower(tgt, s.power, s.faction, p.x, p.y);
+          spawnBurst(p.x, p.y, '#fb923c', 16, 140);
+          spawnBurst(p.x, p.y, '#fef08a', 8, 85);
+          state.shake = Math.max(state.shake, 4.5);
+          addFloatText(p.x, p.y - 18, `-${Math.round(s.power)}`, '#fb923c');
+        }
+        state.shells.splice(i, 1);
+      }
+    }
+
+    // 5. Update Airstrike Jets
+    for (let i = state.jets.length - 1; i >= 0; i--) {
+      const jet = state.jets[i];
+      jet.x += jet.speed * dt;
+      if (Math.random() < 0.7) {
+        state.particles.push({
+          x: jet.x - 16, y: jet.y + (Math.random() - 0.5) * 6,
+          vx: -40, vy: (Math.random() - 0.5) * 15,
+          r: 4, color: 'rgba(255,255,255,0.65)', life: 0.45, maxLife: 0.45
+        });
+      }
+      if (!jet.dropped && jet.x >= jet.targetX) {
+        jet.dropped = true;
+        const tgt = findTower(jet.towerId);
+        if (tgt && tgt.faction !== 'blue') {
+          const p = project(tgt.nx, tgt.ny, 8);
+          applyDamageToTower(tgt, 12, 'blue', p.x, p.y);
+          spawnBurst(p.x, p.y, '#f97316', 32, 220);
+          spawnBurst(p.x, p.y, '#fef08a', 18, 150);
+          state.shake = Math.max(state.shake, 11);
+          addFloatText(p.x, p.y - 26, '-12 AIRSTRIKE!', '#fbbf24');
+          SFX.bomb();
+        }
+      }
+      if (jet.x > viewW + 120) state.jets.splice(i, 1);
+    }
+
+    // 6. Update Zaps, Particles, Float Texts & Cut Trail
+    for (let i = state.zaps.length - 1; i >= 0; i--) {
+      state.zaps[i].life -= dt;
+      if (state.zaps[i].life <= 0) state.zaps.splice(i, 1);
+    }
+    for (let i = state.particles.length - 1; i >= 0; i--) {
+      const p = state.particles[i];
+      p.life -= dt;
+      p.x += p.vx * dt;
+      p.y += p.vy * dt;
+      p.vx *= 0.94;
+      p.vy *= 0.94;
+      if (p.life <= 0) state.particles.splice(i, 1);
+    }
+    for (let i = state.floatTexts.length - 1; i >= 0; i--) {
+      const f = state.floatTexts[i];
+      f.life -= dt;
+      f.y -= 34 * dt;
+      if (f.life <= 0) state.floatTexts.splice(i, 1);
+    }
+    for (let i = state.pointer.cutTrail.length - 1; i >= 0; i--) {
+      state.pointer.cutTrail[i].life -= rawDt;
+      if (state.pointer.cutTrail[i].life <= 0) state.pointer.cutTrail.splice(i, 1);
+    }
+    state.shake = Math.max(0, state.shake - rawDt * 24);
+
+    // 7. Update AI & Victory Check
+    updateAI(dt);
+    checkEndCondition();
+  }
+
+  function spawnBurst(x, y, color, count, speed) {
+    for (let i = 0; i < count; i++) {
+      const ang = Math.random() * Math.PI * 2;
+      const spd = (0.3 + Math.random() * 0.7) * speed;
+      const life = 0.25 + Math.random() * 0.35;
+      state.particles.push({
+        x, y,
+        vx: Math.cos(ang) * spd,
+        vy: Math.sin(ang) * spd,
+        r: 2.2 + Math.random() * 3.5,
+        color, life, maxLife: life
+      });
+    }
+  }
+
+  function addFloatText(x, y, text, color) {
+    state.floatTexts.push({ x, y, text, color, life: 1.05, maxLife: 1.05 });
+  }
+
+  function checkEndCondition() {
+    if (state.result) return;
+    const blueTowers = state.towers.filter(t => t.faction === 'blue').length;
+    const blueUnits = state.units.filter(u => u.faction === 'blue').length;
+    const enemyTowers = state.towers.filter(t => t.faction !== 'blue' && t.faction !== 'neutral').length;
+    const enemyUnits = state.units.filter(u => u.faction !== 'blue').length;
+
+    if (enemyTowers === 0 && enemyUnits === 0) triggerEnd('victory');
+    else if (blueTowers === 0 && blueUnits === 0) triggerEnd('defeat');
+  }
+
+  function triggerEnd(outcome) {
+    clearLiveMatch();
+    state.result = outcome;
+    state.activeBooster = null;
+    document.getElementById('aim-banner').classList.add('hidden');
+
+    const overlay = document.getElementById('result-overlay');
+    const titleEl = document.getElementById('result-title');
+    const subEl = document.getElementById('result-subtitle');
+    const badgeEl = document.getElementById('result-badge');
+    const starsEl = document.getElementById('result-stars');
+    const nextBtn = document.getElementById('btn-res-next');
+
+    const mins = String(Math.floor(state.elapsed / 60)).padStart(2, '0');
+    const secs = String(Math.floor(state.elapsed % 60)).padStart(2, '0');
+    document.getElementById('res-time').textContent = `${mins}:${secs}`;
+    document.getElementById('res-captures').textContent = String(state.capturesByBlue);
+
+    if (outcome === 'victory') {
+      SFX.victory();
+      const par = state.levelConfig.parTime || 70;
+      const stars = state.elapsed <= par ? 3 : state.elapsed <= par * 1.45 ? 2 : 1;
+      const reward = Math.round((state.levelConfig.reward || 130) * (0.8 + stars * 0.2));
+      saveData.coins += reward;
+
+      if (state.mode === 'campaign') {
+        const lid = state.levelConfig.id;
+        saveData.stars[lid] = Math.max(saveData.stars[lid] || 0, stars);
+        if (lid < CAMPAIGN_LEVELS.length) {
+          saveData.unlockedLevel = Math.max(saveData.unlockedLevel, lid + 1);
+        }
+      }
+      persistSave();
+
+      titleEl.textContent = 'VICTORY!';
+      subEl.textContent = state.mode === 'campaign'
+        ? `${state.levelConfig.name} conquered!`
+        : 'Skirmish arena secured!';
+      badgeEl.textContent = '★';
+      badgeEl.className = 'inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-blue-600 text-white text-2xl font-black shadow-md mx-auto';
+      starsEl.innerHTML = [1, 2, 3].map(n =>
+        `<span class="${n <= stars ? 'text-amber-400' : 'text-slate-500/40'}">★</span>`
+      ).join('');
+      document.getElementById('res-coins').textContent = `+${reward}`;
+
+      nextBtn.textContent = (state.mode === 'campaign' && state.levelConfig.id < CAMPAIGN_LEVELS.length)
+        ? 'Next Level →'
+        : 'New Skirmish →';
+      nextBtn.classList.remove('hidden');
+    } else {
+      SFX.defeat();
+      const consolation = 30;
+      saveData.coins += consolation;
+      persistSave();
+
+      titleEl.textContent = 'DEFEAT';
+      subEl.textContent = 'Your towers fell — regroup and strike again!';
+      badgeEl.textContent = '✕';
+      badgeEl.className = 'inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-red-600 text-white text-2xl font-black shadow-md mx-auto';
+      starsEl.innerHTML = '<span class="text-slate-500/40">★</span><span class="text-slate-500/40">★</span><span class="text-slate-500/40">★</span>';
+      document.getElementById('res-coins').textContent = `+${consolation}`;
+      nextBtn.classList.add('hidden');
+    }
+
+    syncHudUI();
+    overlay.classList.remove('hidden');
+  }
+
+  /* ============================================================================
+     11. 3D PERSPECTIVE RENDERER (OVER-THE-SHOULDER BEHIND YOUR TOWER)
+     ============================================================================ */
+  function resizeCanvas() {
+    const rect = arenaWrap.getBoundingClientRect();
+    viewW = Math.max(300, Math.floor(rect.width));
+    viewH = Math.max(240, Math.floor(rect.height));
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = Math.floor(viewW * dpr);
+    canvas.height = Math.floor(viewH * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+
+  function render() {
+    ctx.save();
+    if (state.shake > 0.2) {
+      ctx.translate((Math.random() - 0.5) * state.shake, (Math.random() - 0.5) * state.shake);
+    }
+
+    drawBackdropAndPlateau();
+    drawWalls();
+    drawLanes();
+    drawDragPreview();
+    drawSceneObjectsSorted(); // Depth-sorted trees, ground units, and towers!
+    drawAirUnits();           // Choppers flying overhead!
+    drawZaps();
+    drawShells();
+    drawJets();
+    drawParticles();
+    drawCutTrail();
+    drawFirstMoveHint();
+    drawFloatTexts();
+
+    ctx.restore();
+  }
+
+  function drawBackdropAndPlateau() {
+    const b = state.biome;
+    const m = getPerspectiveMetrics();
+    const horizonY = m.topY + 12;
+
+    // 1. Deep void / sea below plateau
+    ctx.fillStyle = b.voidBg;
+    ctx.fillRect(0, 0, viewW, viewH);
+
+    // 2. Atmospheric Sky Horizon Band
+    const skyGrad = ctx.createLinearGradient(0, 0, 0, horizonY + 55);
+    skyGrad.addColorStop(0, b.skyTop);
+    skyGrad.addColorStop(0.75, b.skyBot);
+    skyGrad.addColorStop(1, b.voidBg);
+    ctx.fillStyle = skyGrad;
+    ctx.fillRect(0, 0, viewW, horizonY + 55);
+
+    // Distant mountain range silhouettes along the horizon
+    const parallax = (0.5 - state.cam.focusX) * 28;
+    ctx.save();
+    ctx.fillStyle = b.mountainFar;
+    ctx.beginPath();
+    ctx.moveTo(0, horizonY + 28);
+    for (let i = 0; i <= 10; i++) {
+      const mx = (viewW / 10) * i + parallax * 0.4;
+      const mh = (i % 2 === 0 ? 18 : 42) + Math.sin(i * 1.9) * 14;
+      ctx.lineTo(mx, horizonY - mh + 16);
+    }
+    ctx.lineTo(viewW + 40, horizonY + 28);
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.fillStyle = b.mountainNear;
+    ctx.beginPath();
+    ctx.moveTo(0, horizonY + 34);
+    for (let i = 0; i <= 8; i++) {
+      const mx = (viewW / 8) * i + parallax * 0.8;
+      const mh = (i % 2 === 1 ? 14 : 30) + Math.cos(i * 2.3) * 10;
+      ctx.lineTo(mx, horizonY - mh + 22);
+    }
+    ctx.lineTo(viewW + 40, horizonY + 34);
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+
+    // 3. 3D Battlefield Plateau Corners
+    const tl = project(-0.04, -0.02);
+    const tr = project(1.04, -0.02);
+    const br = project(1.04, 1.03);
+    const bl = project(-0.04, 1.03);
+    const cliffH = 30;
+
+    // Cast shadow beneath floating plateau
+    ctx.fillStyle = 'rgba(0,0,0,0.34)';
+    ctx.beginPath();
+    ctx.moveTo(bl.x + 6, bl.y + cliffH + 10);
+    ctx.lineTo(br.x - 6, br.y + cliffH + 10);
+    ctx.lineTo(br.x + 12, br.y + cliffH - 6);
+    ctx.lineTo(bl.x - 12, bl.y + cliffH - 6);
+    ctx.closePath();
+    ctx.fill();
+
+    // Extruded 3D Cliff Front & Sides
+    ctx.fillStyle = b.cliffFront;
+    ctx.beginPath();
+    ctx.moveTo(bl.x, bl.y);
+    ctx.lineTo(br.x, br.y);
+    ctx.lineTo(br.x - 8, br.y + cliffH);
+    ctx.lineTo(bl.x + 8, bl.y + cliffH);
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.fillStyle = b.cliffSide;
+    ctx.beginPath();
+    ctx.moveTo(tl.x, tl.y);
+    ctx.lineTo(bl.x, bl.y);
+    ctx.lineTo(bl.x + 8, bl.y + cliffH);
+    ctx.lineTo(tl.x + 5, tl.y + cliffH * 0.55);
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.beginPath();
+    ctx.moveTo(tr.x, tr.y);
+    ctx.lineTo(br.x, br.y);
+    ctx.lineTo(br.x - 8, br.y + cliffH);
+    ctx.lineTo(tr.x - 5, tr.y + cliffH * 0.55);
+    ctx.closePath();
+    ctx.fill();
+
+    // 4. Clipped Plateau Top Surface
+    ctx.save();
+    ctx.beginPath();
+    ctx.moveTo(tl.x, tl.y);
+    ctx.lineTo(tr.x, tr.y);
+    ctx.lineTo(br.x, br.y);
+    ctx.lineTo(bl.x, bl.y);
+    ctx.closePath();
+    ctx.clip();
+
+    const grad = ctx.createLinearGradient(0, tl.y, 0, bl.y);
+    grad.addColorStop(0, b.bgTop);
+    grad.addColorStop(1, b.bgBot);
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, tl.y - 10, viewW, bl.y - tl.y + 20);
+
+    // Organic terrain elevation patches in perspective
+    ctx.fillStyle = b.patch;
+    ctx.globalAlpha = 0.5;
+    for (let i = 0; i < 6; i++) {
+      const p = project(0.16 + ((i * 0.27) % 0.72), 0.16 + ((i * 0.21) % 0.72));
+      ctx.beginPath();
+      ctx.ellipse(p.x, p.y, 120 * p.scale, 46 * p.scale, i * 0.4, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.fillStyle = b.patchAlt;
+    ctx.globalAlpha = 0.34;
+    for (let i = 0; i < 4; i++) {
+      const p = project(0.22 + i * 0.2, i % 2 === 0 ? 0.32 : 0.74);
+      ctx.beginPath();
+      ctx.ellipse(p.x, p.y, 85 * p.scale, 34 * p.scale, -0.3, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+
+    // Subtle dirt/stone connector paths between nearby ground-accessible towers
+    ctx.strokeStyle = b.road;
+    ctx.lineCap = 'round';
+    for (let i = 0; i < state.towers.length; i++) {
+      for (let j = i + 1; j < state.towers.length; j++) {
+        const a = state.towers[i], c = state.towers[j];
+        if (Math.hypot(a.nx - c.nx, a.ny - c.ny) < 0.36 && !isBlockedByWall(a, c)) {
+          const p1 = project(a.nx, a.ny);
+          const p2 = project(c.nx, c.ny);
+          ctx.lineWidth = Math.max(7, baseTowerRadius() * 0.36 * ((p1.scale + p2.scale) / 2));
+          ctx.beginPath();
+          ctx.moveTo(p1.x, p1.y);
+          ctx.lineTo(p2.x, p2.y);
+          ctx.stroke();
+        }
+      }
+    }
+
+    ctx.restore();
+
+    // Crisp sunlit rim highlight along top plateau bevel
+    ctx.strokeStyle = 'rgba(255,255,255,0.28)';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(tl.x, tl.y);
+    ctx.lineTo(tr.x, tr.y);
+    ctx.lineTo(br.x, br.y);
+    ctx.lineTo(bl.x, bl.y);
+    ctx.closePath();
+    ctx.stroke();
+  }
+
+  function drawWalls() {
+    const b = state.biome;
+    for (const w of state.walls) {
+      const p1 = project(w.x1, w.y1);
+      const p2 = project(w.x2, w.y2);
+      const avgS = (p1.scale + p2.scale) / 2;
+      const thick = Math.max(10, baseTowerRadius() * 0.42 * avgS);
+      const wallH = 8 * avgS;
+
+      ctx.save();
+      ctx.lineCap = 'round';
+      // Drop shadow
+      ctx.strokeStyle = 'rgba(15,23,42,0.34)';
+      ctx.lineWidth = thick + 4;
+      ctx.beginPath();
+      ctx.moveTo(p1.x + 3, p1.y + 6 * avgS);
+      ctx.lineTo(p2.x + 3, p2.y + 6 * avgS);
+      ctx.stroke();
+
+      // Extruded wall base
+      ctx.strokeStyle = b.wallSide;
+      ctx.lineWidth = thick;
+      ctx.beginPath();
+      ctx.moveTo(p1.x, p1.y + 2);
+      ctx.lineTo(p2.x, p2.y + 2);
+      ctx.stroke();
+
+      // Top parapet
+      ctx.strokeStyle = b.wallTop;
+      ctx.lineWidth = thick - 2;
+      ctx.beginPath();
+      ctx.moveTo(p1.x, p1.y - wallH);
+      ctx.lineTo(p2.x, p2.y - wallH);
+      ctx.stroke();
+
+      // Tactical chevron dashes
+      ctx.strokeStyle = b.wallTrim;
+      ctx.lineWidth = 2.2 * avgS;
+      ctx.setLineDash([6 * avgS, 7 * avgS]);
+      ctx.beginPath();
+      ctx.moveTo(p1.x, p1.y - wallH);
+      ctx.lineTo(p2.x, p2.y - wallH);
+      ctx.stroke();
+      ctx.restore();
+    }
+  }
+
+  function drawLanes() {
+    for (const lane of state.lanes) {
+      const f = findTower(lane.fromId);
+      const t = findTower(lane.toId);
+      if (!f || !t) continue;
+
+      const elev = lane.isAir ? 18 : 0;
+      const p1 = project(f.nx, f.ny, elev);
+      const p2 = project(t.nx, t.ny, elev);
+      const fac = FACTIONS[lane.faction];
+      const avgS = (p1.scale + p2.scale) / 2;
+
+      const hasReverse = state.lanes.some(l => l.fromId === lane.toId && l.toId === lane.fromId);
+      const dx = p2.x - p1.x, dy = p2.y - p1.y;
+      const len = Math.max(1, Math.hypot(dx, dy));
+      const ux = dx / len, uy = dy / len;
+      const off = hasReverse ? 5 * avgS : 0;
+      const ox = -uy * off, oy = ux * off;
+
+      const r1 = baseTowerRadius() * p1.scale;
+      const r2 = baseTowerRadius() * p2.scale;
+      const sx = p1.x + ux * (r1 * 0.78) + ox;
+      const sy = p1.y + uy * (r1 * 0.78) + oy;
+      const ex = p2.x - ux * (r2 * 0.85) + ox;
+      const ey = p2.y - uy * (r2 * 0.85) + oy;
+
+      ctx.save();
+      const isHovered = lane.faction === 'blue' && state.pointer.hoverLaneId === lane.id && !state.pointer.down;
+      ctx.strokeStyle = isHovered ? 'rgba(239, 68, 68, 0.55)' : fac.glow;
+      ctx.lineWidth = (isHovered ? 14 : (lane.isAir ? 7 : 10)) * avgS;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(sx, sy);
+      ctx.lineTo(ex, ey);
+      ctx.stroke();
+
+      ctx.strokeStyle = isHovered ? '#fecaca' : (lane.isAir ? '#e0f2fe' : fac.light);
+      ctx.lineWidth = (isHovered ? 4 : 3.2) * avgS;
+      ctx.setLineDash(lane.isAir ? [6, 10] : [10, 14]);
+      ctx.lineDashOffset = -lane.flowOffset;
+      ctx.beginPath();
+      ctx.moveTo(sx, sy);
+      ctx.lineTo(ex, ey);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      // Directional chevrons
+      const angle = Math.atan2(dy, dx);
+      const step = 44 * avgS;
+      const segLen = Math.hypot(ex - sx, ey - sy);
+      for (let d = (lane.flowOffset % step); d < segLen - 12; d += step) {
+        const cx = sx + ux * d;
+        const cy = sy + uy * d;
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.rotate(angle);
+        ctx.strokeStyle = 'rgba(255,255,255,0.82)';
+        ctx.lineWidth = 2.1 * avgS;
+        ctx.beginPath();
+        ctx.moveTo(-4 * avgS, -4.2 * avgS);
+        ctx.lineTo(2 * avgS, 0);
+        ctx.lineTo(-4 * avgS, 4.2 * avgS);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // Click-to-remove X indicator when hovering a Blue lane
+      if (isHovered) {
+        const mx = (sx + ex) / 2;
+        const my = (sy + ey) / 2;
+        ctx.fillStyle = '#ef4444';
+        ctx.beginPath();
+        ctx.arc(mx, my, 10, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(mx - 3.5, my - 3.5);
+        ctx.lineTo(mx + 3.5, my + 3.5);
+        ctx.moveTo(mx + 3.5, my - 3.5);
+        ctx.lineTo(mx - 3.5, my + 3.5);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+  }
+
+  function drawDragPreview() {
+    if (!state.pointer.down || state.pointer.mode !== 'connect' || !state.pointer.sourceTower) return;
+    const src = state.pointer.sourceTower;
+    const isAir = !!TOWER_TYPES[src.type].fliesOverWalls;
+    const p1 = project(src.nx, src.ny, isAir ? 16 : 0);
+    const hover = state.pointer.hoverTower;
+    const p2 = hover && hover.id !== src.id
+      ? project(hover.nx, hover.ny, isAir ? 16 : 0)
+      : { x: state.pointer.x, y: state.pointer.y };
+
+    let blocked = false;
+    if (!isAir) {
+      if (hover && hover.id !== src.id) {
+        blocked = isBlockedByWall(src, hover);
+      } else {
+        const u = unproject(p2.x, p2.y);
+        for (const w of state.walls) {
+          if (segIntersect(src.nx, src.ny, u.nx, u.ny, w.x1, w.y1, w.x2, w.y2)) { blocked = true; break; }
+        }
+      }
+    }
+
+    ctx.save();
+    ctx.strokeStyle = blocked ? 'rgba(239,68,68,0.88)' : (isAir ? 'rgba(56,189,248,0.95)' : 'rgba(96,165,250,0.92)');
+    ctx.lineWidth = 6;
+    ctx.lineCap = 'round';
+    ctx.setLineDash([10, 8]);
+    ctx.beginPath();
+    ctx.moveTo(p1.x, p1.y);
+    ctx.lineTo(p2.x, p2.y);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    const ang = Math.atan2(p2.y - p1.y, p2.x - p1.x);
+    ctx.translate(p2.x, p2.y);
+    ctx.rotate(ang);
+    ctx.fillStyle = blocked ? '#ef4444' : (isAir ? '#38bdf8' : '#60a5fa');
+    ctx.beginPath();
+    ctx.moveTo(4, 0);
+    ctx.lineTo(-12, -8);
+    ctx.lineTo(-9, 0);
+    ctx.lineTo(-12, 8);
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+
+    if (hover && hover.id !== src.id) {
+      const hp = project(hover.nx, hover.ny);
+      ctx.save();
+      ctx.strokeStyle = blocked ? '#ef4444' : '#ffffff';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.arc(hp.x, hp.y, baseTowerRadius() * hp.scale + 7, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+    }
+  }
+
+  // Depth-sort trees, ground units, and towers back-to-front by world ny
+  function drawSceneObjectsSorted() {
+    const items = [];
+    for (const d of state.decors) items.push({ ny: d.ny, kind: 'decor', ref: d });
+    for (const u of state.units) {
+      if (u.kind !== 'chopper') items.push({ ny: u.ny, kind: 'unit', ref: u });
+    }
+    for (const t of state.towers) items.push({ ny: t.ny, kind: 'tower', ref: t });
+
+    items.sort((a, b) => a.ny - b.ny);
+    const now = performance.now() / 1000;
+
+    for (const item of items) {
+      if (item.kind === 'decor') drawDecor(item.ref);
+      else if (item.kind === 'unit') drawGroundUnit(item.ref);
+      else drawSingleTower(item.ref, now);
+    }
+  }
+
+  function drawDecor(d) {
+    const b = state.biome;
+    const p = project(d.nx, d.ny);
+    const s = d.size * baseTowerRadius() * 0.30 * p.scale;
+
+    ctx.save();
+    ctx.translate(p.x, p.y);
+    ctx.fillStyle = 'rgba(0,0,0,0.18)';
+    ctx.beginPath();
+    ctx.ellipse(2, s * 0.4, s * 0.85, s * 0.4, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    if (b.decorType === 'pine' || b.decorType === 'snowpine') {
+      ctx.fillStyle = '#5c4033';
+      ctx.fillRect(-s * 0.16, -s * 0.1, s * 0.32, s * 0.55);
+      ctx.fillStyle = b.decorType === 'snowpine' ? '#3b6e68' : '#2d6a3e';
+      ctx.beginPath();
+      ctx.moveTo(0, -s * 1.25);
+      ctx.lineTo(s * 0.78, s * 0.15);
+      ctx.lineTo(-s * 0.78, s * 0.15);
+      ctx.closePath();
+      ctx.fill();
+      ctx.fillStyle = b.decorType === 'snowpine' ? '#e2f1ff' : '#3d8b4f';
+      ctx.beginPath();
+      ctx.moveTo(0, -s * 1.25);
+      ctx.lineTo(s * 0.48, -s * 0.42);
+      ctx.lineTo(-s * 0.48, -s * 0.42);
+      ctx.closePath();
+      ctx.fill();
+    } else if (b.decorType === 'cactus') {
+      ctx.fillStyle = '#4d7c3f';
+      ctx.beginPath();
+      ctx.roundRect(-s * 0.24, -s * 0.9, s * 0.48, s * 1.35, s * 0.2);
+      ctx.fill();
+      ctx.beginPath();
+      ctx.roundRect(-s * 0.65, -s * 0.48, s * 0.45, s * 0.26, s * 0.1);
+      ctx.roundRect(s * 0.2, -s * 0.65, s * 0.45, s * 0.26, s * 0.1);
+      ctx.fill();
+    } else {
+      ctx.fillStyle = '#64748b';
+      ctx.beginPath();
+      ctx.moveTo(-s * 0.8, s * 0.25);
+      ctx.lineTo(-s * 0.3, -s * 0.6);
+      ctx.lineTo(s * 0.45, -s * 0.4);
+      ctx.lineTo(s * 0.85, s * 0.3);
+      ctx.closePath();
+      ctx.fill();
+      ctx.fillStyle = '#94a3b8';
+      ctx.beginPath();
+      ctx.moveTo(-s * 0.3, -s * 0.6);
+      ctx.lineTo(s * 0.45, -s * 0.4);
+      ctx.lineTo(s * 0.1, s * 0.08);
+      ctx.closePath();
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  function drawGroundUnit(u) {
+    const fac = FACTIONS[u.faction];
+    const scale = u.scale * 1.02;
+    ctx.save();
+    ctx.translate(u.sx, u.sy);
+
+    ctx.fillStyle = 'rgba(0,0,0,0.30)';
+    ctx.beginPath();
+    ctx.ellipse(0, 3.2 * scale, (u.kind === 'tank' ? 10 : 5.4) * scale, (u.kind === 'tank' ? 5.5 : 2.8) * scale, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    if (u.kind === 'tank') {
+      ctx.rotate(u.angle);
+      const w = 16 * scale, h = 11 * scale;
+      ctx.fillStyle = '#1e293b';
+      ctx.fillRect(-w * 0.55, -h * 0.62, w * 1.1, h * 0.28);
+      ctx.fillRect(-w * 0.55, h * 0.34, w * 1.1, h * 0.28);
+      ctx.fillStyle = fac.dark;
+      ctx.beginPath();
+      ctx.roundRect(-w * 0.5, -h * 0.45, w, h * 0.9, 3);
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(255,255,255,0.45)';
+      ctx.lineWidth = 1;
+      ctx.stroke();
+      ctx.fillStyle = fac.light;
+      ctx.beginPath();
+      ctx.arc(-1, 0, h * 0.36, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#e2e8f0';
+      ctx.fillRect(1, -1.6 * scale, w * 0.72, 3.2 * scale);
+    } else {
+      // Articulated miniature soldier walking toward target!
+      const dx = Math.cos(u.angle);
+      const dy = Math.sin(u.angle);
+      const facing = dx >= 0 ? 1 : -1;
+      const walkingAway = dy < -0.35;
+      const stride = Math.sin(u.wobble); // -1 .. +1 alternating leg swing
+      const bounce = Math.abs(Math.cos(u.wobble)) * 1.7 * scale;
+
+      ctx.translate(0, -bounce);
+
+      // Animated Walking Legs & Boots
+      const legSpreadX = stride * 2.8 * scale * facing;
+      const legLiftL = Math.max(0, stride) * 1.4 * scale;
+      const legLiftR = Math.max(0, -stride) * 1.4 * scale;
+      ctx.lineCap = 'round';
+      ctx.strokeStyle = '#1e293b';
+      ctx.lineWidth = 2.1 * scale;
+      // Left leg
+      ctx.beginPath();
+      ctx.moveTo(-1.7 * scale, -3.2 * scale);
+      ctx.lineTo(-1.7 * scale + legSpreadX, 2.2 * scale - legLiftL);
+      ctx.stroke();
+      // Right leg
+      ctx.beginPath();
+      ctx.moveTo(1.7 * scale, -3.2 * scale);
+      ctx.lineTo(1.7 * scale - legSpreadX, 2.2 * scale - legLiftR);
+      ctx.stroke();
+
+      // Rear swinging arm
+      ctx.strokeStyle = fac.dark;
+      ctx.lineWidth = 1.9 * scale;
+      ctx.beginPath();
+      ctx.moveTo(-2.6 * scale * facing, -8.2 * scale);
+      ctx.lineTo((-3.8 - stride * 1.8) * scale * facing, -4.6 * scale);
+      ctx.stroke();
+
+      // Uniform Torso
+      ctx.fillStyle = fac.main;
+      ctx.strokeStyle = '#0f172a';
+      ctx.lineWidth = 1.1 * scale;
+      ctx.beginPath();
+      ctx.roundRect(-3.4 * scale, -10.2 * scale, 6.8 * scale, 7.4 * scale, 2.4 * scale);
+      ctx.fill();
+      ctx.stroke();
+
+      // Tactical belt stripe
+      ctx.fillStyle = '#1e293b';
+      ctx.fillRect(-3.1 * scale, -4.9 * scale, 6.2 * scale, 1.3 * scale);
+
+      // Backpack visible when marching away/upfield (over-the-shoulder view!)
+      if (walkingAway) {
+        ctx.fillStyle = fac.deep;
+        ctx.beginPath();
+        ctx.roundRect(-2.4 * scale, -9.4 * scale, 4.8 * scale, 4.4 * scale, 1.2 * scale);
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(255,255,255,0.35)';
+        ctx.lineWidth = 0.8 * scale;
+        ctx.stroke();
+      }
+
+      // Front arm + miniature rifle aimed in walk direction
+      const gunX = dx * 5.6 * scale;
+      const gunY = dy * 3.4 * scale;
+      ctx.strokeStyle = fac.light;
+      ctx.lineWidth = 1.8 * scale;
+      ctx.beginPath();
+      ctx.moveTo(2.4 * scale * facing, -8.0 * scale);
+      ctx.lineTo(2.4 * scale * facing + gunX * 0.48, -7.2 * scale + gunY * 0.48);
+      ctx.stroke();
+
+      ctx.strokeStyle = '#0f172a';
+      ctx.lineWidth = 1.7 * scale;
+      ctx.beginPath();
+      ctx.moveTo(1.2 * scale * facing, -7.1 * scale);
+      ctx.lineTo(2.0 * scale * facing + gunX, -7.1 * scale + gunY);
+      ctx.stroke();
+
+      // Head (skin tone)
+      ctx.fillStyle = '#fed7aa';
+      ctx.strokeStyle = '#0f172a';
+      ctx.lineWidth = 0.9 * scale;
+      ctx.beginPath();
+      ctx.arc(0, -12.6 * scale, 2.9 * scale, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      // Tiny eyes when facing toward camera
+      if (!walkingAway) {
+        ctx.fillStyle = '#0f172a';
+        const eyeOff = facing * 0.8 * scale;
+        ctx.beginPath();
+        ctx.arc(-0.9 * scale + eyeOff, -12.3 * scale, 0.55 * scale, 0, Math.PI * 2);
+        ctx.arc(0.9 * scale + eyeOff, -12.3 * scale, 0.55 * scale, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // Military Helmet (strong faction color + highlight)
+      ctx.fillStyle = fac.main;
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = 0.95 * scale;
+      ctx.beginPath();
+      ctx.arc(0, -13.4 * scale, 3.4 * scale, Math.PI, 0);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = fac.light;
+      ctx.beginPath();
+      ctx.arc(-0.9 * scale, -14.8 * scale, 1.3 * scale, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  function drawAirUnits() {
+    for (const u of state.units) {
+      if (u.kind !== 'chopper') continue;
+      const fac = FACTIONS[u.faction];
+      const s = u.scale * 0.95;
+
+      // Ground shadow beneath helicopter
+      ctx.save();
+      ctx.fillStyle = 'rgba(0,0,0,0.22)';
+      ctx.beginPath();
+      ctx.ellipse(u.sx + 4, u.groundY + 2, 10 * s, 5 * s, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+
+      // Helicopter body
+      ctx.save();
+      ctx.translate(u.sx, u.sy);
+      ctx.rotate(u.angle);
+      // Tail boom
+      ctx.strokeStyle = fac.dark;
+      ctx.lineWidth = 3 * s;
+      ctx.beginPath();
+      ctx.moveTo(-4 * s, 0);
+      ctx.lineTo(-14 * s, 0);
+      ctx.stroke();
+      // Fuselage
+      ctx.fillStyle = fac.main;
+      ctx.beginPath();
+      ctx.ellipse(2 * s, 0, 9 * s, 5 * s, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = 1.2;
+      ctx.stroke();
+      // Cockpit glass
+      ctx.fillStyle = '#bae6fd';
+      ctx.beginPath();
+      ctx.ellipse(6 * s, 0, 3.5 * s, 2.6 * s, 0, 0, Math.PI * 2);
+      ctx.fill();
+      // Spinning rotor blades
+      ctx.rotate(u.wobble);
+      ctx.strokeStyle = 'rgba(241,245,249,0.85)';
+      ctx.lineWidth = 2 * s;
+      ctx.beginPath();
+      ctx.moveTo(-12 * s, 0);
+      ctx.lineTo(12 * s, 0);
+      ctx.moveTo(0, -12 * s);
+      ctx.lineTo(0, 12 * s);
+      ctx.stroke();
+      ctx.restore();
+    }
+  }
+
+  function drawSingleTower(t, now) {
+    const p = project(t.nx, t.ny);
+    const r = baseTowerRadius() * p.scale;
+    const fac = FACTIONS[t.faction];
+    const def = TOWER_TYPES[t.type];
+    const tier = tierForTroops(t.troops);
+    const maxP = maxPathsForTroops(Math.floor(t.troops));
+    const usedP = getOutgoingLanes(t.id).length;
+    const isFocused = state.cam.focusTowerId === t.id && t.faction === 'blue';
+
+    ctx.save();
+    ctx.translate(p.x, p.y);
+
+    // Subtle command ring beneath your currently focused behind-camera tower
+    if (isFocused) {
+      ctx.save();
+      ctx.strokeStyle = 'rgba(56,189,248,0.85)';
+      ctx.lineWidth = 2.6;
+      ctx.setLineDash([7, 5]);
+      ctx.beginPath();
+      ctx.ellipse(0, 4 * p.scale, r * 1.32, r * 0.92, 0, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // Artillery / Tesla range preview ellipse (perspective foreshortened!)
+    if ((t.type === 'artillery' || t.type === 'tesla') && (t.faction === 'blue' || state.pointer.hoverTower?.id === t.id)) {
+      const worldR = t.type === 'artillery' ? def.range : def.zapRange;
+      const pRight = project(t.nx + worldR, t.ny);
+      const rx = Math.abs(pRight.x - p.x);
+      const ry = rx * 0.62;
+      ctx.save();
+      ctx.strokeStyle = t.type === 'tesla'
+        ? (t.faction === 'blue' ? 'rgba(56,189,248,0.34)' : 'rgba(248,113,113,0.30)')
+        : (t.faction === 'blue' ? 'rgba(96,165,250,0.28)' : 'rgba(248,113,113,0.28)');
+      ctx.lineWidth = 1.8;
+      ctx.setLineDash([6, 6]);
+      ctx.beginPath();
+      ctx.ellipse(0, 0, rx, ry, 0, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // Booster aiming reticle
+    if (state.activeBooster === 'bomb' && t.faction !== 'blue') {
+      ctx.save();
+      ctx.strokeStyle = '#f59e0b';
+      ctx.lineWidth = 2.6;
+      ctx.setLineDash([5, 5]);
+      ctx.beginPath();
+      ctx.ellipse(0, 2, r + 10 + Math.sin(now * 8) * 2, (r + 10) * 0.72, 0, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+    } else if (state.activeBooster === 'drop' && t.faction === 'blue') {
+      ctx.save();
+      ctx.strokeStyle = '#38bdf8';
+      ctx.lineWidth = 2.6;
+      ctx.setLineDash([5, 5]);
+      ctx.beginPath();
+      ctx.ellipse(0, 2, r + 10 + Math.sin(now * 8) * 2, (r + 10) * 0.72, 0, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // Capture shockwave
+    if (t.captureAnim > 0) {
+      const prog = 1 - t.captureAnim;
+      ctx.save();
+      ctx.strokeStyle = fac.light;
+      ctx.globalAlpha = t.captureAnim;
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.ellipse(0, 0, r + prog * 36 * p.scale, (r + prog * 36 * p.scale) * 0.68, 0, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    const sc = 1 + t.pulse * 0.11;
+    ctx.scale(sc, sc);
+
+    // Ground drop shadow
+    ctx.fillStyle = 'rgba(15,23,42,0.36)';
+    ctx.beginPath();
+    ctx.ellipse(3 * p.scale, 8 * p.scale, r * 1.12, r * 0.72, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Base foundation ring
+    ctx.fillStyle = '#1e293b';
+    ctx.beginPath();
+    ctx.ellipse(0, 4 * p.scale, r * 1.05, r * 0.70, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Passive growth arc
+    if (t.faction !== 'neutral' && t.troops < MAX_TROOPS) {
+      ctx.strokeStyle = fac.light;
+      ctx.lineWidth = 2.8 * p.scale;
+      ctx.beginPath();
+      ctx.ellipse(0, 3 * p.scale, r * 1.06, r * 0.71, 0, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * Math.min(1, t.regenAcc));
+      ctx.stroke();
+    }
+
+    // 3D Multi-story Tower Height (exaggerated slightly in Behind-Tower view!)
+    const heightBoost = saveData.camMode === 'high' ? 1.0 : 1.28;
+    const storyH = (tier === 3 ? 23 : tier === 2 ? 15 : 8.5) * p.scale * heightBoost;
+    const bodyW = r * (t.type === 'bunker' ? 0.96 : 0.88);
+    const bodyH = bodyW * 0.64;
+
+    ctx.fillStyle = t.hitFlash > 0.2 ? '#ffffff' : fac.dark;
+    if (t.type === 'bunker') {
+      drawHexagon(0, 2 * p.scale, bodyW, 0.70);
+      ctx.fill();
+      ctx.fillStyle = fac.main;
+      drawHexagon(0, -storyH, bodyW * 0.94, 0.70);
+      ctx.fill();
+      ctx.strokeStyle = '#e2e8f0';
+      ctx.lineWidth = 2.4 * p.scale;
+      ctx.stroke();
+    } else {
+      ctx.beginPath();
+      ctx.ellipse(0, 2 * p.scale, bodyW, bodyH, 0, 0, Math.PI);
+      ctx.lineTo(-bodyW, -storyH);
+      ctx.ellipse(0, -storyH, bodyW, bodyH, 0, Math.PI, 0, true);
+      ctx.closePath();
+      ctx.fill();
+
+      // Tower battlements / tier stripes
+      if (tier >= 2) {
+        ctx.strokeStyle = 'rgba(255,255,255,0.30)';
+        ctx.lineWidth = 2 * p.scale;
+        ctx.beginPath();
+        ctx.ellipse(0, -storyH * 0.44, bodyW * 0.98, bodyH * 0.98, 0, 0.15, Math.PI - 0.15);
+        ctx.stroke();
+      }
+      if (tier === 3) {
+        ctx.strokeStyle = 'rgba(253,224,71,0.55)';
+        ctx.lineWidth = 2 * p.scale;
+        ctx.beginPath();
+        ctx.ellipse(0, -storyH * 0.74, bodyW * 0.98, bodyH * 0.98, 0, 0.15, Math.PI - 0.15);
+        ctx.stroke();
+      }
+
+      // Top deck
+      ctx.fillStyle = t.hitFlash > 0.2 ? '#fef08a' : fac.main;
+      ctx.beginPath();
+      ctx.ellipse(0, -storyH, bodyW, bodyH, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.strokeStyle = tier === 3 ? '#fde047' : fac.light;
+      ctx.lineWidth = (tier === 3 ? 2.8 : 2) * p.scale;
+      ctx.stroke();
+    }
+
+    // Specialized Tower Roof Architecture
+    if (t.type === 'tank') {
+      ctx.fillStyle = 'rgba(15,23,42,0.48)';
+      ctx.fillRect(-bodyW * 0.52, -storyH - 3.5 * p.scale, bodyW * 1.04, 7 * p.scale);
+      ctx.strokeStyle = '#fde047';
+      ctx.lineWidth = 1.6 * p.scale;
+      ctx.beginPath();
+      ctx.moveTo(-5.5 * p.scale, -storyH - 2 * p.scale);
+      ctx.lineTo(0, -storyH + 2.5 * p.scale);
+      ctx.lineTo(5.5 * p.scale, -storyH - 2 * p.scale);
+      ctx.stroke();
+    } else if (t.type === 'artillery') {
+      ctx.save();
+      ctx.translate(0, -storyH);
+      ctx.rotate(t.turretAngle);
+      ctx.fillStyle = '#1e293b';
+      ctx.beginPath();
+      ctx.arc(0, 0, r * 0.32, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#cbd5e1';
+      ctx.fillRect(0, -3.2 * p.scale, r * 0.85, 6.4 * p.scale);
+      ctx.fillStyle = '#475569';
+      ctx.fillRect(r * 0.68, -4.2 * p.scale, 4.5 * p.scale, 8.4 * p.scale);
+      ctx.restore();
+    } else if (t.type === 'airfield') {
+      // Landing pad circle & spinning mini rotor silhouette
+      ctx.strokeStyle = 'rgba(253,224,71,0.75)';
+      ctx.lineWidth = 1.6 * p.scale;
+      ctx.beginPath();
+      ctx.ellipse(0, -storyH, bodyW * 0.68, bodyH * 0.68, 0, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.save();
+      ctx.translate(0, -storyH - 2 * p.scale);
+      ctx.rotate(now * 6 + t.id);
+      ctx.strokeStyle = 'rgba(255,255,255,0.45)';
+      ctx.lineWidth = 1.5 * p.scale;
+      ctx.beginPath();
+      ctx.moveTo(-bodyW * 0.55, 0);
+      ctx.lineTo(bodyW * 0.55, 0);
+      ctx.stroke();
+      ctx.restore();
+    } else if (t.type === 'tesla') {
+      // Copper coil tower + glowing pulsing cyan plasma orb!
+      ctx.strokeStyle = '#d97706';
+      ctx.lineWidth = 2.6 * p.scale;
+      ctx.beginPath();
+      ctx.moveTo(0, -storyH);
+      ctx.lineTo(0, -storyH - 13 * p.scale);
+      ctx.stroke();
+      const glowR = (4.5 + Math.sin(now * 9 + t.id) * 1.2) * p.scale;
+      ctx.fillStyle = '#38bdf8';
+      ctx.beginPath();
+      ctx.arc(0, -storyH - 14 * p.scale, glowR, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath();
+      ctx.arc(0, -storyH - 14 * p.scale, glowR * 0.5, 0, Math.PI * 2);
+      ctx.fill();
+    } else if (t.type === 'barracks') {
+      const wave = Math.sin(now * 5 + t.id) * 2.4 * p.scale;
+      ctx.strokeStyle = '#e2e8f0';
+      ctx.lineWidth = 1.7 * p.scale;
+      ctx.beginPath();
+      ctx.moveTo(bodyW * 0.55, -storyH - 2);
+      ctx.lineTo(bodyW * 0.55, -storyH - 16 * p.scale);
+      ctx.stroke();
+      ctx.fillStyle = fac.light;
+      ctx.beginPath();
+      ctx.moveTo(bodyW * 0.55, -storyH - 16 * p.scale);
+      ctx.lineTo(bodyW * 0.55 + 10 * p.scale, -storyH - 12.5 * p.scale + wave);
+      ctx.lineTo(bodyW * 0.55, -storyH - 9 * p.scale);
+      ctx.closePath();
+      ctx.fill();
+    }
+
+    // Crisp Troop Counter
+    const countText = String(Math.floor(t.troops));
+    ctx.font = `900 ${Math.max(12, Math.round(r * 0.56))}px system-ui, -apple-system, sans-serif`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.lineWidth = 3.8;
+    ctx.strokeStyle = 'rgba(15,23,42,0.9)';
+    ctx.strokeText(countText, 0, -storyH + 1);
+    ctx.fillStyle = '#ffffff';
+    ctx.fillText(countText, 0, -storyH + 1);
+
+    // Specialized Tower Corner Badge (T / A / S / H / Z)
+    if (def.badge) {
+      const bx = r * 0.74, by = 4 * p.scale;
+      const br = Math.max(7.5, 9 * p.scale);
+      ctx.fillStyle = '#0f172a';
+      ctx.beginPath();
+      ctx.arc(bx, by, br, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = t.type === 'tesla' ? '#38bdf8' : t.type === 'airfield' ? '#34d399' : '#fde047';
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+      ctx.fillStyle = t.type === 'tesla' ? '#38bdf8' : t.type === 'airfield' ? '#34d399' : '#fde047';
+      ctx.font = `800 ${Math.max(9, Math.round(10 * p.scale))}px system-ui, sans-serif`;
+      ctx.fillText(def.badge, bx, by + 0.5);
+    }
+
+    // Outgoing Lane Slot Pips beneath the tower
+    if (t.faction !== 'neutral') {
+      const pipSpacing = 8.5 * p.scale;
+      const startX = -((maxP - 1) * pipSpacing) / 2;
+      const pipY = r * 0.78 + 6 * p.scale;
+      for (let k = 0; k < maxP; k++) {
+        ctx.beginPath();
+        ctx.arc(startX + k * pipSpacing, pipY, 3 * p.scale, 0, Math.PI * 2);
+        if (k < usedP) {
+          ctx.fillStyle = fac.light;
+          ctx.fill();
+          ctx.strokeStyle = '#0f172a';
+          ctx.lineWidth = 1.2;
+          ctx.stroke();
+        } else {
+          ctx.fillStyle = 'rgba(15,23,42,0.58)';
+          ctx.fill();
+          ctx.strokeStyle = 'rgba(255,255,255,0.8)';
+          ctx.lineWidth = 1.2;
+          ctx.stroke();
+        }
+      }
+    }
+
+    ctx.restore();
+  }
+
+  function drawHexagon(cx, cy, rad, yRatio = 0.72) {
+    ctx.beginPath();
+    for (let i = 0; i < 6; i++) {
+      const ang = (Math.PI / 3) * i - Math.PI / 6;
+      const x = cx + Math.cos(ang) * rad;
+      const y = cy + Math.sin(ang) * rad * yRatio;
+      if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    }
+    ctx.closePath();
+  }
+
+  function drawZaps() {
+    for (const z of state.zaps) {
+      const alpha = Math.max(0, z.life / z.maxLife);
+      ctx.save();
+      ctx.globalAlpha = alpha;
+      ctx.strokeStyle = '#38bdf8';
+      ctx.lineWidth = 4;
+      drawJaggedBolt(z.x1, z.y1, z.x2, z.y2);
+      ctx.stroke();
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = 1.6;
+      drawJaggedBolt(z.x1, z.y1, z.x2, z.y2);
+      ctx.stroke();
+      ctx.restore();
+    }
+  }
+
+  function drawJaggedBolt(x1, y1, x2, y2) {
+    ctx.beginPath();
+    ctx.moveTo(x1, y1);
+    const steps = 4;
+    for (let i = 1; i < steps; i++) {
+      const t = i / steps;
+      const mx = x1 + (x2 - x1) * t + (Math.random() - 0.5) * 12;
+      const my = y1 + (y2 - y1) * t + (Math.random() - 0.5) * 12;
+      ctx.lineTo(mx, my);
+    }
+    ctx.lineTo(x2, y2);
+  }
+
+  function drawShells() {
+    for (const s of state.shells) {
+      const nx = s.nx1 + (s.nx2 - s.nx1) * s.t;
+      const ny = s.ny1 + (s.ny2 - s.ny1) * s.t;
+      const arcH = Math.sin(s.t * Math.PI) * 62;
+      const pGround = project(nx, ny, 0);
+      const pAir = project(nx, ny, arcH);
+
+      ctx.fillStyle = 'rgba(0,0,0,0.22)';
+      ctx.beginPath();
+      ctx.ellipse(pGround.x, pGround.y, 5 * pGround.scale, 3 * pGround.scale, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = '#fb923c';
+      ctx.beginPath();
+      ctx.arc(pAir.x, pAir.y, 5.5 * pAir.scale, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#fef08a';
+      ctx.beginPath();
+      ctx.arc(pAir.x, pAir.y, 2.8 * pAir.scale, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+
+  function drawJets() {
+    for (const jet of state.jets) {
+      ctx.save();
+      ctx.translate(jet.x, jet.y);
+      ctx.fillStyle = 'rgba(0,0,0,0.2)';
+      ctx.beginPath();
+      ctx.moveTo(18, 42);
+      ctx.lineTo(-14, 28);
+      ctx.lineTo(-8, 42);
+      ctx.lineTo(-14, 56);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.fillStyle = '#e2e8f0';
+      ctx.strokeStyle = '#1e293b';
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.moveTo(22, 0);
+      ctx.lineTo(-12, -16);
+      ctx.lineTo(-6, 0);
+      ctx.lineTo(-12, 16);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = '#3b82f6';
+      ctx.beginPath();
+      ctx.ellipse(4, 0, 6, 2.5, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+  }
+
+  function drawParticles() {
+    for (const p of state.particles) {
+      ctx.save();
+      ctx.globalAlpha = Math.max(0, p.life / p.maxLife);
+      ctx.fillStyle = p.color;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+  }
+
+  function drawCutTrail() {
+    const trail = state.pointer.cutTrail;
+    if (trail.length < 2) return;
+    ctx.save();
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    for (let i = 1; i < trail.length; i++) {
+      const a = trail[i - 1], b = trail[i];
+      const alpha = Math.max(0, b.life / 0.25);
+      ctx.strokeStyle = `rgba(255,255,255,${alpha})`;
+      ctx.lineWidth = 4.5 * alpha;
+      ctx.beginPath();
+      ctx.moveTo(a.x, a.y);
+      ctx.lineTo(b.x, b.y);
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  function drawFirstMoveHint() {
+    if (state.mode !== 'campaign' || state.levelConfig?.id !== 1) return;
+    if (state.lanes.some(l => l.faction === 'blue') || state.capturesByBlue > 0 || state.pointer.down) return;
+    const blueT = state.towers.find(t => t.faction === 'blue');
+    const greyT = state.towers.find(t => t.faction === 'neutral');
+    if (!blueT || !greyT) return;
+
+    const p1 = project(blueT.nx, blueT.ny, 10);
+    const p2 = project(greyT.nx, greyT.ny, 6);
+    const cycle = (performance.now() / 1600) % 1;
+    const ease = cycle < 0.75 ? (cycle / 0.75) : 1;
+    const alpha = cycle < 0.85 ? 0.9 : Math.max(0, (1 - cycle) / 0.15);
+    const hx = p1.x + (p2.x - p1.x) * ease;
+    const hy = p1.y + (p2.y - p1.y) * ease;
+
+    ctx.save();
+    ctx.globalAlpha = alpha * 0.72;
+    ctx.strokeStyle = '#ffffff';
+    ctx.lineWidth = 4;
+    ctx.setLineDash([8, 8]);
+    ctx.beginPath();
+    ctx.moveTo(p1.x, p1.y);
+    ctx.lineTo(hx, hy);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    ctx.globalAlpha = alpha;
+    ctx.fillStyle = '#ffffff';
+    ctx.strokeStyle = '#2563eb';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.arc(hx, hy, 10, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  function drawFloatTexts() {
+    for (const f of state.floatTexts) {
+      ctx.save();
+      ctx.globalAlpha = Math.max(0, f.life / f.maxLife);
+      ctx.font = '800 13px system-ui, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.lineWidth = 3.5;
+      ctx.strokeStyle = 'rgba(15,23,42,0.88)';
+      ctx.strokeText(f.text, f.x, f.y);
+      ctx.fillStyle = f.color;
+      ctx.fillText(f.text, f.x, f.y);
+      ctx.restore();
+    }
+  }
+
+  /* ============================================================================
+     12. POINTER CONTROLS (SWIPE-TO-CONNECT, SWIPE-TO-CUT, BEHIND-TOWER FOCUS)
+     ============================================================================ */
+  function getCanvasPos(e) {
+    const rect = canvas.getBoundingClientRect();
+    return { x: e.clientX - rect.left, y: e.clientY - rect.top };
+  }
+
+  function hitTestTower(px, py, pad = 12) {
+    let best = null, bestScore = Infinity;
+    for (const t of state.towers) {
+      const p = project(t.nx, t.ny, 8);
+      const r = baseTowerRadius() * p.scale + pad;
+      const d = Math.hypot(px - p.x, py - p.y);
+      if (d < r && d < bestScore) { bestScore = d; best = t; }
+    }
+    return best;
+  }
+
+  function findBlueLaneAt(px, py, maxDist = 20) {
+    let bestLane = null;
+    let bestD = maxDist;
+    for (const lane of state.lanes) {
+      if (lane.faction !== 'blue') continue;
+      const f = findTower(lane.fromId), t = findTower(lane.toId);
+      if (!f || !t) continue;
+      const elev = lane.isAir ? 18 : 0;
+      const p1 = project(f.nx, f.ny, elev);
+      const p2 = project(t.nx, t.ny, elev);
+      const avgS = (p1.scale + p2.scale) / 2;
+      const hasReverse = state.lanes.some(l => l.fromId === lane.toId && l.toId === lane.fromId);
+      const dx = p2.x - p1.x, dy = p2.y - p1.y;
+      const len = Math.max(1, Math.hypot(dx, dy));
+      const ux = dx / len, uy = dy / len;
+      const off = hasReverse ? 5 * avgS : 0;
+      const ox = -uy * off, oy = ux * off;
+      const r1 = baseTowerRadius() * p1.scale;
+      const r2 = baseTowerRadius() * p2.scale;
+      const sx = p1.x + ux * (r1 * 0.78) + ox;
+      const sy = p1.y + uy * (r1 * 0.78) + oy;
+      const ex = p2.x - ux * (r2 * 0.85) + ox;
+      const ey = p2.y - uy * (r2 * 0.85) + oy;
+      const d = distToSegment(px, py, sx, sy, ex, ey);
+      if (d < bestD) { bestD = d; bestLane = lane; }
+    }
+    return bestLane;
+  }
+
+  function cutIntersectedBlueLanes(x1, y1, x2, y2) {
+    const toRemove = [];
+    for (const lane of state.lanes) {
+      if (lane.faction !== 'blue') continue;
+      const f = findTower(lane.fromId);
+      const t = findTower(lane.toId);
+      if (!f || !t) continue;
+      const elev = lane.isAir ? 18 : 0;
+      const p1 = project(f.nx, f.ny, elev);
+      const p2 = project(t.nx, t.ny, elev);
+      if (segIntersect(x1, y1, x2, y2, p1.x, p1.y, p2.x, p2.y)) {
+        toRemove.push(lane.id);
+      }
+    }
+    for (const id of toRemove) removeLane(id, true);
+  }
+
+  canvas.addEventListener('pointerdown', (e) => {
+    if (state.result || state.paused) return;
+    const pos = getCanvasPos(e);
+
+    if (e.button === 2) {
+      const clickedLane = findBlueLaneAt(pos.x, pos.y, 22);
+      if (clickedLane) {
+        removeLane(clickedLane.id, true);
+        state.pointer.hoverLaneId = null;
+      }
+      return;
+    }
+
+    canvas.setPointerCapture(e.pointerId);
+    const tower = hitTestTower(pos.x, pos.y, 14);
+
+    if (state.activeBooster) {
+      if (tower) executeTargetedBooster(tower);
+      return;
+    }
+
+    state.pointer.down = true;
+    state.pointer.x = pos.x;
+    state.pointer.y = pos.y;
+    state.pointer.prevX = pos.x;
+    state.pointer.prevY = pos.y;
+
+    if (tower && tower.faction === 'blue') {
+      setCameraFocusTower(tower);
+      state.pointer.mode = 'connect';
+      state.pointer.sourceTower = tower;
+      state.pointer.hoverTower = tower;
+      state.pointer.hoverLaneId = null;
+    } else {
+      // Clicking directly on a Blue line immediately removes it so it stops sending people!
+      const clickedLane = findBlueLaneAt(pos.x, pos.y, 22);
+      if (clickedLane) {
+        removeLane(clickedLane.id, true);
+        addFloatText(pos.x, pos.y - 10, 'LINE REMOVED', '#fecaca');
+        state.pointer.hoverLaneId = null;
+      }
+      // Also enter swipe-cut mode so dragging across additional lines cuts them too
+      state.pointer.mode = 'cut';
+      state.pointer.sourceTower = null;
+      state.pointer.cutTrail.push({ x: pos.x, y: pos.y, life: 0.25 });
+    }
+  });
+
+  canvas.addEventListener('pointermove', (e) => {
+    const pos = getCanvasPos(e);
+    state.pointer.hoverTower = hitTestTower(pos.x, pos.y, 14);
+
+    if (!state.pointer.down) {
+      if (state.pointer.hoverTower && state.pointer.hoverTower.faction === 'blue') {
+        state.pointer.hoverLaneId = null;
+        canvas.style.cursor = 'grab';
+      } else {
+        const hoverLane = findBlueLaneAt(pos.x, pos.y, 20);
+        state.pointer.hoverLaneId = hoverLane ? hoverLane.id : null;
+        canvas.style.cursor = hoverLane ? 'pointer' : 'crosshair';
+      }
+      return;
+    }
+
+    if (state.pointer.mode === 'cut') {
+      cutIntersectedBlueLanes(state.pointer.prevX, state.pointer.prevY, pos.x, pos.y);
+      state.pointer.cutTrail.push({ x: pos.x, y: pos.y, life: 0.25 });
+      if (state.pointer.cutTrail.length > 26) state.pointer.cutTrail.shift();
+    }
+    state.pointer.prevX = state.pointer.x;
+    state.pointer.prevY = state.pointer.y;
+    state.pointer.x = pos.x;
+    state.pointer.y = pos.y;
+  });
+
+  function finishPointer(e) {
+    if (!state.pointer.down) return;
+    const pos = getCanvasPos(e);
+    if (state.pointer.mode === 'connect' && state.pointer.sourceTower) {
+      const target = hitTestTower(pos.x, pos.y, 20);
+      if (target && target.id !== state.pointer.sourceTower.id) {
+        createOrToggleLane(state.pointer.sourceTower, target, true);
+      }
+    }
+    state.pointer.down = false;
+    state.pointer.mode = null;
+    state.pointer.sourceTower = null;
+  }
+
+  canvas.addEventListener('pointerup', finishPointer);
+  canvas.addEventListener('pointercancel', finishPointer);
+  canvas.addEventListener('contextmenu', (e) => e.preventDefault());
+
+  /* ============================================================================
+     13. HUD, MODALS & UI SYNC
+     ============================================================================ */
+  let lastHudSync = 0;
+
+  function syncBoosterButtons() {
+    const bBomb = document.getElementById('boost-bomb');
+    const bSurge = document.getElementById('boost-surge');
+    const bDrop = document.getElementById('boost-drop');
+
+    bBomb.disabled = state.energy < 50 || !!state.result;
+    bSurge.disabled = state.energy < 60 || state.overdriveTimer > 0 || !!state.result;
+    bDrop.disabled = state.energy < 45 || !!state.result;
+
+    bBomb.classList.toggle('booster-active', state.activeBooster === 'bomb');
+    bDrop.classList.toggle('booster-active', state.activeBooster === 'drop');
+    bSurge.classList.toggle('booster-active', state.overdriveTimer > 0);
+  }
+
+  function syncHudUI() {
+    document.getElementById('hud-coins').textContent = String(saveData.coins);
+    document.getElementById('armory-coins').textContent = String(saveData.coins);
+    document.getElementById('btn-sound').textContent = saveData.muted ? '🔇' : '🔊';
+    document.getElementById('btn-cam').textContent = saveData.camMode === 'high' ? 'Cam: High' : 'Cam: Behind';
+    document.getElementById('armory-badge').classList.toggle('hidden', !hasAffordableUpgrade());
+
+    const mins = String(Math.floor(state.elapsed / 60)).padStart(2, '0');
+    const secs = String(Math.floor(state.elapsed % 60)).padStart(2, '0');
+    const timeStr = `${mins}:${secs}`;
+    document.getElementById('hud-timer').textContent = timeStr;
+    document.getElementById('hud-timer-mobile').textContent = timeStr;
+
+    const totals = { blue: 0, neutral: 0, red: 0, yellow: 0, purple: 0 };
+    for (const t of state.towers) totals[t.faction] += Math.max(1, t.troops);
+    for (const u of state.units) totals[u.faction] += u.power;
+    const sum = Math.max(1, totals.blue + totals.neutral + totals.red + totals.yellow + totals.purple);
+
+    document.getElementById('dom-blue').style.width = `${(totals.blue / sum) * 100}%`;
+    document.getElementById('dom-neutral').style.width = `${(totals.neutral / sum) * 100}%`;
+    document.getElementById('dom-red').style.width = `${(totals.red / sum) * 100}%`;
+    document.getElementById('dom-yellow').style.width = `${(totals.yellow / sum) * 100}%`;
+    document.getElementById('dom-purple').style.width = `${(totals.purple / sum) * 100}%`;
+
+    const blueSum = Math.floor(totals.blue);
+    document.getElementById('hud-troops-count').textContent = `Blue: ${blueSum}`;
+    document.getElementById('hud-troops-mobile').textContent = `Blue ${blueSum}`;
+
+    const energyInt = Math.floor(state.energy);
+    document.getElementById('energy-label').textContent = `${energyInt} / ${state.maxEnergy}`;
+    document.getElementById('energy-fill').style.width = `${(state.energy / state.maxEnergy) * 100}%`;
+
+    const ovPill = document.getElementById('overdrive-pill');
+    if (state.overdriveTimer > 0) {
+      ovPill.classList.remove('hidden');
+      document.getElementById('overdrive-sec').textContent = `${Math.ceil(state.overdriveTimer)}s`;
+    } else {
+      ovPill.classList.add('hidden');
+    }
+
+    syncBoosterButtons();
+  }
+
+  function renderCampaignModal() {
+    const grid = document.getElementById('view-campaign');
+    const totalStars = Object.values(saveData.stars).reduce((a, b) => a + b, 0);
+    document.getElementById('total-stars-pill').textContent = `★ ${totalStars} / ${CAMPAIGN_LEVELS.length * 3}`;
+
+    grid.innerHTML = '';
+    for (const lvl of CAMPAIGN_LEVELS) {
+      const earned = saveData.stars[lvl.id] || 0;
+      const isCurrent = state.mode === 'campaign' && state.levelConfig?.id === lvl.id;
+      const b = BIOMES[lvl.biome];
+
+      const card = document.createElement('button');
+      card.type = 'button';
+      card.className = `text-left p-3 rounded-xl border transition flex flex-col justify-between gap-2 cursor-pointer ${
+        isCurrent
+          ? 'bg-blue-600/20 border-blue-500 ring-1 ring-blue-500/40'
+          : 'bg-[var(--secondary)] border-[var(--border)] hover:border-blue-500/70'
+      }`;
+      card.innerHTML = `
+        <div class="flex items-center justify-between gap-1">
+          <span class="text-xs font-black px-2 py-0.5 rounded-md bg-[var(--card)] border border-[var(--border)]">LVL ${lvl.id}</span>
+          <span class="text-xs text-[var(--muted-foreground)]">${lvl.towers.length} Towers · ${b.name}</span>
+        </div>
+        <div class="font-bold text-xs sm:text-sm leading-tight">${lvl.name}</div>
+        <div class="flex items-center justify-between text-xs">
+          <span>${[1,2,3].map(n => `<span class="${n <= earned ? 'text-amber-400' : 'text-slate-500/35'}">★</span>`).join('')}</span>
+          <span class="${earned > 0 ? 'text-emerald-500' : 'text-amber-500'} font-mono font-bold">${earned > 0 ? '✓ Cleared' : `+${lvl.reward}`}</span>
+        </div>
+      `;
+      card.addEventListener('click', () => {
+        closeModals();
+        loadLevel(lvl, 'campaign');
+      });
+      grid.appendChild(card);
+    }
+  }
+
+  function renderArmoryModal() {
+    document.getElementById('armory-coins').textContent = String(saveData.coins);
+    const list = document.getElementById('armory-list');
+    list.innerHTML = '';
+
+    for (const def of UPGRADE_DEFS) {
+      const lvl = saveData.upgrades[def.id] || 0;
+      const maxed = lvl >= def.maxLevel;
+      const cost = getUpgradeCost(def);
+      const canBuy = !maxed && saveData.coins >= cost;
+
+      const row = document.createElement('div');
+      row.className = 'p-3 rounded-xl bg-[var(--secondary)] border border-[var(--border)] flex items-center justify-between gap-3';
+      row.innerHTML = `
+        <div class="flex items-center gap-3 min-w-0">
+          <div class="w-10 h-10 rounded-xl bg-[var(--card)] border border-[var(--border)] flex items-center justify-center text-lg shrink-0">${def.icon}</div>
+          <div class="min-w-0">
+            <div class="flex items-center gap-2">
+              <span class="font-bold text-xs sm:text-sm">${def.name}</span>
+              <span class="text-xs font-mono px-1.5 py-0.5 rounded bg-[var(--card)] border border-[var(--border)]">Lv ${lvl}/${def.maxLevel}</span>
+            </div>
+            <p class="text-xs text-[var(--muted-foreground)] mt-0.5">${def.desc}</p>
+            <div class="flex gap-1 mt-1.5">
+              ${Array.from({ length: def.maxLevel }, (_, i) =>
+                `<span class="h-1.5 w-6 rounded-full ${i < lvl ? 'bg-blue-500' : 'bg-slate-500/25'}"></span>`
+              ).join('')}
+            </div>
+          </div>
+        </div>
+        <button ${canBuy ? '' : 'disabled'} class="shrink-0 px-3 py-2 rounded-xl text-xs font-bold transition ${
+          maxed
+            ? 'bg-emerald-600/20 text-emerald-500 cursor-default'
+            : canBuy
+              ? 'bg-blue-600 hover:bg-blue-500 text-white shadow-sm'
+              : 'bg-[var(--card)] border border-[var(--border)] text-[var(--muted-foreground)] opacity-60 cursor-not-allowed'
+        }">
+          ${maxed ? 'MAXED' : `● ${cost}`}
+        </button>
+      `;
+
+      const btn = row.querySelector('button');
+      if (canBuy) {
+        btn.addEventListener('click', () => {
+          saveData.coins -= cost;
+          saveData.upgrades[def.id] = lvl + 1;
+          persistSave();
+          SFX.capture(true);
+          renderArmoryModal();
+          syncHudUI();
+        });
+      }
+      list.appendChild(row);
+    }
+  }
+
+  function closeModals() {
+    document.getElementById('maps-modal').classList.add('hidden');
+    document.getElementById('armory-modal').classList.add('hidden');
+    state.paused = false;
+  }
+
+  function switchMapsTab(tab) {
+    ['campaign', 'skirmish', 'guide'].forEach(t => {
+      document.getElementById(`view-${t}`).classList.toggle('hidden', t !== tab);
+      const btn = document.getElementById(`tab-${t}`);
+      btn.className = t === tab
+        ? 'px-3 py-1.5 rounded-lg text-xs font-bold bg-blue-600 text-white transition'
+        : 'px-3 py-1.5 rounded-lg text-xs font-bold bg-[var(--secondary)] text-[var(--foreground)] border border-[var(--border)] transition';
+    });
+  }
+
+  // Wire UI Events
+  document.getElementById('btn-prev-lvl').addEventListener('click', () => {
+    closeModals();
+    if (state.mode === 'campaign') {
+      const curIdx = CAMPAIGN_LEVELS.findIndex(l => l.id === state.levelConfig?.id);
+      const prevIdx = curIdx > 0 ? curIdx - 1 : CAMPAIGN_LEVELS.length - 1;
+      loadLevel(CAMPAIGN_LEVELS[prevIdx], 'campaign');
+    } else {
+      loadLevel(CAMPAIGN_LEVELS[0], 'campaign');
+    }
+  });
+
+  document.getElementById('btn-next-lvl').addEventListener('click', () => {
+    closeModals();
+    if (state.mode === 'campaign') {
+      const curIdx = CAMPAIGN_LEVELS.findIndex(l => l.id === state.levelConfig?.id);
+      const nextIdx = (curIdx + 1) % CAMPAIGN_LEVELS.length;
+      loadLevel(CAMPAIGN_LEVELS[nextIdx], 'campaign');
+    } else {
+      loadLevel(generateSkirmishConfig(), 'skirmish');
+    }
+  });
+
+  document.getElementById('btn-cam').addEventListener('click', () => {
+    saveData.camMode = saveData.camMode === 'high' ? 'behind' : 'high';
+    persistSave();
+    syncHudUI();
+  });
+
+  document.getElementById('btn-speed').addEventListener('click', () => {
+    state.speedMult = state.speedMult === 1 ? 1.5 : state.speedMult === 1.5 ? 2 : 1;
+    document.getElementById('btn-speed').textContent = `${state.speedMult}x`;
+  });
+
+  document.getElementById('btn-sound').addEventListener('click', () => {
+    saveData.muted = !saveData.muted;
+    persistSave();
+    syncHudUI();
+  });
+
+  document.getElementById('btn-restart').addEventListener('click', () => {
+    loadLevel(state.levelConfig, state.mode);
+  });
+
+  document.getElementById('btn-levels').addEventListener('click', () => {
+    state.paused = true;
+    renderCampaignModal();
+    switchMapsTab('campaign');
+    document.getElementById('maps-modal').classList.remove('hidden');
+  });
+
+  document.getElementById('btn-armory').addEventListener('click', () => {
+    state.paused = true;
+    renderArmoryModal();
+    document.getElementById('armory-modal').classList.remove('hidden');
+  });
+
+  document.getElementById('btn-close-maps').addEventListener('click', closeModals);
+  document.getElementById('btn-close-armory').addEventListener('click', closeModals);
+  document.getElementById('tab-campaign').addEventListener('click', () => switchMapsTab('campaign'));
+  document.getElementById('tab-skirmish').addEventListener('click', () => switchMapsTab('skirmish'));
+  document.getElementById('tab-guide').addEventListener('click', () => switchMapsTab('guide'));
+
+  document.getElementById('btn-launch-skirmish').addEventListener('click', () => {
+    const cfg = generateSkirmishConfig();
+    closeModals();
+    loadLevel(cfg, 'skirmish');
+  });
+
+  document.getElementById('boost-bomb').addEventListener('click', () => setActiveBooster('bomb'));
+  document.getElementById('boost-surge').addEventListener('click', () => setActiveBooster('surge'));
+  document.getElementById('boost-drop').addEventListener('click', () => setActiveBooster('drop'));
+  document.getElementById('btn-cancel-aim').addEventListener('click', () => {
+    state.activeBooster = null;
+    document.getElementById('aim-banner').classList.add('hidden');
+    syncBoosterButtons();
+  });
+
+  document.getElementById('btn-res-replay').addEventListener('click', () => {
+    loadLevel(state.levelConfig, state.mode);
+  });
+  document.getElementById('btn-res-armory').addEventListener('click', () => {
+    document.getElementById('result-overlay').classList.add('hidden');
+    state.paused = true;
+    renderArmoryModal();
+    document.getElementById('armory-modal').classList.remove('hidden');
+  });
+  document.getElementById('btn-res-next').addEventListener('click', () => {
+    if (state.mode === 'campaign' && state.levelConfig.id < CAMPAIGN_LEVELS.length) {
+      loadLevel(CAMPAIGN_LEVELS[state.levelConfig.id], 'campaign');
+    } else {
+      loadLevel(generateSkirmishConfig(), 'skirmish');
+    }
+  });
+
+  document.getElementById('btn-reset-save').addEventListener('click', () => {
+    saveData = defaultSave();
+    persistSave();
+    renderArmoryModal();
+    syncHudUI();
+  });
+
+  window.addEventListener('resize', resizeCanvas);
+  window.addEventListener('themechange', () => render());
+
+  /* ============================================================================
+     14. LIVE MATCH AUTO-SAVE (PREVENTS RESTARTS ON IFRAME RELOAD) & MAIN LOOP
+     ============================================================================ */
+  const LIVE_MATCH_KEY = 'tower_war_live_match_v1';
+
+  function clearLiveMatch() {
+    try { localStorage.removeItem(LIVE_MATCH_KEY); } catch {}
+    try { sessionStorage.removeItem(LIVE_MATCH_KEY); } catch {}
+  }
+
+  function saveLiveMatch() {
+    if (!state.levelConfig || state.result || state.elapsed < 0.8) return;
+    const payload = JSON.stringify({
+      savedAt: Date.now(),
+      mode: state.mode,
+      levelConfig: state.levelConfig,
+      elapsed: state.elapsed,
+      capturesByBlue: state.capturesByBlue,
+      energy: state.energy,
+      overdriveTimer: state.overdriveTimer,
+      aiTimers: state.aiTimers,
+      focusTowerId: state.cam.focusTowerId,
+      nextId,
+      towers: state.towers,
+      lanes: state.lanes
+    });
+    try { localStorage.setItem(LIVE_MATCH_KEY, payload); } catch {}
+    try { sessionStorage.setItem(LIVE_MATCH_KEY, payload); } catch {}
+  }
+
+  function tryRestoreLiveMatch() {
+    let raw = null;
+    try { raw = sessionStorage.getItem(LIVE_MATCH_KEY) || localStorage.getItem(LIVE_MATCH_KEY); } catch {}
+    if (!raw) return false;
+    try {
+      const snap = JSON.parse(raw);
+      if (!snap || !snap.levelConfig || !Array.isArray(snap.towers) || snap.towers.length === 0) return false;
+      if (Date.now() - (snap.savedAt || 0) > 2 * 60 * 60 * 1000) return false;
+
+      state.mode = snap.mode || 'campaign';
+      state.levelConfig = snap.levelConfig;
+      state.biome = BIOMES[snap.levelConfig.biome] || BIOMES.greenfield;
+      state.walls = (snap.levelConfig.walls || []).map(w => ({ ...w }));
+      state.towers = snap.towers;
+      state.lanes = snap.lanes || [];
+      state.units = [];
+      state.shells = [];
+      state.zaps = [];
+      state.particles = [];
+      state.floatTexts = [];
+      state.jets = [];
+      state.running = true;
+      state.paused = false;
+      state.elapsed = snap.elapsed || 0;
+      state.capturesByBlue = snap.capturesByBlue || 0;
+      state.energy = snap.energy ?? 50;
+      state.overdriveTimer = snap.overdriveTimer || 0;
+      state.activeBooster = null;
+      state.aiTimers = snap.aiTimers || { red: 4.2, yellow: 4.9, purple: 5.6 };
+      state.shake = 0;
+      state.result = null;
+      state.tutorialDismissed = true;
+      nextId = Math.max(nextId, (snap.nextId || 100) + 1);
+      state.decors = generateDecorations(state.towers, state.walls);
+
+      const focused = state.towers.find(t => t.id === snap.focusTowerId && t.faction === 'blue')
+        || state.towers.filter(t => t.faction === 'blue').sort((a, b) => b.ny - a.ny)[0];
+      if (focused) {
+        state.cam.focusX = focused.nx;
+        state.cam.focusY = focused.ny;
+        setCameraFocusTower(focused);
+      }
+
+      const prefix = state.mode === 'campaign' ? `Level ${state.levelConfig.id} · ` : '';
+      document.getElementById('hud-level-title').textContent = `${prefix}${state.levelConfig.name}`;
+      document.getElementById('hud-biome-pill').textContent = state.biome.name;
+      document.getElementById('result-overlay').classList.add('hidden');
+      document.getElementById('aim-banner').classList.add('hidden');
+      document.getElementById('tutorial-toast').classList.add('hidden');
+      syncHudUI();
+      return true;
+    } catch {
+      return false;
+    }
+  }
+
+  let lastTs = performance.now();
+  let lastAutoSave = performance.now();
+  function loop(ts) {
+    const rawDt = Math.min(0.1, (ts - lastTs) / 1000);
+    lastTs = ts;
+
+    stepSimulation(rawDt);
+    render();
+
+    if (ts - lastHudSync > 120) {
+      lastHudSync = ts;
+      syncHudUI();
+    }
+    if (ts - lastAutoSave > 1000) {
+      lastAutoSave = ts;
+      saveLiveMatch();
+    }
+    requestAnimationFrame(loop);
+  }
+
+  window.addEventListener('pagehide', saveLiveMatch);
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'hidden') saveLiveMatch();
+  });
+
+  resizeCanvas();
+  if (!tryRestoreLiveMatch()) {
+    const startLvl = CAMPAIGN_LEVELS[Math.min(saveData.unlockedLevel - 1, CAMPAIGN_LEVELS.length - 1)] || CAMPAIGN_LEVELS[0];
+    loadLevel(startLvl, 'campaign');
+  }
+  requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>
