@@ -406,6 +406,11 @@
       <button id="btn-resume-pill" class="px-2.5 py-0.5 rounded-full bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold transition">▶ Resume</button>
     </div>
 
+    <!-- Hidden Siege Cannon Redeploy Hint Banner -->
+    <div id="siege-stowed-banner" class="hidden absolute top-3 left-1/2 -translate-x-1/2 z-10 px-4 py-1.5 rounded-full bg-slate-900/90 text-amber-400 border border-sky-400/50 font-bold text-xs shadow-lg pointer-events-none">
+      ✨ SIEGE HIDDEN · Press &amp; hold anywhere on the battlefield to reappear it!
+    </div>
+
     <!-- Stage Builder Top Toolbar -->
     <div id="builder-banner" class="hidden absolute top-2.5 left-1/2 -translate-x-1/2 z-20 max-w-[96%] px-3 py-1.5 rounded-xl bg-slate-900/92 text-white border border-blue-500/60 shadow-xl flex flex-wrap items-center justify-center gap-2 text-xs">
       <span class="font-black text-sky-400">STAGE BUILDER</span>
@@ -1497,6 +1502,7 @@
     walls: [],
     fortresses: [],
     fortressTurrets: {},
+    siegeHold: null,
     running: true,
     paused: false,
     userPaused: false,
@@ -1909,6 +1915,69 @@
     return fort;
   }
 
+  function ensureFortressTurret(fac) {
+    if (!state.fortressTurrets[fac]) {
+      state.fortressTurrets[fac] = {
+        angle: fac === 'blue' ? -Math.PI / 2 : Math.PI / 2,
+        fireAcc: 1.4,
+        recoil: 0,
+        customPos: null,
+        stowed: false,
+        dragging: false,
+        lastTapTime: 0
+      };
+    }
+    return state.fortressTurrets[fac];
+  }
+
+  function getFortressCannonPos(f) {
+    if (!f || !f.hasTankTower || !f.cannonPos) return null;
+    const turret = state.fortressTurrets[f.faction];
+    if (turret && turret.stowed) return null;
+    return (turret && turret.customPos) ? turret.customPos : f.cannonPos;
+  }
+
+  function getBlueSiegeInfo() {
+    const fort = state.fortresses.find(f => f.faction === 'blue' && f.hasTankTower && f.cannonPos);
+    if (!fort) return null;
+    const turret = ensureFortressTurret('blue');
+    const pos = turret.stowed ? null : (turret.customPos || fort.cannonPos);
+    return { fort, turret, pos };
+  }
+
+  function syncSiegeStowedBanner() {
+    const banner = document.getElementById('siege-stowed-banner');
+    if (!banner) return;
+    const info = getBlueSiegeInfo();
+    const show = !!(info && info.turret.stowed && !state.builder.active && !state.result && !state.userPaused && !state.activeBooster);
+    banner.classList.toggle('hidden', !show);
+  }
+
+  function updateSiegeHold() {
+    const hold = state.siegeHold;
+    if (!hold || !hold.active) return;
+    const info = getBlueSiegeInfo();
+    if (!info || !info.turret.stowed || state.builder.active || state.result || isAnyModalOpen()) {
+      state.siegeHold = null;
+      return;
+    }
+    const elapsed = performance.now() - hold.startTime;
+    if (elapsed >= hold.duration) {
+      info.turret.stowed = false;
+      info.turret.dragging = false;
+      info.turret.customPos = { nx: hold.nx, ny: hold.ny };
+      state.siegeHold = null;
+      state.pointer.down = false;
+      state.pointer.mode = null;
+      const p = project(hold.nx, hold.ny, 10);
+      spawnBurst(p.x, p.y, '#fde047', 24, 155);
+      spawnBurst(p.x, p.y, '#60a5fa', 14, 110);
+      addFloatText(p.x, p.y - 24, '💥 SIEGE REAPPEARED!', '#fde047');
+      SFX.surge();
+      syncSiegeStowedBanner();
+    }
+  }
+
   function recomputeFortresses(announce = false) {
     const prevByFac = {};
     for (const f of state.fortresses) prevByFac[f.faction] = f;
@@ -1918,9 +1987,7 @@
       const f = buildFortressForFaction(fac);
       if (f) {
         next.push(f);
-        if (!state.fortressTurrets[fac]) {
-          state.fortressTurrets[fac] = { angle: fac === 'blue' ? -Math.PI / 2 : Math.PI / 2, fireAcc: 1.4, recoil: 0 };
-        }
+        ensureFortressTurret(fac);
         const prev = prevByFac[fac];
         if (announce && fac === 'blue') {
           const p = project(f.centroid.nx, f.centroid.ny, 14);
@@ -1938,6 +2005,16 @@
       }
     }
     state.fortresses = next;
+
+    // Reset stowed/custom siege state if Blue loses its T-Fortress
+    const blueHasSiege = next.some(f => f.faction === 'blue' && f.hasTankTower && f.cannonPos);
+    if (!blueHasSiege && state.fortressTurrets.blue) {
+      state.fortressTurrets.blue.stowed = false;
+      state.fortressTurrets.blue.dragging = false;
+      state.fortressTurrets.blue.customPos = null;
+      state.siegeHold = null;
+    }
+    syncSiegeStowedBanner();
   }
 
   function getFortressForTower(tower) {
@@ -2105,6 +2182,7 @@
     state.walls = (activeConfig.walls || []).map(w => ({ ...w }));
     state.fortresses = [];
     state.fortressTurrets = {};
+    state.siegeHold = null;
     state.running = true;
     state.paused = false;
     state.userPaused = false;
@@ -2461,6 +2539,7 @@
         : 'Tap or click any Blue tower to drop +10 Paratroopers';
     banner.classList.remove('hidden');
     syncBoosterButtons();
+    syncSiegeStowedBanner();
   }
 
   function setActiveBooster(kind) {
@@ -2470,6 +2549,7 @@
       state.activeBooster = null;
       document.getElementById('aim-banner').classList.add('hidden');
       syncBoosterButtons();
+      syncSiegeStowedBanner();
       return;
     }
     // Check energy/availability before playing the 10-second Stuffy Rental commercial
@@ -2502,6 +2582,7 @@
       });
       SFX.surge();
       syncBoosterButtons();
+      syncSiegeStowedBanner();
       return true;
     }
 
@@ -2517,6 +2598,7 @@
       addFloatText(p.x, p.y - 24, '+10 DROP', '#93c5fd');
       SFX.drop();
       syncBoosterButtons();
+      syncSiegeStowedBanner();
       return true;
     }
     return false;
@@ -2753,8 +2835,12 @@
 
     for (const f of state.fortresses) {
       if (!f.hasTankTower || !f.cannonPos) continue;
-      const turret = state.fortressTurrets[f.faction] || (state.fortressTurrets[f.faction] = { angle: -Math.PI / 2, fireAcc: 1.5, recoil: 0 });
+      const turret = ensureFortressTurret(f.faction);
       turret.recoil = Math.max(0, turret.recoil - dt * 4.5);
+
+      // Siege Cannon only works when deployed (not disappeared) AND not being dragged!
+      const cPos = getFortressCannonPos(f);
+      if (!cPos || turret.stowed || turret.dragging) continue;
 
       const isBlue = f.faction === 'blue';
       const overdrive = (isBlue && state.overdriveTimer > 0) ? 1.45 : 1.0;
@@ -2765,11 +2851,11 @@
       let minD = FORTRESS_SIEGE_RANGE;
       for (const other of state.towers) {
         if (other.faction === f.faction || other.faction === 'neutral') continue;
-        const d = Math.hypot(other.nx - f.cannonPos.nx, other.ny - f.cannonPos.ny);
+        const d = Math.hypot(other.nx - cPos.nx, other.ny - cPos.ny);
         if (d <= minD) { minD = d; targetTower = other; }
       }
       if (targetTower) {
-        const p1 = project(f.cannonPos.nx, f.cannonPos.ny, 20);
+        const p1 = project(cPos.nx, cPos.ny, 20);
         const p2 = project(targetTower.nx, targetTower.ny, 6);
         turret.angle = Math.atan2(p2.y - p1.y, p2.x - p1.x);
 
@@ -2778,7 +2864,7 @@
           turret.recoil = 1.0;
           const shellPower = isBlue ? (3.0 + artLvl * 0.65) : 1.9;
           state.shells.push({
-            nx1: f.cannonPos.nx, ny1: f.cannonPos.ny,
+            nx1: cPos.nx, ny1: cPos.ny,
             nx2: targetTower.nx, ny2: targetTower.ny,
             t: 0, dur: 0.95,
             faction: f.faction,
@@ -3059,9 +3145,11 @@
     state.result = outcome;
     state.activeBooster = null;
     state.userPaused = false;
+    state.siegeHold = null;
     closeTowerUpgradePanel();
     document.getElementById('aim-banner').classList.add('hidden');
     document.getElementById('paused-banner').classList.add('hidden');
+    syncSiegeStowedBanner();
     document.getElementById('btn-pause').textContent = 'Pause';
 
     const overlay = document.getElementById('result-overlay');
@@ -3163,8 +3251,37 @@
     drawParticles();
     drawCutTrail();
     drawFirstMoveHint();
+    drawSiegeHoldRing();
     drawFloatTexts();
 
+    ctx.restore();
+  }
+
+  function drawSiegeHoldRing() {
+    const hold = state.siegeHold;
+    if (!hold || !hold.active) return;
+    const prog = Math.min(1, (performance.now() - hold.startTime) / hold.duration);
+    ctx.save();
+    ctx.strokeStyle = 'rgba(253, 224, 71, 0.35)';
+    ctx.lineWidth = 4;
+    ctx.beginPath();
+    ctx.arc(hold.x, hold.y, 26, 0, Math.PI * 2);
+    ctx.stroke();
+
+    ctx.strokeStyle = '#fde047';
+    ctx.lineWidth = 5;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.arc(hold.x, hold.y, 26, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * prog);
+    ctx.stroke();
+
+    ctx.fillStyle = '#fde047';
+    ctx.font = '800 11px system-ui, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.strokeStyle = 'rgba(15,23,42,0.85)';
+    ctx.lineWidth = 3;
+    ctx.strokeText('DEPLOYING SIEGE...', hold.x, hold.y - 36);
+    ctx.fillText('DEPLOYING SIEGE...', hold.x, hold.y - 36);
     ctx.restore();
   }
 
@@ -3232,14 +3349,16 @@
       ctx.restore();
 
       // 2. Subtle half-battlefield range ellipse for Blue's T-Fortress Siege Cannon
-      if (f.hasTankTower && f.cannonPos && f.faction === 'blue') {
-        const pc = project(f.cannonPos.nx, f.cannonPos.ny);
-        const pRight = project(f.cannonPos.nx + FORTRESS_SIEGE_RANGE, f.cannonPos.ny);
+      const cPos = getFortressCannonPos(f);
+      if (cPos && f.faction === 'blue') {
+        const turret = state.fortressTurrets.blue;
+        const pc = project(cPos.nx, cPos.ny);
+        const pRight = project(cPos.nx + FORTRESS_SIEGE_RANGE, cPos.ny);
         const rx = Math.abs(pRight.x - pc.x);
         const ry = rx * 0.58;
         ctx.save();
-        ctx.strokeStyle = 'rgba(251, 191, 36, 0.28)';
-        ctx.lineWidth = 2;
+        ctx.strokeStyle = (turret && turret.dragging) ? 'rgba(251, 191, 36, 0.52)' : 'rgba(251, 191, 36, 0.28)';
+        ctx.lineWidth = (turret && turret.dragging) ? 2.5 : 2;
         ctx.setLineDash([8, 8]);
         ctx.beginPath();
         ctx.ellipse(pc.x, pc.y, rx, ry, 0, 0, Math.PI * 2);
@@ -3688,8 +3807,9 @@
     for (const d of state.decors) items.push({ ny: d.ny, kind: 'decor', ref: d });
     for (const f of state.fortresses) {
       for (const h of f.houses) items.push({ ny: h.ny, kind: 'house', ref: h, faction: f.faction });
-      if (f.hasTankTower && f.cannonPos) {
-        items.push({ ny: f.cannonPos.ny, kind: 'siegeCannon', ref: f });
+      const cPos = getFortressCannonPos(f);
+      if (cPos) {
+        items.push({ ny: cPos.ny, kind: 'siegeCannon', ref: f });
       }
     }
     for (const u of state.units) {
@@ -3781,31 +3901,48 @@
   }
 
   function drawFortressSiegeCannon(f, now) {
-    const p = project(f.cannonPos.nx, f.cannonPos.ny);
-    const fac = FACTIONS[f.faction];
-    const turret = state.fortressTurrets[f.faction] || { angle: -Math.PI / 2, recoil: 0 };
-    const r = baseTowerRadius() * 0.78 * p.scale;
-    const h = 15 * p.scale;
+    const cPos = getFortressCannonPos(f);
+    if (!cPos) return;
+    const pGround = project(cPos.nx, cPos.ny);
+    const fac = FACTIONS[f.faction] || FACTIONS.blue;
+    const turret = ensureFortressTurret(f.faction);
+    const isDragging = !!turret.dragging;
+    const liftY = isDragging ? 14 * pGround.scale : 0;
+    const r = baseTowerRadius() * (isDragging ? 0.84 : 0.78) * pGround.scale;
+    const h = 15 * pGround.scale;
 
     ctx.save();
-    ctx.translate(p.x, p.y);
+    ctx.translate(pGround.x, pGround.y);
 
-    // Golden aura & drop shadow
-    ctx.fillStyle = 'rgba(15, 23, 42, 0.38)';
+    // Golden ground drop shadow & drag landing target ring
+    ctx.fillStyle = isDragging ? 'rgba(15, 23, 42, 0.25)' : 'rgba(15, 23, 42, 0.38)';
     ctx.beginPath();
-    ctx.ellipse(2 * p.scale, 6 * p.scale, r * 1.18, r * 0.78, 0, 0, Math.PI * 2);
+    ctx.ellipse(2 * pGround.scale, 6 * pGround.scale, r * (isDragging ? 1.28 : 1.18), r * 0.78, 0, 0, Math.PI * 2);
     ctx.fill();
+
+    if (isDragging) {
+      ctx.save();
+      ctx.strokeStyle = '#fde047';
+      ctx.lineWidth = 2.4;
+      ctx.setLineDash([5, 4]);
+      ctx.beginPath();
+      ctx.ellipse(0, 4 * pGround.scale, r * 1.32, r * 0.86, 0, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+      ctx.translate(0, -liftY);
+      ctx.globalAlpha = 0.9;
+    }
 
     // Octagonal reinforced stone fortress keep base
     ctx.fillStyle = '#334155';
-    drawHexagon(0, 2 * p.scale, r * 1.05, 0.70);
+    drawHexagon(0, 2 * pGround.scale, r * 1.05, 0.70);
     ctx.fill();
 
     ctx.fillStyle = '#64748b';
     drawHexagon(0, -h, r * 0.96, 0.70);
     ctx.fill();
     ctx.strokeStyle = '#fde047';
-    ctx.lineWidth = 2.4 * p.scale;
+    ctx.lineWidth = 2.4 * pGround.scale;
     ctx.stroke();
 
     // Inner faction command ring
@@ -3816,43 +3953,43 @@
 
     // Rotating Twin-Barrel Heavy Siege Cannon!
     ctx.save();
-    ctx.translate(0, -h - 2 * p.scale);
+    ctx.translate(0, -h - 2 * pGround.scale);
     ctx.rotate(turret.angle);
-    const kick = turret.recoil * 5 * p.scale;
+    const kick = isDragging ? 0 : turret.recoil * 5 * pGround.scale;
 
     // Turret cupola
     ctx.fillStyle = '#1e293b';
     ctx.strokeStyle = '#fde047';
-    ctx.lineWidth = 1.6 * p.scale;
+    ctx.lineWidth = 1.6 * pGround.scale;
     ctx.beginPath();
     ctx.arc(-kick * 0.4, 0, r * 0.44, 0, Math.PI * 2);
     ctx.fill();
     ctx.stroke();
 
     // Twin heavy barrels
-    ctx.fillStyle = '#e2e8f0';
-    ctx.fillRect(-kick, -5.2 * p.scale, r * 1.28, 3.6 * p.scale);
-    ctx.fillRect(-kick, 1.6 * p.scale, r * 1.28, 3.6 * p.scale);
+    ctx.fillStyle = isDragging ? '#94a3b8' : '#e2e8f0';
+    ctx.fillRect(-kick, -5.2 * pGround.scale, r * 1.28, 3.6 * pGround.scale);
+    ctx.fillRect(-kick, 1.6 * pGround.scale, r * 1.28, 3.6 * pGround.scale);
     // Muzzle brakes
-    ctx.fillStyle = '#f59e0b';
-    ctx.fillRect(r * 1.08 - kick, -6.0 * p.scale, 4.5 * p.scale, 5.2 * p.scale);
-    ctx.fillRect(r * 1.08 - kick, 0.8 * p.scale, 4.5 * p.scale, 5.2 * p.scale);
+    ctx.fillStyle = isDragging ? '#94a3b8' : '#f59e0b';
+    ctx.fillRect(r * 1.08 - kick, -6.0 * pGround.scale, 4.5 * pGround.scale, 5.2 * pGround.scale);
+    ctx.fillRect(r * 1.08 - kick, 0.8 * pGround.scale, 4.5 * pGround.scale, 5.2 * pGround.scale);
     ctx.restore();
 
-    // Crisp golden badge underneath ("SIEGE")
+    // Crisp golden badge underneath ("SIEGE" or "MOVING" when dragged!)
     ctx.fillStyle = '#0f172a';
-    ctx.strokeStyle = '#fde047';
+    ctx.strokeStyle = isDragging ? '#38bdf8' : '#fde047';
     ctx.lineWidth = 1.4;
-    const bw = 38 * p.scale, bh = 13 * p.scale;
+    const bw = (isDragging ? 48 : 38) * pGround.scale, bh = 13 * pGround.scale;
     ctx.beginPath();
-    ctx.roundRect(-bw * 0.5, r * 0.55, bw, bh, 5 * p.scale);
+    ctx.roundRect(-bw * 0.5, r * 0.55, bw, bh, 5 * pGround.scale);
     ctx.fill();
     ctx.stroke();
-    ctx.fillStyle = '#fde047';
-    ctx.font = `900 ${Math.max(8, Math.round(9 * p.scale))}px system-ui, sans-serif`;
+    ctx.fillStyle = isDragging ? '#38bdf8' : '#fde047';
+    ctx.font = `900 ${Math.max(8, Math.round(9 * pGround.scale))}px system-ui, sans-serif`;
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    ctx.fillText('SIEGE', 0, r * 0.55 + bh * 0.52);
+    ctx.fillText(isDragging ? 'MOVING' : 'SIEGE', 0, r * 0.55 + bh * 0.52);
 
     ctx.restore();
   }
@@ -4698,6 +4835,7 @@
     state.userPaused = !!flag;
     document.getElementById('btn-pause').textContent = state.userPaused ? '▶ Resume' : 'Pause';
     document.getElementById('paused-banner').classList.toggle('hidden', !state.userPaused);
+    syncSiegeStowedBanner();
     syncPauseState();
   }
 
@@ -4855,6 +4993,8 @@
     state.jets = [];
     state.result = null;
     state.fortresses = [];
+    state.siegeHold = null;
+    syncSiegeStowedBanner();
     state.fortressTurrets = {};
 
     const sourceTowers = stageToEdit
@@ -5042,6 +5182,14 @@
     return best;
   }
 
+  function hitTestBlueSiegeCannon(px, py, pad = 16) {
+    const info = getBlueSiegeInfo();
+    if (!info || !info.pos || info.turret.stowed) return null;
+    const p = project(info.pos.nx, info.pos.ny, 8);
+    const r = baseTowerRadius() * 0.85 * p.scale + pad;
+    return Math.hypot(px - p.x, py - p.y) < r ? info : null;
+  }
+
   function findBlueLaneAt(px, py, maxDist = 20) {
     let bestLane = null;
     let bestD = maxDist;
@@ -5098,28 +5246,77 @@
 
     if (state.result || isAnyModalOpen()) return;
 
-    // While Paused, tapping any Blue tower still opens its Tower Upgrade Panel!
-    if (state.userPaused) {
-      const tower = hitTestTower(pos.x, pos.y, 16);
-      if (tower && tower.faction === 'blue') {
-        selectTowerForUpgrade(tower);
-      } else {
-        closeTowerUpgradePanel();
+    if (e.button === 2) {
+      if (!state.userPaused) {
+        const clickedLane = findBlueLaneAt(pos.x, pos.y, 22);
+        if (clickedLane) {
+          removeLane(clickedLane.id, true);
+          state.pointer.hoverLaneId = null;
+        }
       }
       return;
     }
 
-    if (e.button === 2) {
-      const clickedLane = findBlueLaneAt(pos.x, pos.y, 22);
-      if (clickedLane) {
-        removeLane(clickedLane.id, true);
-        state.pointer.hoverLaneId = null;
+    const tower = hitTestTower(pos.x, pos.y, 14);
+    const siegeHit = !state.activeBooster ? hitTestBlueSiegeCannon(pos.x, pos.y, 16) : null;
+
+    // Check if clicking directly on Blue's Siege Cannon (prioritize if no tower or closer to cannon)
+    let preferSiege = false;
+    if (siegeHit) {
+      if (!tower) {
+        preferSiege = true;
+      } else {
+        const pt = project(tower.nx, tower.ny, 8);
+        const ps = project(siegeHit.pos.nx, siegeHit.pos.ny, 8);
+        if (Math.hypot(pos.x - ps.x, pos.y - ps.y) <= Math.hypot(pos.x - pt.x, pos.y - pt.y)) {
+          preferSiege = true;
+        }
+      }
+    }
+
+    if (preferSiege) {
+      canvas.setPointerCapture(e.pointerId);
+      state.pointer.down = true;
+      state.pointer.mode = 'drag-siege';
+      state.pointer.sourceTower = null;
+      state.pointer.downX = pos.x;
+      state.pointer.downY = pos.y;
+      state.pointer.moved = false;
+      state.pointer.x = pos.x;
+      state.pointer.y = pos.y;
+      state.pointer.prevX = pos.x;
+      state.pointer.prevY = pos.y;
+      return;
+    }
+
+    // While Paused, allow tapping Blue towers to upgrade OR press-and-holding to reappear a hidden Siege Cannon
+    if (state.userPaused) {
+      if (tower && tower.faction === 'blue') {
+        selectTowerForUpgrade(tower);
+      } else {
+        closeTowerUpgradePanel();
+        const blueSiege = getBlueSiegeInfo();
+        if (blueSiege && blueSiege.turret.stowed) {
+          canvas.setPointerCapture(e.pointerId);
+          const w = unproject(pos.x, pos.y);
+          state.siegeHold = {
+            active: true,
+            x: pos.x, y: pos.y,
+            nx: Math.max(0.08, Math.min(0.92, w.nx)),
+            ny: Math.max(0.09, Math.min(0.91, w.ny)),
+            startTime: performance.now(),
+            duration: 420
+          };
+          state.pointer.down = true;
+          state.pointer.mode = 'hold-siege';
+          state.pointer.downX = pos.x;
+          state.pointer.downY = pos.y;
+        }
       }
       return;
     }
 
     canvas.setPointerCapture(e.pointerId);
-    const tower = hitTestTower(pos.x, pos.y, 14);
 
     if (state.activeBooster) {
       if (tower) executeTargetedBooster(tower);
@@ -5148,8 +5345,21 @@
         removeLane(clickedLane.id, true);
         addFloatText(pos.x, pos.y - 10, 'LINE REMOVED', '#fecaca');
         state.pointer.hoverLaneId = null;
-      } else if (state.selectedTowerId !== null) {
-        closeTowerUpgradePanel();
+      } else {
+        if (state.selectedTowerId !== null) closeTowerUpgradePanel();
+        // If Blue's Siege Cannon is disappeared (stowed), start press-and-hold to reappear it right here!
+        const blueSiege = getBlueSiegeInfo();
+        if (blueSiege && blueSiege.turret.stowed) {
+          const w = unproject(pos.x, pos.y);
+          state.siegeHold = {
+            active: true,
+            x: pos.x, y: pos.y,
+            nx: Math.max(0.08, Math.min(0.92, w.nx)),
+            ny: Math.max(0.09, Math.min(0.91, w.ny)),
+            startTime: performance.now(),
+            duration: 420
+          };
+        }
       }
       // Also enter swipe-cut mode so dragging across additional lines cuts them too
       state.pointer.mode = 'cut';
@@ -5174,7 +5384,10 @@
     state.pointer.hoverTower = hitTestTower(pos.x, pos.y, 14);
 
     if (!state.pointer.down) {
-      if (state.pointer.hoverTower && state.pointer.hoverTower.faction === 'blue') {
+      if (hitTestBlueSiegeCannon(pos.x, pos.y, 16)) {
+        state.pointer.hoverLaneId = null;
+        canvas.style.cursor = 'grab';
+      } else if (state.pointer.hoverTower && state.pointer.hoverTower.faction === 'blue') {
         state.pointer.hoverLaneId = null;
         canvas.style.cursor = state.userPaused ? 'pointer' : 'grab';
       } else {
@@ -5185,7 +5398,36 @@
       return;
     }
 
-    if (!state.pointer.moved && Math.hypot(pos.x - state.pointer.downX, pos.y - state.pointer.downY) > 12) {
+    const moveDist = Math.hypot(pos.x - state.pointer.downX, pos.y - state.pointer.downY);
+
+    if (state.pointer.mode === 'drag-siege') {
+      const info = getBlueSiegeInfo();
+      if (info && !info.turret.stowed) {
+        if (!state.pointer.moved && moveDist > 6) {
+          state.pointer.moved = true;
+          info.turret.dragging = true;
+        }
+        if (info.turret.dragging) {
+          const w = unproject(pos.x, pos.y);
+          info.turret.customPos = {
+            nx: Math.max(0.08, Math.min(0.92, w.nx)),
+            ny: Math.max(0.09, Math.min(0.91, w.ny))
+          };
+          canvas.style.cursor = 'grabbing';
+        }
+      }
+      state.pointer.prevX = state.pointer.x;
+      state.pointer.prevY = state.pointer.y;
+      state.pointer.x = pos.x;
+      state.pointer.y = pos.y;
+      return;
+    }
+
+    if (state.siegeHold && state.siegeHold.active && moveDist > 16) {
+      state.siegeHold = null;
+    }
+
+    if (!state.pointer.moved && moveDist > 12) {
       state.pointer.moved = true;
     }
 
@@ -5201,6 +5443,8 @@
   });
 
   function finishPointer(e) {
+    state.siegeHold = null;
+
     if (state.builder.active) {
       if (state.builder.tool === 'wall' && state.builder.wallStart) {
         const pos = getCanvasPos(e);
@@ -5226,6 +5470,41 @@
 
     if (!state.pointer.down) return;
     const pos = getCanvasPos(e);
+
+    if (state.pointer.mode === 'drag-siege') {
+      const info = getBlueSiegeInfo();
+      if (info) {
+        if (info.turret.dragging) {
+          info.turret.dragging = false;
+          const p = project(info.turret.customPos.nx, info.turret.customPos.ny, 10);
+          spawnBurst(p.x, p.y, '#fde047', 14, 105);
+          addFloatText(p.x, p.y - 22, 'SIEGE PLACED!', '#fde047');
+          SFX.connect();
+        } else {
+          const now = performance.now();
+          if (now - (info.turret.lastTapTime || 0) < 420) {
+            // Double-tap on Siege Cannon -> Disappear it!
+            info.turret.stowed = true;
+            info.turret.dragging = false;
+            info.turret.lastTapTime = 0;
+            spawnBurst(pos.x, pos.y, '#fde047', 20, 140);
+            spawnBurst(pos.x, pos.y, '#60a5fa', 12, 95);
+            addFloatText(pos.x, pos.y - 22, '✨ SIEGE HIDDEN! Hold anywhere to deploy', '#fde047');
+            SFX.cut();
+            syncSiegeStowedBanner();
+          } else {
+            info.turret.lastTapTime = now;
+            addFloatText(pos.x, pos.y - 22, 'Double-tap to hide · Drag to move', '#fde047');
+          }
+        }
+      }
+      state.pointer.down = false;
+      state.pointer.mode = null;
+      state.pointer.sourceTower = null;
+      canvas.style.cursor = 'crosshair';
+      return;
+    }
+
     if (state.pointer.mode === 'connect' && state.pointer.sourceTower) {
       const target = hitTestTower(pos.x, pos.y, 20);
       if (target && target.id !== state.pointer.sourceTower.id && state.pointer.moved) {
@@ -5680,6 +5959,7 @@
     state.activeBooster = null;
     document.getElementById('aim-banner').classList.add('hidden');
     syncBoosterButtons();
+    syncSiegeStowedBanner();
   });
   document.getElementById('btn-ad-cancel').addEventListener('click', () => {
     closeStuffyRentalAd();
@@ -5732,6 +6012,18 @@
 
   function saveLiveMatch() {
     if (state.builder.active || !state.levelConfig || state.result || state.elapsed < 0.8) return;
+    const savedTurrets = {};
+    for (const [k, v] of Object.entries(state.fortressTurrets)) {
+      savedTurrets[k] = {
+        angle: v.angle,
+        fireAcc: v.fireAcc,
+        recoil: 0,
+        customPos: v.customPos || null,
+        stowed: !!v.stowed,
+        dragging: false,
+        lastTapTime: 0
+      };
+    }
     const payload = JSON.stringify({
       savedAt: Date.now(),
       mode: state.mode,
@@ -5742,6 +6034,7 @@
       overdriveTimer: state.overdriveTimer,
       aiTimers: state.aiTimers,
       focusTowerId: state.cam.focusTowerId,
+      fortressTurrets: savedTurrets,
       nextId,
       towers: state.towers,
       lanes: state.lanes
@@ -5776,6 +6069,7 @@
       state.userPaused = false;
       state.selectedTowerId = null;
       state.houseTaxTimer = 4.0;
+      state.siegeHold = null;
       state.elapsed = snap.elapsed || 0;
       state.capturesByBlue = snap.capturesByBlue || 0;
       state.energy = snap.energy ?? 50;
@@ -5789,7 +6083,11 @@
       nextId = Math.max(nextId, (snap.nextId || 100) + 1);
       state.decors = generateDecorations(state.towers, state.walls);
       state.fortresses = [];
-      state.fortressTurrets = {};
+      state.fortressTurrets = snap.fortressTurrets || {};
+      for (const t of Object.values(state.fortressTurrets)) {
+        t.dragging = false;
+        t.lastTapTime = 0;
+      }
       recomputeFortresses(false);
 
       const focused = state.towers.find(t => t.id === snap.focusTowerId && t.faction === 'blue')
@@ -5808,6 +6106,7 @@
       document.getElementById('paused-banner').classList.add('hidden');
       document.getElementById('tower-upgrade-panel').classList.add('hidden');
       document.getElementById('tutorial-toast').classList.add('hidden');
+      syncSiegeStowedBanner();
       syncHudUI();
       return true;
     } catch {
@@ -5821,6 +6120,7 @@
     const rawDt = Math.min(0.1, (ts - lastTs) / 1000);
     lastTs = ts;
 
+    updateSiegeHold();
     stepSimulation(rawDt);
     render();
 
