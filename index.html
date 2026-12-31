@@ -5,23 +5,21 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Tower War — Tactical Conquest</title>
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%232563eb'/><text x='16' y='21' text-anchor='middle' fill='white' font-family='sans-serif' font-weight='900' font-size='14'>TW</text></svg>" />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="Tower War" />
   <style>
     :root {
-      --background: #0f172a;
-      --card: #1e293b;
-      --border: #334155;
-      --foreground: #f8fafc;
-      --muted-foreground: #94a3b8;
-      --secondary: #273549;
+      --background: #0b1120;
+      --foreground: #f1f5f9;
+      --card: #111827;
+      --secondary: #1e293b;
       --secondary-foreground: #e2e8f0;
+      --muted-foreground: #94a3b8;
+      --border: #334155;
     }
-    body { font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; color: var(--foreground); background: var(--background); }
-    button, select { font: inherit; color: inherit; background: transparent; border: 0; cursor: pointer; }
-    select { background: var(--card); color: var(--foreground); }
-    h1, h2, p { margin: 0; }
+    body { font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: var(--background); color: var(--foreground); }
+    button, select { font-family: inherit; color: inherit; cursor: pointer; background: transparent; border: none; }
+    button:focus-visible, select:focus-visible { outline: 2px solid #3b82f6; outline-offset: 2px; }
+
+    /* Layout & Display */
     .hidden { display: none !important; }
     .block { display: block; }
     .inline-block { display: inline-block; }
@@ -29,6 +27,7 @@
     .inline-flex { display: inline-flex; }
     .grid { display: grid; }
     .flex-col { flex-direction: column; }
+    .flex-wrap { flex-wrap: wrap; }
     .flex-1 { flex: 1 1 0%; }
     .shrink-0 { flex-shrink: 0; }
     .items-center { align-items: center; }
@@ -37,16 +36,8 @@
     .grid-cols-1 { grid-template-columns: repeat(1, minmax(0, 1fr)); }
     .grid-cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .grid-cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-    .gap-1 { gap: 0.25rem; }
-    .gap-1\.5 { gap: 0.375rem; }
-    .gap-2 { gap: 0.5rem; }
-    .gap-2\.5 { gap: 0.625rem; }
-    .gap-3 { gap: 0.75rem; }
-    .space-y-1 > * + * { margin-top: 0.25rem; }
-    .space-y-1\.5 > * + * { margin-top: 0.375rem; }
-    .space-y-2\.5 > * + * { margin-top: 0.625rem; }
-    .space-y-3 > * + * { margin-top: 0.75rem; }
-    .space-y-4 > * + * { margin-top: 1rem; }
+
+    /* Positioning */
     .relative { position: relative; }
     .absolute { position: absolute; }
     .inset-0 { inset: 0; }
@@ -62,13 +53,17 @@
     .z-10 { z-index: 10; }
     .z-20 { z-index: 20; }
     .z-30 { z-index: 30; }
+    .pointer-events-none { pointer-events: none; }
+
+    /* Sizing & Overflow */
     .w-2 { width: 0.5rem; }
     .w-2\.5 { width: 0.625rem; }
     .w-6 { width: 1.5rem; }
     .w-7 { width: 1.75rem; }
     .w-10 { width: 2.5rem; }
     .w-14 { width: 3.5rem; }
-    .w-48 { width: 12rem; }
+    .w-44 { width: 11rem; }
+    .w-\[94\%\] { width: 94%; }
     .w-full { width: 100%; }
     .w-screen { width: 100vw; }
     .h-1\.5 { height: 0.375rem; }
@@ -78,17 +73,25 @@
     .h-10 { height: 2.5rem; }
     .h-14 { height: 3.5rem; }
     .h-full { height: 100%; }
-    .h-screen { height: 100dvh; }
+    .h-screen { height: 100vh; height: 100dvh; }
     .min-h-0 { min-height: 0; }
     .min-w-0 { min-width: 0; }
     .max-h-full { max-height: 100%; }
     .max-w-xs { max-width: 20rem; }
     .max-w-sm { max-width: 24rem; }
     .max-w-lg { max-width: 32rem; }
+    .max-w-xl { max-width: 36rem; }
     .max-w-2xl { max-width: 42rem; }
-    .mx-auto { margin-left: auto; margin-right: auto; }
-    .mt-0\.5 { margin-top: 0.125rem; }
-    .mt-1\.5 { margin-top: 0.375rem; }
+    .max-w-\[96\%\] { max-width: 96%; }
+    .overflow-hidden { overflow: hidden; }
+    .overflow-y-auto { overflow-y: auto; }
+
+    /* Spacing */
+    .gap-1 { gap: 0.25rem; }
+    .gap-1\.5 { gap: 0.375rem; }
+    .gap-2 { gap: 0.5rem; }
+    .gap-2\.5 { gap: 0.625rem; }
+    .gap-3 { gap: 0.75rem; }
     .p-3 { padding: 0.75rem; }
     .p-4 { padding: 1rem; }
     .p-5 { padding: 1.25rem; }
@@ -105,61 +108,21 @@
     .py-3 { padding-top: 0.75rem; padding-bottom: 0.75rem; }
     .pt-3 { padding-top: 0.75rem; }
     .pb-2 { padding-bottom: 0.5rem; }
-    .overflow-hidden { overflow: hidden; }
-    .overflow-y-auto { overflow-y: auto; }
-    .truncate { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .pointer-events-none { pointer-events: none; }
-    .cursor-pointer { cursor: pointer; }
-    .cursor-default { cursor: default; }
-    .cursor-not-allowed { cursor: not-allowed; }
-    .opacity-60 { opacity: 0.6; }
-    .rounded { border-radius: 0.25rem; }
-    .rounded-md { border-radius: 0.375rem; }
-    .rounded-lg { border-radius: 0.5rem; }
-    .rounded-xl { border-radius: 0.75rem; }
-    .rounded-2xl { border-radius: 1rem; }
-    .rounded-full { border-radius: 9999px; }
-    .border { border: 1px solid var(--border); }
-    .border-b { border-bottom: 1px solid var(--border); }
-    .border-t { border-top: 1px solid var(--border); }
-    .border-\[var\(--border\)\] { border-color: var(--border); }
-    .border-white\/15 { border-color: rgba(255,255,255,0.15); }
-    .border-blue-500 { border-color: #3b82f6; }
-    .ring-1 { box-shadow: 0 0 0 1px rgba(59,130,246,0.45); }
-    .bg-\[var\(--background\)\] { background-color: var(--background); }
-    .bg-\[var\(--card\)\] { background-color: var(--card); }
-    .bg-\[var\(--secondary\)\] { background-color: var(--secondary); }
-    .bg-blue-500 { background-color: #3b82f6; }
-    .bg-blue-600 { background-color: #2563eb; }
-    .bg-blue-600\/20 { background-color: rgba(37,99,235,0.20); }
-    .bg-red-500 { background-color: #ef4444; }
-    .bg-red-600 { background-color: #dc2626; }
-    .bg-amber-500 { background-color: #f59e0b; }
-    .bg-amber-500\/15 { background-color: rgba(245,158,11,0.15); }
-    .bg-amber-500\/20 { background-color: rgba(245,158,11,0.20); }
-    .bg-purple-500 { background-color: #a855f7; }
-    .bg-sky-400 { background-color: #38bdf8; }
-    .bg-slate-400 { background-color: #94a3b8; }
-    .bg-slate-500\/25 { background-color: rgba(100,116,139,0.25); }
-    .bg-emerald-600\/20 { background-color: rgba(5,150,105,0.20); }
-    .bg-slate-900\/70 { background-color: rgba(15,23,42,0.70); }
-    .bg-slate-900\/75 { background-color: rgba(15,23,42,0.75); }
-    .bg-slate-900\/85 { background-color: rgba(15,23,42,0.85); }
-    .bg-slate-950\/20 { background-color: rgba(2,6,23,0.20); }
-    .bg-slate-950\/60 { background-color: rgba(2,6,23,0.62); }
-    .bg-gradient-to-r { background-image: linear-gradient(to right, #f59e0b, #f97316); }
-    .text-\[var\(--foreground\)\] { color: var(--foreground); }
-    .text-\[var\(--muted-foreground\)\] { color: var(--muted-foreground); }
-    .text-\[var\(--secondary-foreground\)\] { color: var(--secondary-foreground); }
-    .text-white { color: #ffffff; }
-    .text-slate-950 { color: #020617; }
-    .text-slate-500\/35 { color: rgba(100,116,139,0.35); }
-    .text-slate-500\/40 { color: rgba(100,116,139,0.40); }
-    .text-amber-400 { color: #fbbf24; }
-    .text-amber-500 { color: #f59e0b; }
-    .text-emerald-500 { color: #10b981; }
-    .text-red-500 { color: #ef4444; }
-    .text-sky-400 { color: #38bdf8; }
+    .mt-0\.5 { margin-top: 0.125rem; }
+    .mt-1 { margin-top: 0.25rem; }
+    .mt-1\.5 { margin-top: 0.375rem; }
+    .mx-auto { margin-left: auto; margin-right: auto; }
+    .space-y-1 > :not([hidden]) ~ :not([hidden]) { margin-top: 0.25rem; }
+    .space-y-1\.5 > :not([hidden]) ~ :not([hidden]) { margin-top: 0.375rem; }
+    .space-y-2 > :not([hidden]) ~ :not([hidden]) { margin-top: 0.5rem; }
+    .space-y-2\.5 > :not([hidden]) ~ :not([hidden]) { margin-top: 0.625rem; }
+    .space-y-3 > :not([hidden]) ~ :not([hidden]) { margin-top: 0.75rem; }
+    .space-y-4 > :not([hidden]) ~ :not([hidden]) { margin-top: 1rem; }
+
+    /* Typography */
+    .antialiased { -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
+    .font-mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
     .text-xs { font-size: 0.75rem; line-height: 1rem; }
     .text-sm { font-size: 0.875rem; line-height: 1.25rem; }
     .text-base { font-size: 1rem; line-height: 1.5rem; }
@@ -170,33 +133,109 @@
     .font-semibold { font-weight: 600; }
     .font-bold { font-weight: 700; }
     .font-black { font-weight: 900; }
-    .font-mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
-    .tabular-nums { font-variant-numeric: tabular-nums; }
     .tracking-tight { letter-spacing: -0.025em; }
     .leading-none { line-height: 1; }
     .leading-tight { line-height: 1.25; }
     .leading-relaxed { line-height: 1.625; }
     .text-center { text-align: center; }
     .text-left { text-align: left; }
+    .truncate { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+    /* Colors */
+    .bg-\[var\(--background\)\] { background-color: var(--background); }
+    .bg-\[var\(--card\)\] { background-color: var(--card); }
+    .bg-\[var\(--secondary\)\] { background-color: var(--secondary); }
+    .bg-amber-500 { background-color: #f59e0b; }
+    .bg-amber-500\/15 { background-color: rgba(245, 158, 11, 0.15); }
+    .bg-amber-500\/20 { background-color: rgba(245, 158, 11, 0.2); }
+    .bg-blue-500 { background-color: #3b82f6; }
+    .bg-blue-600 { background-color: #2563eb; }
+    .bg-blue-600\/20 { background-color: rgba(37, 99, 235, 0.2); }
+    .bg-blue-600\/30 { background-color: rgba(37, 99, 235, 0.3); }
+    .bg-emerald-600 { background-color: #059669; }
+    .bg-emerald-600\/20 { background-color: rgba(5, 150, 105, 0.2); }
+    .bg-purple-500 { background-color: #a855f7; }
+    .bg-red-500 { background-color: #ef4444; }
+    .bg-red-600 { background-color: #dc2626; }
+    .bg-sky-400 { background-color: #38bdf8; }
+    .bg-slate-400 { background-color: #94a3b8; }
+    .bg-slate-500\/25 { background-color: rgba(100, 116, 139, 0.25); }
+    .bg-slate-800 { background-color: #1e293b; }
+    .bg-slate-900\/70 { background-color: rgba(15, 23, 42, 0.70); }
+    .bg-slate-900\/75 { background-color: rgba(15, 23, 42, 0.75); }
+    .bg-slate-900\/85 { background-color: rgba(15, 23, 42, 0.85); }
+    .bg-slate-900\/90 { background-color: rgba(15, 23, 42, 0.90); }
+    .bg-slate-900\/92 { background-color: rgba(15, 23, 42, 0.92); }
+    .bg-slate-900\/94 { background-color: rgba(15, 23, 42, 0.94); }
+    .bg-slate-950\/20 { background-color: rgba(2, 6, 23, 0.2); }
+    .bg-slate-950\/60 { background-color: rgba(2, 6, 23, 0.6); }
+    .bg-gradient-to-r.from-amber-500.to-orange-500 { background-image: linear-gradient(to right, #f59e0b, #f97316); }
+
+    .text-\[var\(--foreground\)\] { color: var(--foreground); }
+    .text-\[var\(--muted-foreground\)\] { color: var(--muted-foreground); }
+    .text-\[var\(--secondary-foreground\)\] { color: var(--secondary-foreground); }
+    .text-white { color: #ffffff; }
+    .text-slate-300 { color: #cbd5e1; }
+    .text-slate-400 { color: #94a3b8; }
+    .text-slate-950 { color: #020617; }
+    .text-slate-500\/35 { color: rgba(100, 116, 139, 0.35); }
+    .text-slate-500\/40 { color: rgba(100, 116, 139, 0.40); }
+    .text-amber-400 { color: #fbbf24; }
+    .text-amber-500 { color: #f59e0b; }
+    .text-emerald-500 { color: #10b981; }
+    .text-red-500 { color: #ef4444; }
+    .text-sky-400 { color: #38bdf8; }
+
+    /* Borders & Radius */
+    .border { border-width: 1px; border-style: solid; }
+    .border-b { border-bottom-width: 1px; border-bottom-style: solid; }
+    .border-t { border-top-width: 1px; border-top-style: solid; }
+    .border-\[var\(--border\)\] { border-color: var(--border); }
+    .border-blue-500 { border-color: #3b82f6; }
+    .border-blue-500\/60 { border-color: rgba(59, 130, 246, 0.6); }
+    .border-sky-400\/50 { border-color: rgba(56, 189, 248, 0.5); }
+    .border-slate-600 { border-color: #475569; }
+    .border-white\/15 { border-color: rgba(255, 255, 255, 0.15); }
+    .ring-1 { box-shadow: 0 0 0 1px rgba(59, 130, 246, 0.4); }
+    .rounded { border-radius: 0.25rem; }
+    .rounded-md { border-radius: 0.375rem; }
+    .rounded-lg { border-radius: 0.5rem; }
+    .rounded-xl { border-radius: 0.75rem; }
+    .rounded-2xl { border-radius: 1rem; }
+    .rounded-full { border-radius: 9999px; }
+
+    /* Shadows, Effects, Cursors & Transitions */
     .shadow-sm { box-shadow: 0 1px 2px rgba(0,0,0,0.25); }
-    .shadow-md { box-shadow: 0 4px 6px rgba(0,0,0,0.3); }
-    .shadow-lg { box-shadow: 0 10px 15px rgba(0,0,0,0.35); }
-    .shadow-2xl { box-shadow: 0 25px 50px rgba(0,0,0,0.55); }
-    .transition { transition: all 0.15s ease; }
-    .transition-all { transition: all 0.25s ease; }
+    .shadow-md { box-shadow: 0 4px 6px -1px rgba(0,0,0,0.35); }
+    .shadow-lg { box-shadow: 0 10px 15px -3px rgba(0,0,0,0.4); }
+    .shadow-xl { box-shadow: 0 20px 25px -5px rgba(0,0,0,0.45); }
+    .shadow-2xl { box-shadow: 0 25px 50px -12px rgba(0,0,0,0.6); }
+    .opacity-50 { opacity: 0.5; }
+    .opacity-60 { opacity: 0.6; }
+    .cursor-pointer { cursor: pointer; }
+    .cursor-default { cursor: default; }
+    .cursor-not-allowed { cursor: not-allowed; }
+    .transition { transition: all 150ms cubic-bezier(0.4, 0, 0.2, 1); }
+    .transition-all { transition: all 150ms cubic-bezier(0.4, 0, 0.2, 1); }
+    .duration-150 { transition-duration: 150ms; }
+    .duration-300 { transition-duration: 300ms; }
+
+    /* Hover States */
     .hover\:opacity-90:hover { opacity: 0.9; }
     .hover\:bg-blue-500:hover { background-color: #3b82f6; }
-    .hover\:bg-slate-950\/30:hover { background-color: rgba(2,6,23,0.30); }
-    .hover\:border-blue-500\/70:hover { border-color: rgba(59,130,246,0.7); }
+    .hover\:bg-slate-700:hover { background-color: #334155; }
+    .hover\:bg-slate-950\/30:hover { background-color: rgba(2, 6, 23, 0.3); }
+    .hover\:border-blue-500\/70:hover { border-color: rgba(59, 130, 246, 0.7); }
     .hover\:underline:hover { text-decoration: underline; }
+
+    /* Responsive Breakpoints */
     @media (min-width: 640px) {
       .sm\:flex { display: flex !important; }
       .sm\:inline { display: inline !important; }
       .sm\:inline-block { display: inline-block !important; }
-      .sm\:inline-flex { display: inline-flex !important; }
-      .sm\:gap-2 { gap: 0.5rem; }
       .sm\:grid-cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .sm\:grid-cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .sm\:gap-2 { gap: 0.5rem; }
       .sm\:p-5 { padding: 1.25rem; }
       .sm\:px-3 { padding-left: 0.75rem; padding-right: 0.75rem; }
       .sm\:text-sm { font-size: 0.875rem; line-height: 1.25rem; }
@@ -207,6 +246,7 @@
     }
     @media (min-width: 1024px) {
       .lg\:flex { display: flex !important; }
+      .lg\:inline-flex { display: inline-flex !important; }
     }
   </style>
   <style>
@@ -264,13 +304,13 @@
             <button id="btn-next-lvl" class="px-1.5 py-0.5 rounded bg-[var(--secondary)] hover:opacity-90 border border-[var(--border)] text-xs font-bold leading-none transition" title="Next Level">›</button>
             <span id="hud-biome-pill" class="hidden sm:inline-block text-xs px-2 py-0.5 rounded-full bg-[var(--secondary)] text-[var(--secondary-foreground)] font-medium shrink-0">Greenfield</span>
           </div>
-          <div id="hud-subtext" class="text-xs text-[var(--muted-foreground)] truncate">Drag from Blue towers to send troops · Click or swipe any Blue line to remove it</div>
+          <div id="hud-subtext" class="text-xs text-[var(--muted-foreground)] truncate">Drag Blue tower to send · Tap Blue tower to upgrade · Click any Blue line to remove</div>
         </div>
       </div>
     </div>
 
     <!-- Center Territory Domination Bar -->
-    <div class="hidden md:flex flex-col items-center gap-1 w-48 shrink-0">
+    <div class="hidden md:flex flex-col items-center gap-1 w-44 shrink-0">
       <div class="w-full h-2.5 rounded-full overflow-hidden flex bg-[var(--secondary)] border border-[var(--border)]" id="dominance-bar">
         <div id="dom-blue" class="h-full bg-blue-500 transition-all duration-300" style="width:33%"></div>
         <div id="dom-neutral" class="h-full bg-slate-400 transition-all duration-300" style="width:34%"></div>
@@ -290,13 +330,15 @@
         <span class="text-amber-500">●</span>
         <span id="hud-coins">0</span>
       </div>
-      <button id="btn-cam" class="hidden sm:inline-flex px-2 py-1.5 rounded-lg bg-[var(--secondary)] hover:opacity-90 border border-[var(--border)] text-xs font-semibold transition" title="Toggle Behind-Tower 3D Camera Angle">Cam: Behind</button>
+      <button id="btn-pause" class="px-2.5 py-1.5 rounded-lg bg-[var(--secondary)] hover:opacity-90 border border-[var(--border)] text-xs font-bold transition" title="Pause / Resume Battle (Space)">Pause</button>
       <button id="btn-speed" class="px-2 py-1.5 rounded-lg bg-[var(--secondary)] hover:opacity-90 border border-[var(--border)] text-xs font-bold tabular-nums transition" title="Toggle Game Speed">1x</button>
-      <button id="btn-armory" class="px-2.5 py-1.5 rounded-lg bg-[var(--secondary)] hover:opacity-90 border border-[var(--border)] text-xs font-semibold transition flex items-center gap-1" title="Unit Upgrades">
+      <button id="btn-cam" class="hidden lg:inline-flex px-2 py-1.5 rounded-lg bg-[var(--secondary)] hover:opacity-90 border border-[var(--border)] text-xs font-semibold transition" title="Toggle Behind-Tower 3D Camera Angle">Cam: Behind</button>
+      <button id="btn-builder" class="px-2.5 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold transition shadow-sm" title="Create Your Own Stage">Builder</button>
+      <button id="btn-armory" class="px-2.5 py-1.5 rounded-lg bg-[var(--secondary)] hover:opacity-90 border border-[var(--border)] text-xs font-semibold transition flex items-center gap-1" title="Global Unit Upgrades">
         <span>Armory</span>
         <span id="armory-badge" class="hidden w-2 h-2 rounded-full bg-amber-500"></span>
       </button>
-      <button id="btn-levels" class="px-2.5 py-1.5 rounded-lg bg-[var(--secondary)] hover:opacity-90 border border-[var(--border)] text-xs font-semibold transition" title="Campaign, Skirmish &amp; How to Play">Maps</button>
+      <button id="btn-levels" class="px-2.5 py-1.5 rounded-lg bg-[var(--secondary)] hover:opacity-90 border border-[var(--border)] text-xs font-semibold transition" title="Campaign, Custom Stages &amp; Skirmish">Maps</button>
       <button id="btn-restart" class="px-2 py-1.5 rounded-lg bg-[var(--secondary)] hover:opacity-90 border border-[var(--border)] text-xs font-semibold transition" title="Restart Level">↺</button>
       <button id="btn-sound" class="px-2 py-1.5 rounded-lg bg-[var(--secondary)] hover:opacity-90 border border-[var(--border)] text-xs font-semibold transition" title="Toggle Audio">🔊</button>
     </div>
@@ -312,7 +354,28 @@
       <button id="btn-cancel-aim" class="px-2 py-0.5 rounded-full bg-slate-950/20 hover:bg-slate-950/30 text-xs font-bold">Cancel</button>
     </div>
 
-    <!-- Active Camera Focus Indicator (bottom-left) -->
+    <!-- Paused Banner (Non-blocking so you can tap Blue towers to upgrade while paused!) -->
+    <div id="paused-banner" class="hidden absolute top-3 left-1/2 -translate-x-1/2 z-20 px-4 py-1.5 rounded-full bg-slate-900/90 text-white border border-sky-400/50 font-bold text-xs shadow-lg flex items-center gap-2.5">
+      <span>⏸ PAUSED · Tap any Blue tower to upgrade</span>
+      <button id="btn-resume-pill" class="px-2.5 py-0.5 rounded-full bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold transition">▶ Resume</button>
+    </div>
+
+    <!-- Stage Builder Top Toolbar -->
+    <div id="builder-banner" class="hidden absolute top-2.5 left-1/2 -translate-x-1/2 z-20 max-w-[96%] px-3 py-1.5 rounded-xl bg-slate-900/92 text-white border border-blue-500/60 shadow-xl flex flex-wrap items-center justify-center gap-2 text-xs">
+      <span class="font-black text-sky-400">STAGE BUILDER</span>
+      <select id="bld-biome" class="px-2 py-1 rounded-lg bg-slate-800 border border-slate-600 text-white text-xs font-semibold">
+        <option value="greenfield">Greenfield</option>
+        <option value="canyon">Sandstone</option>
+        <option value="bastion">Iron Bastion</option>
+        <option value="frostpeak">Frostpeak</option>
+      </select>
+      <button id="bld-clear" class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs font-semibold">Clear</button>
+      <button id="bld-save" class="px-2.5 py-1 rounded-lg bg-amber-500 hover:opacity-90 text-slate-950 text-xs font-bold">💾 Save</button>
+      <button id="bld-play" class="px-3 py-1 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold shadow-sm">▶ Play Stage</button>
+      <button id="bld-exit" class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs font-semibold">Exit</button>
+    </div>
+
+    <!-- Active Camera Focus Indicator (top-left) -->
     <div id="focus-pill" class="hidden sm:flex absolute top-2.5 left-3 z-10 px-2.5 py-1 rounded-full bg-slate-900/70 text-white border border-white/15 text-xs font-medium items-center gap-1.5 pointer-events-none">
       <span class="w-2 h-2 rounded-full bg-sky-400 inline-block"></span>
       <span id="focus-pill-text">Behind Tower #1 · Barracks</span>
@@ -329,8 +392,26 @@
       ⚡ OVERDRIVE <span id="overdrive-sec">7s</span>
     </div>
 
+    <!-- Selected Blue Tower Upgrade Panel (Works live OR while Paused!) -->
+    <div id="tower-upgrade-panel" class="hidden absolute bottom-3 left-1/2 -translate-x-1/2 z-20 w-[94%] max-w-xl rounded-2xl bg-slate-900/94 text-white border border-blue-500/60 shadow-2xl p-3 space-y-2 panel-glass">
+      <div class="flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2 min-w-0">
+          <span class="px-2 py-0.5 rounded-md bg-blue-600 text-white font-black text-xs" id="sel-tower-lvl">LV 1</span>
+          <span class="font-bold text-xs sm:text-sm truncate" id="sel-tower-name">Tower #1 · Barracks</span>
+          <span class="text-xs text-slate-300 font-mono tabular-nums" id="sel-tower-stats">18 / 65 troops</span>
+        </div>
+        <button id="btn-close-sel" class="px-2 py-0.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs font-bold">✕</button>
+      </div>
+      <div class="flex flex-wrap items-center gap-1.5">
+        <button id="btn-upg-level" class="px-3 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold shadow-sm transition">⬆ Upgrade Lv 2 · ● 120</button>
+        <button id="btn-upg-troops" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:opacity-90 text-white text-xs font-bold shadow-sm transition">+10 Troops · ● 90</button>
+        <span class="text-xs text-slate-400 hidden sm:inline">| Convert Class:</span>
+        <div id="sel-convert-row" class="flex flex-wrap items-center gap-1"></div>
+      </div>
+    </div>
+
     <!-- Tutorial Floating Hint -->
-    <div id="tutorial-toast" class="hidden absolute bottom-3 left-1/2 -translate-x-1/2 z-20 max-w-lg px-4 py-2 rounded-xl bg-slate-900/85 text-white border border-white/15 shadow-lg text-xs text-center font-medium">
+    <div id="tutorial-toast" class="hidden absolute bottom-3 left-1/2 -translate-x-1/2 z-10 max-w-lg px-4 py-2 rounded-xl bg-slate-900/85 text-white border border-white/15 shadow-lg text-xs text-center font-medium">
       <span id="tutorial-text"></span>
     </div>
 
@@ -356,7 +437,7 @@
           </div>
           <div>
             <div class="text-[var(--muted-foreground)]">Reward</div>
-            <div id="res-coins" class="font-bold font-mono tabular-nums text-amber-500 mt-0.5">+120</div>
+            <div id="res-coins" class="font-bold font-mono tabular-nums text-amber-500 mt-0.5">+300</div>
           </div>
         </div>
         <div class="flex gap-2">
@@ -367,21 +448,22 @@
       </div>
     </div>
 
-    <!-- Campaign, Skirmish & Field Manual Modal -->
+    <!-- Campaign, Custom Stages, Skirmish & Field Manual Modal -->
     <div id="maps-modal" class="hidden absolute inset-0 z-30 flex items-center justify-center p-3 sm:p-5 bg-slate-950/60 panel-glass">
       <div class="w-full max-w-2xl max-h-full flex flex-col rounded-2xl bg-[var(--card)] border border-[var(--border)] shadow-2xl overflow-hidden">
         <div class="flex items-center justify-between px-4 py-3 border-b border-[var(--border)] shrink-0">
           <div class="flex items-center gap-2">
-            <h2 class="text-base font-bold">Battle Map &amp; Skirmish</h2>
+            <h2 class="text-base font-bold">Battle Map &amp; Custom Stages</h2>
             <span id="total-stars-pill" class="text-xs px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-500 font-bold">★ 0 / 36</span>
           </div>
           <button id="btn-close-maps" class="px-2.5 py-1 rounded-lg bg-[var(--secondary)] border border-[var(--border)] text-xs font-bold hover:opacity-90">Close</button>
         </div>
 
         <!-- Tabs -->
-        <div class="flex gap-2 px-4 pt-3 pb-2 border-b border-[var(--border)] shrink-0">
+        <div class="flex flex-wrap gap-2 px-4 pt-3 pb-2 border-b border-[var(--border)] shrink-0">
           <button id="tab-campaign" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-blue-600 text-white transition">Campaign (12)</button>
-          <button id="tab-skirmish" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-[var(--secondary)] text-[var(--foreground)] border border-[var(--border)] transition">Skirmish Generator</button>
+          <button id="tab-custom" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-[var(--secondary)] text-[var(--foreground)] border border-[var(--border)] transition">My Stages</button>
+          <button id="tab-skirmish" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-[var(--secondary)] text-[var(--foreground)] border border-[var(--border)] transition">Skirmish</button>
           <button id="tab-guide" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-[var(--secondary)] text-[var(--foreground)] border border-[var(--border)] transition">How to Play</button>
         </div>
 
@@ -389,6 +471,15 @@
         <div class="p-4 overflow-y-auto custom-scroll flex-1 min-h-0">
           <!-- Campaign Grid -->
           <div id="view-campaign" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5"></div>
+
+          <!-- Custom Saved Stages -->
+          <div id="view-custom" class="hidden space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <p class="text-xs text-[var(--muted-foreground)]">Build your own stages with custom AI teams, tower types, and barricade walls.</p>
+              <button id="btn-new-custom" class="shrink-0 px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold shadow-sm">+ Open Builder</button>
+            </div>
+            <div id="custom-stages-list" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
+          </div>
 
           <!-- Skirmish Config -->
           <div id="view-skirmish" class="hidden space-y-4">
@@ -436,18 +527,18 @@
           <div id="view-guide" class="hidden space-y-3 text-xs leading-relaxed">
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
               <div class="p-3 rounded-xl bg-[var(--secondary)] border border-[var(--border)] space-y-1">
-                <div class="font-bold text-sm">1. Connect &amp; Remove Lines</div>
-                <p class="text-[var(--muted-foreground)]">You look from behind your active Blue tower across the field. <strong>Drag from any Blue tower</strong> to a Grey, Enemy, or Allied tower to send walking soldiers. <strong>Click directly on any Blue line</strong> (or swipe across it) to remove it and stop sending troops.</p>
+                <div class="font-bold text-sm">1. Connect, Remove &amp; Upgrade</div>
+                <p class="text-[var(--muted-foreground)]"><strong>Drag from any Blue tower</strong> to send walking soldiers. <strong>Click directly on any Blue line</strong> to remove it. <strong>Tap any Blue tower</strong> (live or while <strong>Paused ⏸</strong>) to upgrade its level, buy troops, or convert its class with War Coins!</p>
               </div>
               <div class="p-3 rounded-xl bg-[var(--secondary)] border border-[var(--border)] space-y-1">
-                <div class="font-bold text-sm">2. Tower Tiers &amp; Lane Slots</div>
-                <p class="text-[var(--muted-foreground)]"><strong>0–9 troops:</strong> 1 outgoing lane.<br/><strong>10–29 troops:</strong> 2 lanes.<br/><strong>30–65 troops:</strong> 3 lanes.<br/>Push enemies below 10 or 30 to snap their extra lanes!</p>
+                <div class="font-bold text-sm">2. Blue Fortresses, Houses &amp; Siege Cannon</div>
+                <p class="text-[var(--muted-foreground)]">Own <strong>3+ towers forming a closed shape</strong> that can send people between them: the whole interior <strong>turns Blue</strong>, stone castle walls rise, and <strong>village houses</strong> appear (+20% defense, bonus troops &amp; coin taxes!). Include a <strong>T</strong> tower for a half-map <strong>Siege Cannon</strong>!</p>
               </div>
               <div class="p-3 rounded-xl bg-[var(--secondary)] border border-[var(--border)] space-y-1">
                 <div class="font-bold text-sm">3. All 6 Tower Classes</div>
                 <p class="text-[var(--muted-foreground)]">
                   <strong>Barracks:</strong> Fast infantry.<br/>
-                  <strong>Tank Factory (T):</strong> Armored tanks (2.6+ power).<br/>
+                  <strong>Tank Factory (T):</strong> Heavy tanks + unlocks Fortress Siege Cannon.<br/>
                   <strong>Artillery (A):</strong> Shells nearby enemy towers.<br/>
                   <strong>Shield Bunker (S):</strong> 35% damage reduction.<br/>
                   <strong>Helipad (H):</strong> Attack choppers fly OVER walls!<br/>
@@ -455,8 +546,8 @@
                 </p>
               </div>
               <div class="p-3 rounded-xl bg-[var(--secondary)] border border-[var(--border)] space-y-1">
-                <div class="font-bold text-sm">4. Fortresses, Houses &amp; Siege Cannons</div>
-                <p class="text-[var(--muted-foreground)]">Capture <strong>3+ towers forming a closed shape</strong> with clear lines to automatically raise a <strong>Fortress Wall</strong> with <strong>village houses</strong> inside (+20% defense &amp; bonus troop growth)! Include a <strong>T (Tank)</strong> tower in your fortress to spawn a <strong>Siege Cannon</strong> that shoots across half the battlefield!</p>
+                <div class="font-bold text-sm">4. Stage Builder</div>
+                <p class="text-[var(--muted-foreground)]">Click <strong>Builder</strong> in the top bar to place your own Blue, Neutral, Red, Gold, and Shadow AI towers, pick any of the 6 tower classes, draw barricade walls, save your stages, and battle on them immediately!</p>
               </div>
             </div>
           </div>
@@ -476,53 +567,92 @@
         </div>
         <div id="armory-list" class="p-4 space-y-2.5 overflow-y-auto custom-scroll flex-1 min-h-0"></div>
         <div class="px-4 py-2.5 border-t border-[var(--border)] flex items-center justify-between text-xs text-[var(--muted-foreground)] shrink-0">
-          <span>Upgrades apply immediately in Campaign &amp; Skirmish</span>
+          <span>Upgrades apply immediately in Campaign, Custom &amp; Skirmish</span>
           <button id="btn-reset-save" class="text-red-500 hover:underline font-medium">Reset Progress</button>
         </div>
       </div>
     </div>
   </main>
 
-  <!-- Bottom Tactical Booster Bar -->
-  <footer id="bottom-bar" class="shrink-0 z-20 flex items-center justify-between gap-2 px-3 py-2 bg-[var(--card)] border-t border-[var(--border)]">
-    <!-- Command Charge Meter -->
-    <div class="flex items-center gap-2 min-w-0 flex-1 max-w-xs">
-      <div class="flex flex-col w-full gap-1">
-        <div class="flex items-center justify-between text-xs">
-          <span class="font-bold tracking-tight">Command Energy</span>
-          <span id="energy-label" class="font-mono tabular-nums text-[var(--muted-foreground)]">50 / 100</span>
+  <!-- Bottom Tactical Booster Bar (Battle Mode) -->
+  <footer id="bottom-bar" class="shrink-0 z-20 px-3 py-2 bg-[var(--card)] border-t border-[var(--border)]">
+    <div id="battle-footer" class="flex items-center justify-between gap-2">
+      <!-- Command Charge Meter -->
+      <div class="flex items-center gap-2 min-w-0 flex-1 max-w-xs">
+        <div class="flex flex-col w-full gap-1">
+          <div class="flex items-center justify-between text-xs">
+            <span class="font-bold tracking-tight">Command Energy</span>
+            <span id="energy-label" class="font-mono tabular-nums text-[var(--muted-foreground)]">50 / 100</span>
+          </div>
+          <div class="w-full h-2 rounded-full bg-[var(--secondary)] border border-[var(--border)] overflow-hidden">
+            <div id="energy-fill" class="h-full bg-gradient-to-r from-amber-500 to-orange-500 transition-all duration-150" style="width:50%"></div>
+          </div>
         </div>
-        <div class="w-full h-2 rounded-full bg-[var(--secondary)] border border-[var(--border)] overflow-hidden">
-          <div id="energy-fill" class="h-full bg-gradient-to-r from-amber-500 to-orange-500 transition-all duration-150" style="width:50%"></div>
-        </div>
+      </div>
+
+      <!-- Booster Buttons -->
+      <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+        <button id="boost-bomb" class="booster-btn flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-xl bg-[var(--secondary)] border border-[var(--border)] hover:opacity-90 transition text-xs font-bold" title="Drop an Airstrike (-12 troops) on an enemy tower (Cost: 50)">
+          <span>💣</span>
+          <span class="hidden sm:inline">Airstrike</span>
+          <span class="px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-500 font-mono text-xs">50</span>
+        </button>
+        <button id="boost-surge" class="booster-btn flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-xl bg-[var(--secondary)] border border-[var(--border)] hover:opacity-90 transition text-xs font-bold" title="2x Spawn &amp; +45% Speed for 7s (Cost: 60)">
+          <span>⚡</span>
+          <span class="hidden sm:inline">Overdrive</span>
+          <span class="px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-500 font-mono text-xs">60</span>
+        </button>
+        <button id="boost-drop" class="booster-btn flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-xl bg-[var(--secondary)] border border-[var(--border)] hover:opacity-90 transition text-xs font-bold" title="Air-drop +10 troops on any Blue tower (Cost: 45)">
+          <span>🪂</span>
+          <span class="hidden sm:inline">Reinforce</span>
+          <span class="px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-500 font-mono text-xs">45</span>
+        </button>
+      </div>
+
+      <!-- Legend (wide screens) -->
+      <div class="hidden lg:flex items-center gap-3 text-xs text-[var(--muted-foreground)] shrink-0">
+        <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-blue-500 inline-block"></span>You</span>
+        <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-red-500 inline-block"></span>Red</span>
+        <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-amber-500 inline-block"></span>Gold</span>
+        <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-purple-500 inline-block"></span>Shadow</span>
       </div>
     </div>
 
-    <!-- Booster Buttons -->
-    <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
-      <button id="boost-bomb" class="booster-btn flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-xl bg-[var(--secondary)] border border-[var(--border)] hover:opacity-90 transition text-xs font-bold" title="Drop an Airstrike (-12 troops) on an enemy tower (Cost: 50)">
-        <span>💣</span>
-        <span class="hidden sm:inline">Airstrike</span>
-        <span class="px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-500 font-mono text-xs">50</span>
-      </button>
-      <button id="boost-surge" class="booster-btn flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-xl bg-[var(--secondary)] border border-[var(--border)] hover:opacity-90 transition text-xs font-bold" title="2x Spawn &amp; +45% Speed for 7s (Cost: 60)">
-        <span>⚡</span>
-        <span class="hidden sm:inline">Overdrive</span>
-        <span class="px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-500 font-mono text-xs">60</span>
-      </button>
-      <button id="boost-drop" class="booster-btn flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-xl bg-[var(--secondary)] border border-[var(--border)] hover:opacity-90 transition text-xs font-bold" title="Air-drop +10 troops on any Blue tower (Cost: 45)">
-        <span>🪂</span>
-        <span class="hidden sm:inline">Reinforce</span>
-        <span class="px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-500 font-mono text-xs">45</span>
-      </button>
-    </div>
+    <!-- Stage Builder Palette Dock (Builder Mode) -->
+    <div id="builder-footer" class="hidden flex flex-wrap items-center justify-between gap-2 text-xs">
+      <!-- Tool Mode -->
+      <div class="flex items-center gap-1" id="bld-tools">
+        <button data-tool="tower" class="bld-tool-btn px-2.5 py-1.5 rounded-lg bg-blue-600 text-white font-bold">Tower</button>
+        <button data-tool="wall" class="bld-tool-btn px-2.5 py-1.5 rounded-lg bg-[var(--secondary)] border border-[var(--border)] font-semibold">Wall</button>
+        <button data-tool="erase" class="bld-tool-btn px-2.5 py-1.5 rounded-lg bg-[var(--secondary)] border border-[var(--border)] font-semibold">Erase</button>
+      </div>
 
-    <!-- Legend (wide screens) -->
-    <div class="hidden lg:flex items-center gap-3 text-xs text-[var(--muted-foreground)] shrink-0">
-      <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-blue-500 inline-block"></span>You</span>
-      <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-red-500 inline-block"></span>Red</span>
-      <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-amber-500 inline-block"></span>Gold</span>
-      <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-purple-500 inline-block"></span>Shadow</span>
+      <!-- Team Selector -->
+      <div class="flex items-center gap-1" id="bld-teams">
+        <button data-team="blue" class="bld-team-btn px-2 py-1 rounded-lg bg-blue-600 text-white font-bold">Blue</button>
+        <button data-team="neutral" class="bld-team-btn px-2 py-1 rounded-lg bg-[var(--secondary)] border border-[var(--border)] font-semibold">Grey</button>
+        <button data-team="red" class="bld-team-btn px-2 py-1 rounded-lg bg-[var(--secondary)] border border-[var(--border)] font-semibold">Red AI</button>
+        <button data-team="yellow" class="bld-team-btn px-2 py-1 rounded-lg bg-[var(--secondary)] border border-[var(--border)] font-semibold">Gold AI</button>
+        <button data-team="purple" class="bld-team-btn px-2 py-1 rounded-lg bg-[var(--secondary)] border border-[var(--border)] font-semibold">Shadow AI</button>
+      </div>
+
+      <!-- Tower Type Selector -->
+      <div class="flex items-center gap-1" id="bld-types">
+        <button data-type="barracks" class="bld-type-btn px-2 py-1 rounded-lg bg-blue-600 text-white font-bold">Barracks</button>
+        <button data-type="tank" class="bld-type-btn px-2 py-1 rounded-lg bg-[var(--secondary)] border border-[var(--border)] font-semibold">Tank (T)</button>
+        <button data-type="artillery" class="bld-type-btn px-2 py-1 rounded-lg bg-[var(--secondary)] border border-[var(--border)] font-semibold">Artillery (A)</button>
+        <button data-type="bunker" class="bld-type-btn px-2 py-1 rounded-lg bg-[var(--secondary)] border border-[var(--border)] font-semibold">Bunker (S)</button>
+        <button data-type="airfield" class="bld-type-btn px-2 py-1 rounded-lg bg-[var(--secondary)] border border-[var(--border)] font-semibold">Helipad (H)</button>
+        <button data-type="tesla" class="bld-type-btn px-2 py-1 rounded-lg bg-[var(--secondary)] border border-[var(--border)] font-semibold">Tesla (Z)</button>
+      </div>
+
+      <!-- Starting Troops Stepper -->
+      <div class="flex items-center gap-1.5">
+        <span class="text-[var(--muted-foreground)] font-semibold">Troops:</span>
+        <button id="bld-troops-dec" class="px-2 py-1 rounded-lg bg-[var(--secondary)] border border-[var(--border)] font-bold">−</button>
+        <span id="bld-troops-val" class="font-mono font-bold tabular-nums w-6 text-center">15</span>
+        <button id="bld-troops-inc" class="px-2 py-1 rounded-lg bg-[var(--secondary)] border border-[var(--border)] font-bold">+</button>
+      </div>
     </div>
   </footer>
 
@@ -991,14 +1121,28 @@
   ];
 
   /* ============================================================================
-     2. PERSISTENT SAVE & UPGRADES
+     2. PERSISTENT SAVE, RICH COIN ECONOMY & IN-BATTLE TOWER UPGRADES
      ============================================================================ */
   const SAVE_KEY = 'tower_war_remake_save_v2';
+  const TOWER_UPGRADE_COSTS = [120, 220, 350, 520]; // Lv 1->2, 2->3, 3->4, 4->5
+  const RECRUIT_TROOPS_COST = 90;
+  const RECRUIT_TROOPS_AMOUNT = 10;
+  const CONVERT_CLASS_COSTS = {
+    barracks: 80,
+    bunker: 140,
+    tank: 160,
+    artillery: 180,
+    tesla: 190,
+    airfield: 200
+  };
+
   const defaultSave = () => ({
-    coins: 140,
+    coins: 650,
     unlockedLevel: 1,
     stars: {},
     upgrades: { infantry: 0, tank: 0, artillery: 0, airtech: 0, logistics: 0 },
+    customStages: [],
+    treasuryBoosted: true,
     muted: false,
     camMode: 'behind' // 'behind' | 'high'
   });
@@ -1009,18 +1153,42 @@
       const raw = localStorage.getItem(SAVE_KEY);
       if (!raw) return defaultSave();
       const parsed = JSON.parse(raw);
-      return {
+      const merged = {
         ...defaultSave(),
         ...parsed,
         upgrades: { ...defaultSave().upgrades, ...(parsed.upgrades || {}) },
-        stars: parsed.stars || {}
+        stars: parsed.stars || {},
+        customStages: Array.isArray(parsed.customStages) ? parsed.customStages : []
       };
+      if (!parsed.treasuryBoosted) {
+        merged.coins = (merged.coins || 0) + 500;
+        merged.treasuryBoosted = true;
+        try { localStorage.setItem(SAVE_KEY, JSON.stringify(merged)); } catch {}
+      }
+      return merged;
     } catch {
       return defaultSave();
     }
   }
   function persistSave() {
     try { localStorage.setItem(SAVE_KEY, JSON.stringify(saveData)); } catch {}
+  }
+
+  let lastCoinPersist = 0;
+  function addCoins(amount, sx = null, sy = null) {
+    const val = Math.round(amount);
+    if (val <= 0) return;
+    saveData.coins += val;
+    const now = performance.now();
+    if (val >= 50 || now - lastCoinPersist > 1500) {
+      lastCoinPersist = now;
+      persistSave();
+    }
+    const hudC = document.getElementById('hud-coins');
+    if (hudC) hudC.textContent = String(saveData.coins);
+    if (sx !== null && sy !== null) {
+      addFloatText(sx, sy, `+$${val}`, '#fde047');
+    }
   }
 
   function getUpgradeCost(def) {
@@ -1168,6 +1336,9 @@
     fortressTurrets: {},
     running: true,
     paused: false,
+    userPaused: false,
+    selectedTowerId: null,
+    houseTaxTimer: 4.0,
     speedMult: 1,
     elapsed: 0,
     capturesByBlue: 0,
@@ -1179,6 +1350,18 @@
     shake: 0,
     result: null,
     tutorialDismissed: false,
+    builder: {
+      active: false,
+      tool: 'tower',      // 'tower' | 'wall' | 'erase'
+      team: 'blue',       // 'blue' | 'neutral' | 'red' | 'yellow' | 'purple'
+      type: 'barracks',   // 'barracks' | 'tank' | 'artillery' | 'bunker' | 'airfield' | 'tesla'
+      troops: 15,
+      biome: 'greenfield',
+      wallStart: null,
+      hoverWorld: null,
+      editStageId: null,
+      prevSnapshot: null
+    },
     // Behind-the-tower perspective camera state
     cam: {
       focusTowerId: null,
@@ -1192,6 +1375,9 @@
       mode: null,
       sourceTower: null,
       hoverTower: null,
+      hoverLaneId: null,
+      downX: 0, downY: 0,
+      moved: false,
       x: 0, y: 0,
       prevX: 0, prevY: 0,
       cutTrail: []
@@ -1312,7 +1498,9 @@
      ============================================================================ */
   const FORTRESS_SIEGE_RANGE = 0.56; // Shoots across more than half the battlefield!
 
-  function edgeClearOfWalls(a, b) {
+  function canConnectRail(a, b) {
+    // True whenever a rail could send people between tower a and tower b (including Helipads over walls!)
+    if (TOWER_TYPES[a.type]?.fliesOverWalls || TOWER_TYPES[b.type]?.fliesOverWalls) return true;
     for (const w of state.walls) {
       if (segIntersect(a.nx, a.ny, b.nx, b.ny, w.x1, w.y1, w.x2, w.y2)) return false;
     }
@@ -1367,28 +1555,28 @@
   }
 
   function isHullUnobstructed(poly) {
-    if (poly.length < 3 || polygonArea(poly) < 0.010) return false;
+    if (poly.length < 3 || polygonArea(poly) < 0.008) return false;
     for (let i = 0; i < poly.length; i++) {
-      if (!edgeClearOfWalls(poly[i], poly[(i + 1) % poly.length])) return false;
+      if (!canConnectRail(poly[i], poly[(i + 1) % poly.length])) return false;
     }
     return true;
   }
 
   function findBestFortressPolygon(owned) {
     if (owned.length < 3) return null;
-    // Fast path: full convex hull is unobstructed
+    // Fast path: full convex hull can be connected with troop rails
     const fullHull = computeConvexHull(owned);
     if (isHullUnobstructed(fullHull)) return fullHull;
 
     // Fallback when a barricade wall cuts across the full set:
-    // Find the largest-area unobstructed triangle and greedily expand it!
+    // Find the largest-area rail-connectable triangle and greedily expand it!
     let bestTri = null;
-    let bestArea = 0.010;
+    let bestArea = 0.008;
     for (let i = 0; i < owned.length; i++) {
       for (let j = i + 1; j < owned.length; j++) {
-        if (!edgeClearOfWalls(owned[i], owned[j])) continue;
+        if (!canConnectRail(owned[i], owned[j])) continue;
         for (let k = j + 1; k < owned.length; k++) {
-          if (!edgeClearOfWalls(owned[j], owned[k]) || !edgeClearOfWalls(owned[k], owned[i])) continue;
+          if (!canConnectRail(owned[j], owned[k]) || !canConnectRail(owned[k], owned[i])) continue;
           const tri = computeConvexHull([owned[i], owned[j], owned[k]]);
           const area = polygonArea(tri);
           if (area > bestArea) { bestArea = area; bestTri = tri; }
@@ -1406,6 +1594,47 @@
       }
     }
     return currentSet;
+  }
+
+  function detectActiveFortressLoop(fort) {
+    // Check if active lanes of fort.faction form a cycle of length >= 3 among enclosed towers
+    const adj = new Map();
+    for (const l of state.lanes) {
+      if (l.faction !== fort.faction) continue;
+      if (!fort.enclosedIds.has(l.fromId) || !fort.enclosedIds.has(l.toId)) continue;
+      if (!adj.has(l.fromId)) adj.set(l.fromId, []);
+      adj.get(l.fromId).push(l.toId);
+    }
+    const visited = new Set();
+    const stack = new Set();
+    const dfs = (u, depth) => {
+      visited.add(u);
+      stack.add(u);
+      const nexts = adj.get(u) || [];
+      for (const v of nexts) {
+        if (stack.has(v) && depth >= 2) return true;
+        if (!visited.has(v) && dfs(v, depth + 1)) return true;
+      }
+      stack.delete(u);
+      return false;
+    };
+    for (const id of adj.keys()) {
+      if (!visited.has(id) && dfs(id, 0)) return true;
+    }
+    return false;
+  }
+
+  function refreshFortressLoops(announce = false) {
+    for (const f of state.fortresses) {
+      const prevLoop = !!f.hasActiveLoop;
+      f.hasActiveLoop = detectActiveFortressLoop(f);
+      if (announce && !prevLoop && f.hasActiveLoop && f.faction === 'blue') {
+        const p = project(f.centroid.nx, f.centroid.ny, 18);
+        addFloatText(p.x, p.y - 22, '⚡ RAIL LOOP SURGE! +30%', '#93c5fd');
+        spawnBurst(p.x, p.y, '#60a5fa', 18, 130);
+        SFX.surge();
+      }
+    }
   }
 
   function buildFortressForFaction(fac) {
@@ -1517,7 +1746,9 @@
     }
 
     const key = poly.map(t => t.id).sort((a, b) => a - b).join('-') + (hasTankTower ? ':T' : '');
-    return { faction: fac, key, vertices: poly, enclosedIds, hasTankTower, centroid, houses, cannonPos };
+    const fort = { faction: fac, key, vertices: poly, enclosedIds, hasTankTower, centroid, houses, cannonPos, hasActiveLoop: false };
+    fort.hasActiveLoop = detectActiveFortressLoop(fort);
+    return fort;
   }
 
   function recomputeFortresses(announce = false) {
@@ -1536,8 +1767,9 @@
         if (announce && fac === 'blue') {
           const p = project(f.centroid.nx, f.centroid.ny, 14);
           if (!prev) {
-            addFloatText(p.x, p.y - 18, f.hasTankTower ? '🏰 FORTRESS + SIEGE CANNON!' : '🏰 FORTRESS BUILT!', '#fde047');
-            spawnBurst(p.x, p.y, '#fde047', 24, 150);
+            addFloatText(p.x, p.y - 18, f.hasTankTower ? '🏰 BLUE FORTRESS + SIEGE!' : '🏰 BLUE FORTRESS BUILT!', '#93c5fd');
+            addCoins(180, p.x, p.y - 38);
+            spawnBurst(p.x, p.y, '#60a5fa', 26, 155);
             SFX.capture(true);
           } else if (!prev.hasTankTower && f.hasTankTower) {
             addFloatText(p.x, p.y - 18, '💥 SIEGE CANNON ONLINE!', '#fbbf24');
@@ -1703,6 +1935,9 @@
     state.fortressTurrets = {};
     state.running = true;
     state.paused = false;
+    state.userPaused = false;
+    state.selectedTowerId = null;
+    state.houseTaxTimer = 4.0;
     state.elapsed = 0;
     state.capturesByBlue = 0;
     state.energy = 50;
@@ -1715,6 +1950,15 @@
     state.pointer.mode = null;
     state.pointer.sourceTower = null;
     state.pointer.cutTrail = [];
+
+    if (state.builder.active) {
+      state.builder.active = false;
+      state.builder.wallStart = null;
+      document.getElementById('builder-banner').classList.add('hidden');
+      document.getElementById('builder-footer').classList.add('hidden');
+      document.getElementById('battle-footer').classList.remove('hidden');
+      document.getElementById('hud-subtext').textContent = 'Drag Blue tower to send · Tap Blue tower to upgrade · Click any Blue line to remove';
+    }
 
     const bonusStart = 2 + (saveData.upgrades.logistics || 0) * 2;
     state.towers = activeConfig.towers.map((t, idx) => {
@@ -1729,6 +1973,7 @@
         faction: t.faction,
         troops: startTroops,
         type: t.type || 'barracks',
+        upgradeLevel: t.upgradeLevel || 1,
         regenAcc: 0,
         artilleryAcc: 2.2 + Math.random() * 1.5,
         zapAcc: 1.0 + Math.random() * 0.7,
@@ -1756,11 +2001,14 @@
     // Give the player a comfortable opening head start before AI begins expanding
     state.aiTimers = { red: 4.2, yellow: 4.9, purple: 5.6 };
 
-    const prefix = mode === 'campaign' ? `Level ${activeConfig.id} · ` : '';
+    const prefix = mode === 'campaign' ? `Level ${activeConfig.id} · ` : (mode === 'custom' ? 'Custom · ' : '');
     document.getElementById('hud-level-title').textContent = `${prefix}${activeConfig.name}`;
     document.getElementById('hud-biome-pill').textContent = state.biome.name;
     document.getElementById('result-overlay').classList.add('hidden');
     document.getElementById('aim-banner').classList.add('hidden');
+    document.getElementById('paused-banner').classList.add('hidden');
+    document.getElementById('tower-upgrade-panel').classList.add('hidden');
+    document.getElementById('btn-pause').textContent = 'Pause';
 
     const tutEl = document.getElementById('tutorial-toast');
     if (activeConfig.tutorial) {
@@ -1828,6 +2076,7 @@
         document.getElementById('tutorial-toast').classList.add('hidden');
       }
     }
+    refreshFortressLoops(isPlayer);
     return true;
   }
 
@@ -1847,6 +2096,7 @@
       }
       SFX.cut();
     }
+    refreshFortressLoops(false);
   }
 
   function enforcePathLimit(tower) {
@@ -1864,6 +2114,8 @@
     if (tower.faction !== attackerFaction && tower.faction !== 'neutral') {
       if (def.defense > 1) effective /= def.defense;
       if (getFortressForTower(tower)) effective /= 1.2; // +20% Fortress stone-wall defense
+      const upgLvl = tower.upgradeLevel || 1;
+      if (upgLvl > 1) effective /= (1 + (upgLvl - 1) * 0.16);
     }
 
     tower.hitFlash = 1;
@@ -1886,6 +2138,7 @@
       tower.captureAnim = 1;
       tower.regenAcc = 0;
       tower.lastTier = tierForTroops(tower.troops);
+      if (attackerFaction !== 'blue') tower.upgradeLevel = 1;
 
       state.lanes = state.lanes.filter(l => l.fromId !== tower.id);
 
@@ -1897,10 +2150,14 @@
         state.capturesByBlue++;
         state.energy = Math.min(state.maxEnergy, state.energy + 16);
         addFloatText(pos.x, pos.y - 26, 'CAPTURED!', '#60a5fa');
+        addCoins(75, pos.x, pos.y - 44);
         SFX.capture(true);
       } else if (prevFaction === 'blue') {
         addFloatText(pos.x, pos.y - 26, 'LOST!', '#f87171');
         SFX.capture(false);
+        if (state.selectedTowerId === tower.id) {
+          closeTowerUpgradePanel();
+        }
         if (state.cam.focusTowerId === tower.id) {
           const fallback = state.towers.find(t => t.faction === 'blue');
           if (fallback) setCameraFocusTower(fallback);
@@ -2111,6 +2368,8 @@
 
       const def = TOWER_TYPES[t.type];
       const isBlue = t.faction === 'blue';
+      const upgLvl = t.upgradeLevel || 1;
+      const upgRegenMult = 1 + (upgLvl - 1) * 0.25;
       const overdrive = (isBlue && state.overdriveTimer > 0) ? 1.85 : 1.0;
       const logMult = isBlue ? (1 + logLvl * 0.09) : 0.72;
       const tierMult = curTier === 3 ? 1.22 : curTier === 2 ? 1.08 : 1.0;
@@ -2120,7 +2379,8 @@
         const flowFactor = outgoingCount === 0 ? 1.15 : 0.72;
         const fort = getFortressForTower(t);
         const houseBonus = fort ? Math.min(0.48, fort.houses.length * 0.065) : 0;
-        t.regenAcc += dt * (def.regenRate + houseBonus) * logMult * overdrive * tierMult * flowFactor;
+        const loopMult = (fort && fort.hasActiveLoop) ? 1.30 : 1.0;
+        t.regenAcc += dt * (def.regenRate + houseBonus) * logMult * overdrive * tierMult * flowFactor * upgRegenMult * loopMult;
         if (t.regenAcc >= 1.0) {
           const add = Math.floor(t.regenAcc);
           t.regenAcc -= add;
@@ -2133,7 +2393,7 @@
       // Artillery Auto-Shelling
       if (t.type === 'artillery') {
         const aiSlow = isBlue ? 1.0 : 1.38;
-        const fireCd = (def.fireCooldown * aiSlow) / (isBlue ? (1 + artLvl * 0.14) : 1.0) / (overdrive > 1 ? 1.35 : 1.0);
+        const fireCd = (def.fireCooldown * aiSlow) / (isBlue ? (1 + artLvl * 0.14 + (upgLvl - 1) * 0.14) : 1.0) / (overdrive > 1 ? 1.35 : 1.0);
         t.artilleryAcc -= dt;
         let targetTower = null;
         let minD = def.range;
@@ -2149,7 +2409,7 @@
 
           if (t.artilleryAcc <= 0) {
             t.artilleryAcc = fireCd;
-            const shellPower = isBlue ? (2.4 + artLvl * 0.7) : 1.8;
+            const shellPower = isBlue ? ((2.4 + artLvl * 0.7) * (1 + (upgLvl - 1) * 0.18)) : 1.8;
             state.shells.push({
               nx1: t.nx, ny1: t.ny,
               nx2: targetTower.nx, ny2: targetTower.ny,
@@ -2170,7 +2430,7 @@
       // Tesla Turret Chain-Lightning Anti-Unit Defense
       if (t.type === 'tesla') {
         const aiSlow = isBlue ? 1.0 : 1.35;
-        const zapCd = (def.zapCooldown * aiSlow) / (isBlue ? (1 + airLvl * 0.16) : 1.0) / (overdrive > 1 ? 1.35 : 1.0);
+        const zapCd = (def.zapCooldown * aiSlow) / (isBlue ? (1 + airLvl * 0.16 + (upgLvl - 1) * 0.14) : 1.0) / (overdrive > 1 ? 1.35 : 1.0);
         t.zapAcc -= dt;
         if (t.zapAcc <= 0) {
           const inRange = [];
@@ -2189,9 +2449,12 @@
               const pU = project(u.nx, u.ny, u.kind === 'chopper' ? 22 : 4);
               state.zaps.push({ x1: prevX, y1: prevY, x2: pU.x, y2: pU.y, life: 0.22, maxLife: 0.22 });
               prevX = pU.x; prevY = pU.y;
-              u.power -= isBlue ? 1.35 : 1.0;
+              u.power -= isBlue ? (1.35 * (1 + (upgLvl - 1) * 0.18)) : 1.0;
               spawnBurst(pU.x, pU.y, '#38bdf8', 5, 70);
-              if (u.power <= 0.05) u.alive = false;
+              if (u.power <= 0.05) {
+                u.alive = false;
+                if (isBlue) addCoins(5);
+              }
             }
             t.pulse = 0.6;
             SFX.zap();
@@ -2202,7 +2465,19 @@
       }
     }
 
-    // 1B. Update Fortress Siege Cannons (active whenever a Fortress includes a 'T' Tank tower!)
+    // 1B. Update Fortress Siege Cannons & Blue Village Gold Tax Income!
+    state.houseTaxTimer -= dt;
+    if (state.houseTaxTimer <= 0) {
+      state.houseTaxTimer = 4.0;
+      for (const f of state.fortresses) {
+        if (f.faction === 'blue' && f.houses.length > 0) {
+          const tax = f.houses.length * 10;
+          const pc = project(f.centroid.nx, f.centroid.ny, 14);
+          addCoins(tax, pc.x, pc.y - 16);
+        }
+      }
+    }
+
     for (const f of state.fortresses) {
       if (!f.hasTankTower || !f.cannonPos) continue;
       const turret = state.fortressTurrets[f.faction] || (state.fortressTurrets[f.faction] = { angle: -Math.PI / 2, fireAcc: 1.5, recoil: 0 });
@@ -2283,6 +2558,8 @@
           cost = 1.15;
           speedBase = 0.175 * (isBlue ? (1 + airLvl * 0.10) : 0.92);
         }
+        const upgPowMult = 1 + ((fromT.upgradeLevel || 1) - 1) * 0.22;
+        power *= upgPowMult;
 
         if (fromT.troops < MAX_TROOPS - 0.5) {
           fromT.troops = Math.max(1, fromT.troops - cost * 0.65);
@@ -2379,6 +2656,9 @@
           SFX.clash();
           if (a.faction === 'blue' || b.faction === 'blue') {
             state.energy = Math.min(state.maxEnergy, state.energy + 0.55);
+            if ((a.faction === 'blue' && !b.alive) || (b.faction === 'blue' && !a.alive)) {
+              addCoins(5);
+            }
           }
           if (!a.alive) break;
         }
@@ -2482,7 +2762,7 @@
   }
 
   function checkEndCondition() {
-    if (state.result) return;
+    if (state.result || state.builder.active) return;
     const blueTowers = state.towers.filter(t => t.faction === 'blue').length;
     const blueUnits = state.units.filter(u => u.faction === 'blue').length;
     const enemyTowers = state.towers.filter(t => t.faction !== 'blue' && t.faction !== 'neutral').length;
@@ -2496,7 +2776,11 @@
     clearLiveMatch();
     state.result = outcome;
     state.activeBooster = null;
+    state.userPaused = false;
+    closeTowerUpgradePanel();
     document.getElementById('aim-banner').classList.add('hidden');
+    document.getElementById('paused-banner').classList.add('hidden');
+    document.getElementById('btn-pause').textContent = 'Pause';
 
     const overlay = document.getElementById('result-overlay');
     const titleEl = document.getElementById('result-title');
@@ -2514,7 +2798,7 @@
       SFX.victory();
       const par = state.levelConfig.parTime || 70;
       const stars = state.elapsed <= par ? 3 : state.elapsed <= par * 1.45 ? 2 : 1;
-      const reward = Math.round((state.levelConfig.reward || 130) * (0.8 + stars * 0.2));
+      const reward = Math.round((state.levelConfig.reward || 160) * 2.5 * (0.8 + stars * 0.2));
       saveData.coins += reward;
 
       if (state.mode === 'campaign') {
@@ -2529,7 +2813,9 @@
       titleEl.textContent = 'VICTORY!';
       subEl.textContent = state.mode === 'campaign'
         ? `${state.levelConfig.name} conquered!`
-        : 'Skirmish arena secured!';
+        : state.mode === 'custom'
+          ? 'Custom stage conquered!'
+          : 'Skirmish arena secured!';
       badgeEl.textContent = '★';
       badgeEl.className = 'inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-blue-600 text-white text-2xl font-black shadow-md mx-auto';
       starsEl.innerHTML = [1, 2, 3].map(n =>
@@ -2539,11 +2825,13 @@
 
       nextBtn.textContent = (state.mode === 'campaign' && state.levelConfig.id < CAMPAIGN_LEVELS.length)
         ? 'Next Level →'
-        : 'New Skirmish →';
+        : state.mode === 'custom'
+          ? 'Edit Stage'
+          : 'New Skirmish →';
       nextBtn.classList.remove('hidden');
     } else {
       SFX.defeat();
-      const consolation = 30;
+      const consolation = 100;
       saveData.coins += consolation;
       persistSave();
 
@@ -2580,10 +2868,11 @@
     }
 
     drawBackdropAndPlateau();
-    drawFortressBases();      // Fortress courtyards & 3D crenellated perimeter stone walls!
+    drawFortressBases();      // Vivid Blue/faction Fortress courtyards & 3D crenellated perimeter walls!
     drawWalls();
     drawLanes();
     drawDragPreview();
+    if (state.builder.active) drawBuilderPreview();
     drawSceneObjectsSorted(); // Depth-sorted trees, fortress houses, siege cannons, units & towers!
     drawAirUnits();           // Choppers flying overhead!
     drawZaps();
@@ -2598,29 +2887,72 @@
   }
 
   function drawFortressBases() {
+    const now = performance.now() / 1000;
     for (const f of state.fortresses) {
       const fac = FACTIONS[f.faction];
       const verts = f.vertices.map(v => project(v.nx, v.ny));
       if (verts.length < 3) continue;
 
-      // 1. Fortified courtyard interior ground fill
+      // 1. Vivid Faction-Colored Fortified Courtyard (clearly turns BLUE when Blue encloses a shape!)
       ctx.save();
       ctx.beginPath();
       ctx.moveTo(verts[0].x, verts[0].y);
       for (let i = 1; i < verts.length; i++) ctx.lineTo(verts[i].x, verts[i].y);
       ctx.closePath();
+
       ctx.fillStyle = f.faction === 'blue'
-        ? 'rgba(59, 130, 246, 0.16)'
+        ? 'rgba(37, 99, 235, 0.52)'
         : f.faction === 'red'
-          ? 'rgba(239, 68, 68, 0.14)'
+          ? 'rgba(220, 38, 38, 0.42)'
           : f.faction === 'yellow'
-            ? 'rgba(245, 158, 11, 0.14)'
-            : 'rgba(168, 85, 247, 0.14)';
+            ? 'rgba(217, 119, 6, 0.42)'
+            : 'rgba(147, 51, 234, 0.42)';
       ctx.fill();
 
-      // Subtle warm cobblestone courtyard inner glow
-      ctx.fillStyle = 'rgba(248, 250, 252, 0.09)';
-      ctx.fill();
+      // Sunlit radial courtyard glow + crisp diagonal stone tile grid clipped inside the fortress
+      ctx.save();
+      ctx.clip();
+      const pc = project(f.centroid.nx, f.centroid.ny);
+      const rad = ctx.createRadialGradient(pc.x, pc.y, 12, pc.x, pc.y, Math.max(viewW, viewH) * 0.32);
+      if (f.faction === 'blue') {
+        rad.addColorStop(0, f.hasActiveLoop ? 'rgba(96, 165, 250, 0.46)' : 'rgba(59, 130, 246, 0.34)');
+        rad.addColorStop(1, 'rgba(30, 64, 175, 0.08)');
+      } else {
+        rad.addColorStop(0, 'rgba(255, 255, 255, 0.16)');
+        rad.addColorStop(1, 'rgba(15, 23, 42, 0.05)');
+      }
+      ctx.fillStyle = rad;
+      ctx.fillRect(0, 0, viewW, viewH);
+
+      // Courtyard masonry tile lines
+      let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+      for (const v of verts) {
+        minX = Math.min(minX, v.x); maxX = Math.max(maxX, v.x);
+        minY = Math.min(minY, v.y); maxY = Math.max(maxY, v.y);
+      }
+      ctx.strokeStyle = f.faction === 'blue' ? 'rgba(191, 219, 254, 0.24)' : 'rgba(248, 250, 252, 0.16)';
+      ctx.lineWidth = 1;
+      const tileStep = 22;
+      ctx.beginPath();
+      for (let gx = minX - (maxY - minY); gx < maxX + (maxY - minY); gx += tileStep) {
+        ctx.moveTo(gx, minY);
+        ctx.lineTo(gx + (maxY - minY) * 0.5, maxY);
+        ctx.moveTo(gx, maxY);
+        ctx.lineTo(gx + (maxY - minY) * 0.5, minY);
+      }
+      ctx.stroke();
+      ctx.restore();
+
+      // Bright glowing inner perimeter ring (pulses gold-sky when an active rail loop is running!)
+      ctx.beginPath();
+      ctx.moveTo(verts[0].x, verts[0].y);
+      for (let i = 1; i < verts.length; i++) ctx.lineTo(verts[i].x, verts[i].y);
+      ctx.closePath();
+      ctx.strokeStyle = f.hasActiveLoop
+        ? (Math.sin(now * 6) > 0 ? '#fde047' : '#93c5fd')
+        : (f.faction === 'blue' ? '#60a5fa' : fac.light);
+      ctx.lineWidth = f.hasActiveLoop ? 4 : 2.6;
+      ctx.stroke();
       ctx.restore();
 
       // 2. Subtle half-battlefield range ellipse for Blue's T-Fortress Siege Cannon
@@ -3506,12 +3838,24 @@
     const maxP = maxPathsForTroops(Math.floor(t.troops));
     const usedP = getOutgoingLanes(t.id).length;
     const isFocused = state.cam.focusTowerId === t.id && t.faction === 'blue';
+    const isSelected = state.selectedTowerId === t.id && t.faction === 'blue' && !state.builder.active;
+    const upgLvl = t.upgradeLevel || 1;
 
     ctx.save();
     ctx.translate(p.x, p.y);
 
-    // Subtle command ring beneath your currently focused behind-camera tower
-    if (isFocused) {
+    // Pulsing golden-sky selection ring when this Blue tower is open in the Upgrade Panel
+    if (isSelected) {
+      const pulseR = r * (1.42 + Math.sin(now * 6) * 0.06);
+      ctx.save();
+      ctx.strokeStyle = '#fde047';
+      ctx.lineWidth = 3.4;
+      ctx.beginPath();
+      ctx.ellipse(0, 4 * p.scale, pulseR, pulseR * 0.68, 0, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+    } else if (isFocused && !state.builder.active) {
+      // Subtle command ring beneath your currently focused behind-camera tower
       ctx.save();
       ctx.strokeStyle = 'rgba(56,189,248,0.85)';
       ctx.lineWidth = 2.6;
@@ -3611,7 +3955,7 @@
       ctx.fillStyle = fac.main;
       drawHexagon(0, -storyH, bodyW * 0.94, 0.70);
       ctx.fill();
-      ctx.strokeStyle = '#e2e8f0';
+      ctx.strokeStyle = upgLvl >= 2 ? '#fde047' : '#e2e8f0';
       ctx.lineWidth = 2.4 * p.scale;
       ctx.stroke();
     } else {
@@ -3630,8 +3974,8 @@
         ctx.ellipse(0, -storyH * 0.44, bodyW * 0.98, bodyH * 0.98, 0, 0.15, Math.PI - 0.15);
         ctx.stroke();
       }
-      if (tier === 3) {
-        ctx.strokeStyle = 'rgba(253,224,71,0.55)';
+      if (tier === 3 || upgLvl >= 3) {
+        ctx.strokeStyle = 'rgba(253,224,71,0.65)';
         ctx.lineWidth = 2 * p.scale;
         ctx.beginPath();
         ctx.ellipse(0, -storyH * 0.74, bodyW * 0.98, bodyH * 0.98, 0, 0.15, Math.PI - 0.15);
@@ -3644,8 +3988,8 @@
       ctx.ellipse(0, -storyH, bodyW, bodyH, 0, 0, Math.PI * 2);
       ctx.fill();
 
-      ctx.strokeStyle = tier === 3 ? '#fde047' : fac.light;
-      ctx.lineWidth = (tier === 3 ? 2.8 : 2) * p.scale;
+      ctx.strokeStyle = (tier === 3 || upgLvl >= 2) ? '#fde047' : fac.light;
+      ctx.lineWidth = (tier === 3 || upgLvl >= 2 ? 2.8 : 2) * p.scale;
       ctx.stroke();
     }
 
@@ -3722,6 +4066,20 @@
       ctx.lineTo(bodyW * 0.55, -storyH - 9 * p.scale);
       ctx.closePath();
       ctx.fill();
+    }
+
+    // Golden Upgrade Level Stars floating above upgraded towers (Lv 2..5)
+    if (upgLvl >= 2) {
+      const starText = '★'.repeat(upgLvl - 1);
+      ctx.font = `900 ${Math.max(10, Math.round(11 * p.scale))}px system-ui, sans-serif`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      const starY = -storyH - bodyH - 11 * p.scale;
+      ctx.lineWidth = 3.2;
+      ctx.strokeStyle = 'rgba(15,23,42,0.9)';
+      ctx.strokeText(starText, 0, starY);
+      ctx.fillStyle = '#fde047';
+      ctx.fillText(starText, 0, starY);
     }
 
     // Crisp Troop Counter
@@ -3976,8 +4334,413 @@
     }
   }
 
+  function drawBuilderPreview() {
+    const b = state.builder;
+    if (!b.active) return;
+
+    // Ghost wall preview during drag
+    if (b.tool === 'wall' && b.wallStart && b.hoverWorld) {
+      const p1 = project(b.wallStart.nx, b.wallStart.ny);
+      const p2 = project(b.hoverWorld.nx, b.hoverWorld.ny);
+      ctx.save();
+      ctx.strokeStyle = 'rgba(251, 191, 36, 0.9)';
+      ctx.lineWidth = 10;
+      ctx.lineCap = 'round';
+      ctx.setLineDash([8, 6]);
+      ctx.beginPath();
+      ctx.moveTo(p1.x, p1.y);
+      ctx.lineTo(p2.x, p2.y);
+      ctx.stroke();
+      ctx.restore();
+      return;
+    }
+
+    if (!b.hoverWorld) return;
+    const p = project(b.hoverWorld.nx, b.hoverWorld.ny);
+    const r = baseTowerRadius() * p.scale;
+
+    if (b.tool === 'tower') {
+      const fac = FACTIONS[b.team] || FACTIONS.blue;
+      const def = TOWER_TYPES[b.type] || TOWER_TYPES.barracks;
+      ctx.save();
+      ctx.globalAlpha = 0.65;
+      ctx.translate(p.x, p.y);
+      ctx.fillStyle = fac.main;
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = 2.5;
+      ctx.setLineDash([5, 4]);
+      ctx.beginPath();
+      ctx.ellipse(0, -6 * p.scale, r * 0.88, r * 0.56, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.fillStyle = '#ffffff';
+      ctx.font = `900 ${Math.max(11, Math.round(r * 0.5))}px system-ui, sans-serif`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(def.badge ? `${b.troops} ${def.badge}` : String(b.troops), 0, -6 * p.scale);
+      ctx.restore();
+    } else if (b.tool === 'erase') {
+      ctx.save();
+      ctx.strokeStyle = '#ef4444';
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, 16, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(p.x - 6, p.y - 6);
+      ctx.lineTo(p.x + 6, p.y + 6);
+      ctx.moveTo(p.x + 6, p.y - 6);
+      ctx.lineTo(p.x - 6, p.y + 6);
+      ctx.stroke();
+      ctx.restore();
+    }
+  }
+
   /* ============================================================================
-     12. POINTER CONTROLS (SWIPE-TO-CONNECT, SWIPE-TO-CUT, BEHIND-TOWER FOCUS)
+     12. PAUSE, IN-BATTLE TOWER UPGRADES & INTERACTIVE STAGE BUILDER
+     ============================================================================ */
+  function isAnyModalOpen() {
+    return !document.getElementById('maps-modal').classList.contains('hidden')
+      || !document.getElementById('armory-modal').classList.contains('hidden');
+  }
+
+  function syncPauseState() {
+    state.paused = state.userPaused || state.builder.active || isAnyModalOpen();
+  }
+
+  function setUserPaused(flag) {
+    if (state.builder.active || state.result) return;
+    state.userPaused = !!flag;
+    document.getElementById('btn-pause').textContent = state.userPaused ? '▶ Resume' : 'Pause';
+    document.getElementById('paused-banner').classList.toggle('hidden', !state.userPaused);
+    syncPauseState();
+  }
+
+  function closeTowerUpgradePanel() {
+    state.selectedTowerId = null;
+    document.getElementById('tower-upgrade-panel').classList.add('hidden');
+  }
+
+  function selectTowerForUpgrade(tower) {
+    if (!tower || tower.faction !== 'blue' || state.builder.active || state.result) return;
+    state.selectedTowerId = tower.id;
+    setCameraFocusTower(tower);
+    document.getElementById('tutorial-toast').classList.add('hidden');
+    document.getElementById('tower-upgrade-panel').classList.remove('hidden');
+    renderTowerUpgradePanel();
+  }
+
+  function renderTowerUpgradePanel() {
+    const panel = document.getElementById('tower-upgrade-panel');
+    if (state.selectedTowerId === null || state.builder.active || state.result) {
+      panel.classList.add('hidden');
+      return;
+    }
+    const t = findTower(state.selectedTowerId);
+    if (!t || t.faction !== 'blue') {
+      closeTowerUpgradePanel();
+      return;
+    }
+
+    const def = TOWER_TYPES[t.type];
+    const lvl = t.upgradeLevel || 1;
+    const maxed = lvl >= 5;
+    const upgCost = maxed ? 0 : TOWER_UPGRADE_COSTS[lvl - 1];
+    const fort = getFortressForTower(t);
+
+    document.getElementById('sel-tower-lvl').textContent = `LV ${lvl}`;
+    document.getElementById('sel-tower-name').textContent = `Tower #${t.idx + 1} · ${def.label}${fort ? ' 🏰' : ''}`;
+    document.getElementById('sel-tower-stats').textContent = `${Math.floor(t.troops)} / ${MAX_TROOPS} troops`;
+
+    const btnLvl = document.getElementById('btn-upg-level');
+    if (maxed) {
+      btnLvl.textContent = '★ MAX LEVEL (LV 5)';
+      btnLvl.disabled = true;
+      btnLvl.className = 'px-3 py-1.5 rounded-xl bg-emerald-600/20 text-emerald-500 text-xs font-bold cursor-default';
+    } else {
+      const canUpg = saveData.coins >= upgCost;
+      btnLvl.textContent = `⬆ Upgrade Lv ${lvl + 1} (+6) · ● ${upgCost}`;
+      btnLvl.disabled = !canUpg;
+      btnLvl.className = canUpg
+        ? 'px-3 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold shadow-sm transition'
+        : 'px-3 py-1.5 rounded-xl bg-slate-800 border border-slate-600 text-slate-400 text-xs font-bold opacity-60 cursor-not-allowed';
+    }
+
+    const btnTroops = document.getElementById('btn-upg-troops');
+    const canRecruit = saveData.coins >= RECRUIT_TROOPS_COST && Math.floor(t.troops) < MAX_TROOPS;
+    btnTroops.textContent = `+${RECRUIT_TROOPS_AMOUNT} Troops · ● ${RECRUIT_TROOPS_COST}`;
+    btnTroops.disabled = !canRecruit;
+    btnTroops.className = canRecruit
+      ? 'px-3 py-1.5 rounded-xl bg-emerald-600 hover:opacity-90 text-white text-xs font-bold shadow-sm transition'
+      : 'px-3 py-1.5 rounded-xl bg-slate-800 border border-slate-600 text-slate-400 text-xs font-bold opacity-60 cursor-not-allowed';
+
+    const convRow = document.getElementById('sel-convert-row');
+    const classOrder = ['barracks', 'tank', 'artillery', 'bunker', 'airfield', 'tesla'];
+    const shortLabels = { barracks: 'Barracks', tank: 'Tank (T)', artillery: 'Artillery (A)', bunker: 'Bunker (S)', airfield: 'Helipad (H)', tesla: 'Tesla (Z)' };
+    convRow.innerHTML = '';
+    for (const cKey of classOrder) {
+      const isCur = t.type === cKey;
+      const cost = CONVERT_CLASS_COSTS[cKey];
+      const canBuy = !isCur && saveData.coins >= cost;
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.disabled = isCur || !canBuy;
+      btn.className = isCur
+        ? 'px-2 py-1 rounded-lg bg-blue-600/30 border border-blue-500 text-sky-400 text-xs font-bold cursor-default'
+        : canBuy
+          ? 'px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-white text-xs font-semibold transition'
+          : 'px-2 py-1 rounded-lg bg-slate-800 border border-slate-600 text-slate-400 text-xs font-semibold opacity-50 cursor-not-allowed';
+      btn.textContent = isCur ? `${shortLabels[cKey]} ✓` : `${shortLabels[cKey]} · ${cost}`;
+      if (canBuy) {
+        btn.addEventListener('click', () => {
+          saveData.coins -= cost;
+          t.type = cKey;
+          t.pulse = 1.2;
+          // Update outgoing lanes' air capability if converted to/from Helipad
+          for (const l of state.lanes) {
+            if (l.fromId === t.id) l.isAir = !!TOWER_TYPES[cKey].fliesOverWalls;
+          }
+          const p = project(t.nx, t.ny, 12);
+          spawnBurst(p.x, p.y, '#60a5fa', 18, 125);
+          addFloatText(p.x, p.y - 22, `→ ${TOWER_TYPES[cKey].label.toUpperCase()}!`, '#93c5fd');
+          SFX.surge();
+          recomputeFortresses(true);
+          persistSave();
+          renderTowerUpgradePanel();
+          syncHudUI();
+        });
+      }
+      convRow.appendChild(btn);
+    }
+  }
+
+  // Stage Builder Functions
+  function syncBuilderPaletteUI() {
+    const b = state.builder;
+    document.querySelectorAll('.bld-tool-btn').forEach(btn => {
+      const active = btn.dataset.tool === b.tool;
+      btn.className = active
+        ? 'bld-tool-btn px-2.5 py-1.5 rounded-lg bg-blue-600 text-white font-bold'
+        : 'bld-tool-btn px-2.5 py-1.5 rounded-lg bg-[var(--secondary)] border border-[var(--border)] font-semibold';
+    });
+    document.querySelectorAll('.bld-team-btn').forEach(btn => {
+      const active = btn.dataset.team === b.team;
+      btn.className = active
+        ? 'bld-team-btn px-2 py-1 rounded-lg bg-blue-600 text-white font-bold'
+        : 'bld-team-btn px-2 py-1 rounded-lg bg-[var(--secondary)] border border-[var(--border)] font-semibold';
+    });
+    document.querySelectorAll('.bld-type-btn').forEach(btn => {
+      const active = btn.dataset.type === b.type;
+      btn.className = active
+        ? 'bld-type-btn px-2 py-1 rounded-lg bg-blue-600 text-white font-bold'
+        : 'bld-type-btn px-2 py-1 rounded-lg bg-[var(--secondary)] border border-[var(--border)] font-semibold';
+    });
+    document.getElementById('bld-troops-val').textContent = String(b.troops);
+    document.getElementById('bld-biome').value = b.biome;
+  }
+
+  function enterBuilder(stageToEdit = null) {
+    closeModals();
+    state.userPaused = false;
+    closeTowerUpgradePanel();
+    state.activeBooster = null;
+    document.getElementById('aim-banner').classList.add('hidden');
+    document.getElementById('paused-banner').classList.add('hidden');
+    document.getElementById('result-overlay').classList.add('hidden');
+    document.getElementById('tutorial-toast').classList.add('hidden');
+    document.getElementById('btn-pause').textContent = 'Pause';
+
+    if (!state.builder.active && state.levelConfig) {
+      state.builder.prevSnapshot = { config: state.levelConfig, mode: state.mode };
+    }
+
+    state.builder.active = true;
+    state.builder.wallStart = null;
+    state.builder.hoverWorld = null;
+    state.builder.editStageId = stageToEdit ? stageToEdit.id : null;
+    state.builder.biome = (stageToEdit && stageToEdit.biome) || state.builder.biome || 'greenfield';
+
+    state.biome = BIOMES[state.builder.biome] || BIOMES.greenfield;
+    state.lanes = [];
+    state.units = [];
+    state.shells = [];
+    state.zaps = [];
+    state.particles = [];
+    state.floatTexts = [];
+    state.jets = [];
+    state.result = null;
+    state.fortresses = [];
+    state.fortressTurrets = {};
+
+    const sourceTowers = stageToEdit
+      ? stageToEdit.towers
+      : [
+          { x: 0.50, y: 0.86, faction: 'blue', troops: 18, type: 'barracks' },
+          { x: 0.50, y: 0.16, faction: 'red',  troops: 16, type: 'barracks' }
+        ];
+    state.towers = sourceTowers.map((t, idx) => ({
+      id: nextId++,
+      idx,
+      nx: t.x,
+      ny: t.y,
+      faction: t.faction,
+      troops: t.troops,
+      type: t.type || 'barracks',
+      upgradeLevel: 1,
+      regenAcc: 0,
+      artilleryAcc: 2.2,
+      zapAcc: 1.0,
+      turretAngle: t.faction === 'blue' ? -Math.PI / 2 : Math.PI / 2,
+      pulse: 0,
+      hitFlash: 0,
+      captureAnim: 0,
+      lastTier: tierForTroops(t.troops)
+    }));
+    state.walls = stageToEdit ? (stageToEdit.walls || []).map(w => ({ ...w })) : [];
+    state.cam.focusX = 0.5;
+    state.cam.targetX = 0.5;
+    state.decors = generateDecorations(state.towers, state.walls);
+    recomputeFortresses(false);
+
+    document.getElementById('hud-level-title').textContent = stageToEdit ? `Builder · ${stageToEdit.name}` : 'Stage Builder · Custom Map';
+    document.getElementById('hud-biome-pill').textContent = state.biome.name;
+    document.getElementById('hud-subtext').textContent = 'Click plateau to place/update towers · Drag with Wall tool · Close 3+ Blue towers for Blue Fortress!';
+    document.getElementById('builder-banner').classList.remove('hidden');
+    document.getElementById('builder-footer').classList.remove('hidden');
+    document.getElementById('battle-footer').classList.add('hidden');
+
+    syncBuilderPaletteUI();
+    syncPauseState();
+    syncHudUI();
+  }
+
+  function exitBuilder(restorePrev = true) {
+    state.builder.active = false;
+    state.builder.wallStart = null;
+    state.builder.hoverWorld = null;
+    document.getElementById('builder-banner').classList.add('hidden');
+    document.getElementById('builder-footer').classList.add('hidden');
+    document.getElementById('battle-footer').classList.remove('hidden');
+    document.getElementById('hud-subtext').textContent = 'Drag Blue tower to send · Tap Blue tower to upgrade · Click any Blue line to remove';
+    if (restorePrev && state.builder.prevSnapshot) {
+      loadLevel(state.builder.prevSnapshot.config, state.builder.prevSnapshot.mode);
+    } else if (restorePrev) {
+      loadLevel(CAMPAIGN_LEVELS[0], 'campaign');
+    } else {
+      syncPauseState();
+    }
+  }
+
+  function exportBuilderConfig(stageName = null) {
+    const id = state.builder.editStageId || Date.now();
+    const num = saveData.customStages.length + 1;
+    return {
+      id,
+      name: stageName || `My Stage #${num}`,
+      biome: state.builder.biome,
+      aiSpeed: 2.0,
+      parTime: 75,
+      reward: 220,
+      tutorial: '',
+      isCustom: true,
+      towers: state.towers.map(t => ({
+        x: Number(t.nx.toFixed(3)),
+        y: Number(t.ny.toFixed(3)),
+        faction: t.faction,
+        troops: Math.max(1, Math.min(MAX_TROOPS, Math.round(t.troops))),
+        type: t.type
+      })),
+      walls: state.walls.map(w => ({
+        x1: Number(w.x1.toFixed(3)),
+        y1: Number(w.y1.toFixed(3)),
+        x2: Number(w.x2.toFixed(3)),
+        y2: Number(w.y2.toFixed(3))
+      }))
+    };
+  }
+
+  function handleBuilderPointerDown(pos, e) {
+    const b = state.builder;
+    const w = unproject(pos.x, pos.y);
+    const nx = Math.max(0.08, Math.min(0.92, w.nx));
+    const ny = Math.max(0.09, Math.min(0.91, w.ny));
+    b.hoverWorld = { nx, ny };
+
+    const hitTower = hitTestTower(pos.x, pos.y, 16);
+
+    if (b.tool === 'erase' || e.button === 2) {
+      if (hitTower) {
+        state.towers = state.towers.filter(t => t.id !== hitTower.id);
+        state.towers.forEach((t, idx) => { t.idx = idx; });
+        recomputeFortresses(false);
+        SFX.cut();
+        addFloatText(pos.x, pos.y - 10, 'REMOVED', '#f87171');
+        return;
+      }
+      // Check walls to erase
+      for (let i = state.walls.length - 1; i >= 0; i--) {
+        const wl = state.walls[i];
+        const p1 = project(wl.x1, wl.y1), p2 = project(wl.x2, wl.y2);
+        if (distToSegment(pos.x, pos.y, p1.x, p1.y, p2.x, p2.y) < 18) {
+          state.walls.splice(i, 1);
+          recomputeFortresses(false);
+          SFX.cut();
+          addFloatText(pos.x, pos.y - 10, 'WALL REMOVED', '#f87171');
+          return;
+        }
+      }
+      return;
+    }
+
+    if (b.tool === 'tower') {
+      if (hitTower) {
+        // Update existing tower's team, class, and starting troops in place!
+        hitTower.faction = b.team;
+        hitTower.type = b.type;
+        hitTower.troops = b.troops;
+        hitTower.lastTier = tierForTroops(b.troops);
+        hitTower.pulse = 1;
+        recomputeFortresses(false);
+        SFX.connect();
+        addFloatText(pos.x, pos.y - 16, `${FACTIONS[b.team].name.split(' ')[0]} ${TOWER_TYPES[b.type].label}`, '#93c5fd');
+      } else {
+        if (state.towers.length >= 24) {
+          addFloatText(pos.x, pos.y - 12, 'Max 24 towers!', '#f87171');
+          return;
+        }
+        state.towers.push({
+          id: nextId++,
+          idx: state.towers.length,
+          nx, ny,
+          faction: b.team,
+          troops: b.troops,
+          type: b.type,
+          upgradeLevel: 1,
+          regenAcc: 0,
+          artilleryAcc: 2.2,
+          zapAcc: 1.0,
+          turretAngle: b.team === 'blue' ? -Math.PI / 2 : Math.PI / 2,
+          pulse: 1,
+          hitFlash: 0,
+          captureAnim: 0.7,
+          lastTier: tierForTroops(b.troops)
+        });
+        state.decors = generateDecorations(state.towers, state.walls);
+        recomputeFortresses(false);
+        SFX.connect();
+      }
+      return;
+    }
+
+    if (b.tool === 'wall') {
+      canvas.setPointerCapture(e.pointerId);
+      b.wallStart = { nx, ny };
+    }
+  }
+
+  /* ============================================================================
+     12B. POINTER CONTROLS (TAP-TO-UPGRADE, SWIPE-TO-CONNECT, CLICK-TO-CUT, BUILDER)
      ============================================================================ */
   function getCanvasPos(e) {
     const rect = canvas.getBoundingClientRect();
@@ -4042,8 +4805,25 @@
   }
 
   canvas.addEventListener('pointerdown', (e) => {
-    if (state.result || state.paused) return;
     const pos = getCanvasPos(e);
+
+    if (state.builder.active) {
+      handleBuilderPointerDown(pos, e);
+      return;
+    }
+
+    if (state.result || isAnyModalOpen()) return;
+
+    // While Paused, tapping any Blue tower still opens its Tower Upgrade Panel!
+    if (state.userPaused) {
+      const tower = hitTestTower(pos.x, pos.y, 16);
+      if (tower && tower.faction === 'blue') {
+        selectTowerForUpgrade(tower);
+      } else {
+        closeTowerUpgradePanel();
+      }
+      return;
+    }
 
     if (e.button === 2) {
       const clickedLane = findBlueLaneAt(pos.x, pos.y, 22);
@@ -4063,6 +4843,9 @@
     }
 
     state.pointer.down = true;
+    state.pointer.downX = pos.x;
+    state.pointer.downY = pos.y;
+    state.pointer.moved = false;
     state.pointer.x = pos.x;
     state.pointer.y = pos.y;
     state.pointer.prevX = pos.x;
@@ -4081,6 +4864,8 @@
         removeLane(clickedLane.id, true);
         addFloatText(pos.x, pos.y - 10, 'LINE REMOVED', '#fecaca');
         state.pointer.hoverLaneId = null;
+      } else if (state.selectedTowerId !== null) {
+        closeTowerUpgradePanel();
       }
       // Also enter swipe-cut mode so dragging across additional lines cuts them too
       state.pointer.mode = 'cut';
@@ -4091,18 +4876,33 @@
 
   canvas.addEventListener('pointermove', (e) => {
     const pos = getCanvasPos(e);
+
+    if (state.builder.active) {
+      const w = unproject(pos.x, pos.y);
+      state.builder.hoverWorld = {
+        nx: Math.max(0.08, Math.min(0.92, w.nx)),
+        ny: Math.max(0.09, Math.min(0.91, w.ny))
+      };
+      canvas.style.cursor = state.builder.tool === 'erase' ? 'not-allowed' : 'crosshair';
+      return;
+    }
+
     state.pointer.hoverTower = hitTestTower(pos.x, pos.y, 14);
 
     if (!state.pointer.down) {
       if (state.pointer.hoverTower && state.pointer.hoverTower.faction === 'blue') {
         state.pointer.hoverLaneId = null;
-        canvas.style.cursor = 'grab';
+        canvas.style.cursor = state.userPaused ? 'pointer' : 'grab';
       } else {
-        const hoverLane = findBlueLaneAt(pos.x, pos.y, 20);
+        const hoverLane = state.userPaused ? null : findBlueLaneAt(pos.x, pos.y, 20);
         state.pointer.hoverLaneId = hoverLane ? hoverLane.id : null;
         canvas.style.cursor = hoverLane ? 'pointer' : 'crosshair';
       }
       return;
+    }
+
+    if (!state.pointer.moved && Math.hypot(pos.x - state.pointer.downX, pos.y - state.pointer.downY) > 12) {
+      state.pointer.moved = true;
     }
 
     if (state.pointer.mode === 'cut') {
@@ -4117,12 +4917,39 @@
   });
 
   function finishPointer(e) {
+    if (state.builder.active) {
+      if (state.builder.tool === 'wall' && state.builder.wallStart) {
+        const pos = getCanvasPos(e);
+        const w = unproject(pos.x, pos.y);
+        const end = {
+          nx: Math.max(0.08, Math.min(0.92, w.nx)),
+          ny: Math.max(0.09, Math.min(0.91, w.ny))
+        };
+        if (Math.hypot(end.nx - state.builder.wallStart.nx, end.ny - state.builder.wallStart.ny) > 0.05) {
+          state.walls.push({
+            x1: state.builder.wallStart.nx,
+            y1: state.builder.wallStart.ny,
+            x2: end.nx,
+            y2: end.ny
+          });
+          recomputeFortresses(false);
+          SFX.connect();
+        }
+        state.builder.wallStart = null;
+      }
+      return;
+    }
+
     if (!state.pointer.down) return;
     const pos = getCanvasPos(e);
     if (state.pointer.mode === 'connect' && state.pointer.sourceTower) {
       const target = hitTestTower(pos.x, pos.y, 20);
-      if (target && target.id !== state.pointer.sourceTower.id) {
+      if (target && target.id !== state.pointer.sourceTower.id && state.pointer.moved) {
         createOrToggleLane(state.pointer.sourceTower, target, true);
+        if (state.selectedTowerId !== null) closeTowerUpgradePanel();
+      } else if (!state.pointer.moved) {
+        // Quick tap on a Blue tower opens its In-Battle Upgrade Panel!
+        selectTowerForUpgrade(state.pointer.sourceTower);
       }
     }
     state.pointer.down = false;
@@ -4144,9 +4971,9 @@
     const bSurge = document.getElementById('boost-surge');
     const bDrop = document.getElementById('boost-drop');
 
-    bBomb.disabled = state.energy < 50 || !!state.result;
-    bSurge.disabled = state.energy < 60 || state.overdriveTimer > 0 || !!state.result;
-    bDrop.disabled = state.energy < 45 || !!state.result;
+    bBomb.disabled = state.energy < 50 || !!state.result || state.userPaused;
+    bSurge.disabled = state.energy < 60 || state.overdriveTimer > 0 || !!state.result || state.userPaused;
+    bDrop.disabled = state.energy < 45 || !!state.result || state.userPaused;
 
     bBomb.classList.toggle('booster-active', state.activeBooster === 'bomb');
     bDrop.classList.toggle('booster-active', state.activeBooster === 'drop');
@@ -4193,6 +5020,10 @@
       ovPill.classList.add('hidden');
     }
 
+    if (state.selectedTowerId !== null) {
+      renderTowerUpgradePanel();
+    }
+
     syncBoosterButtons();
   }
 
@@ -4222,7 +5053,7 @@
         <div class="font-bold text-xs sm:text-sm leading-tight">${lvl.name}</div>
         <div class="flex items-center justify-between text-xs">
           <span>${[1,2,3].map(n => `<span class="${n <= earned ? 'text-amber-400' : 'text-slate-500/35'}">★</span>`).join('')}</span>
-          <span class="${earned > 0 ? 'text-emerald-500' : 'text-amber-500'} font-mono font-bold">${earned > 0 ? '✓ Cleared' : `+${lvl.reward}`}</span>
+          <span class="${earned > 0 ? 'text-emerald-500' : 'text-amber-500'} font-mono font-bold">${earned > 0 ? '✓ Cleared' : `+${Math.round(lvl.reward * 2.5)}`}</span>
         </div>
       `;
       card.addEventListener('click', () => {
@@ -4230,6 +5061,54 @@
         loadLevel(lvl, 'campaign');
       });
       grid.appendChild(card);
+    }
+  }
+
+  function renderCustomStagesModal() {
+    const list = document.getElementById('custom-stages-list');
+    list.innerHTML = '';
+    const stages = saveData.customStages || [];
+    if (stages.length === 0) {
+      const empty = document.createElement('div');
+      empty.className = 'p-4 rounded-xl bg-[var(--secondary)] border border-[var(--border)] text-xs text-[var(--muted-foreground)]';
+      empty.textContent = 'No custom stages saved yet. Click "+ Open Builder" to design your first custom map with AI teams, tower classes, and walls!';
+      list.appendChild(empty);
+      return;
+    }
+
+    for (const st of stages) {
+      const b = BIOMES[st.biome] || BIOMES.greenfield;
+      const aiCount = new Set((st.towers || []).filter(t => t.faction !== 'blue' && t.faction !== 'neutral').map(t => t.faction)).size;
+      const card = document.createElement('div');
+      card.className = 'p-3 rounded-xl bg-[var(--secondary)] border border-[var(--border)] flex flex-col justify-between gap-2';
+      card.innerHTML = `
+        <div>
+          <div class="flex items-center justify-between gap-1">
+            <span class="font-bold text-xs sm:text-sm truncate">${st.name}</span>
+            <span class="text-xs px-2 py-0.5 rounded-full bg-[var(--card)] border border-[var(--border)]">${b.name}</span>
+          </div>
+          <div class="text-xs text-[var(--muted-foreground)] mt-1">${(st.towers || []).length} Towers · ${aiCount} AI Team${aiCount === 1 ? '' : 's'} · ${(st.walls || []).length} Walls</div>
+        </div>
+        <div class="flex items-center gap-1.5">
+          <button data-act="play" class="flex-1 py-1.5 px-2.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold transition">▶ Play</button>
+          <button data-act="edit" class="py-1.5 px-2.5 rounded-lg bg-[var(--card)] border border-[var(--border)] text-xs font-semibold hover:opacity-90">Edit</button>
+          <button data-act="del" class="py-1.5 px-2 rounded-lg bg-[var(--card)] border border-[var(--border)] text-red-500 text-xs font-bold hover:opacity-90">✕</button>
+        </div>
+      `;
+      card.querySelector('[data-act="play"]').addEventListener('click', () => {
+        closeModals();
+        loadLevel(st, 'custom');
+      });
+      card.querySelector('[data-act="edit"]').addEventListener('click', () => {
+        closeModals();
+        enterBuilder(st);
+      });
+      card.querySelector('[data-act="del"]').addEventListener('click', () => {
+        saveData.customStages = saveData.customStages.filter(x => x.id !== st.id);
+        persistSave();
+        renderCustomStagesModal();
+      });
+      list.appendChild(card);
     }
   }
 
@@ -4291,22 +5170,24 @@
   function closeModals() {
     document.getElementById('maps-modal').classList.add('hidden');
     document.getElementById('armory-modal').classList.add('hidden');
-    state.paused = false;
+    syncPauseState();
   }
 
   function switchMapsTab(tab) {
-    ['campaign', 'skirmish', 'guide'].forEach(t => {
+    ['campaign', 'custom', 'skirmish', 'guide'].forEach(t => {
       document.getElementById(`view-${t}`).classList.toggle('hidden', t !== tab);
       const btn = document.getElementById(`tab-${t}`);
       btn.className = t === tab
         ? 'px-3 py-1.5 rounded-lg text-xs font-bold bg-blue-600 text-white transition'
         : 'px-3 py-1.5 rounded-lg text-xs font-bold bg-[var(--secondary)] text-[var(--foreground)] border border-[var(--border)] transition';
     });
+    if (tab === 'custom') renderCustomStagesModal();
   }
 
   // Wire UI Events
   document.getElementById('btn-prev-lvl').addEventListener('click', () => {
     closeModals();
+    if (state.builder.active) exitBuilder(false);
     if (state.mode === 'campaign') {
       const curIdx = CAMPAIGN_LEVELS.findIndex(l => l.id === state.levelConfig?.id);
       const prevIdx = curIdx > 0 ? curIdx - 1 : CAMPAIGN_LEVELS.length - 1;
@@ -4318,6 +5199,7 @@
 
   document.getElementById('btn-next-lvl').addEventListener('click', () => {
     closeModals();
+    if (state.builder.active) exitBuilder(false);
     if (state.mode === 'campaign') {
       const curIdx = CAMPAIGN_LEVELS.findIndex(l => l.id === state.levelConfig?.id);
       const nextIdx = (curIdx + 1) % CAMPAIGN_LEVELS.length;
@@ -4326,6 +5208,134 @@
       loadLevel(generateSkirmishConfig(), 'skirmish');
     }
   });
+
+  document.getElementById('btn-pause').addEventListener('click', () => {
+    setUserPaused(!state.userPaused);
+  });
+  document.getElementById('btn-resume-pill').addEventListener('click', () => {
+    setUserPaused(false);
+  });
+  window.addEventListener('keydown', (e) => {
+    if (e.code === 'Space' && !state.builder.active && !state.result && !isAnyModalOpen()) {
+      const tag = document.activeElement?.tagName;
+      if (tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA') return;
+      e.preventDefault();
+      setUserPaused(!state.userPaused);
+    }
+  });
+
+  // In-Battle Selected Tower Upgrade Panel Events
+  document.getElementById('btn-close-sel').addEventListener('click', closeTowerUpgradePanel);
+  document.getElementById('btn-upg-level').addEventListener('click', () => {
+    const t = findTower(state.selectedTowerId);
+    if (!t || t.faction !== 'blue') return;
+    const lvl = t.upgradeLevel || 1;
+    if (lvl >= 5) return;
+    const cost = TOWER_UPGRADE_COSTS[lvl - 1];
+    if (saveData.coins < cost) return;
+    saveData.coins -= cost;
+    t.upgradeLevel = lvl + 1;
+    t.troops = Math.min(MAX_TROOPS, t.troops + 6);
+    t.pulse = 1.25;
+    const p = project(t.nx, t.ny, 14);
+    spawnBurst(p.x, p.y, '#fde047', 22, 135);
+    addFloatText(p.x, p.y - 24, `⬆ LV ${t.upgradeLevel}!`, '#fde047');
+    SFX.capture(true);
+    persistSave();
+    renderTowerUpgradePanel();
+    syncHudUI();
+  });
+
+  document.getElementById('btn-upg-troops').addEventListener('click', () => {
+    const t = findTower(state.selectedTowerId);
+    if (!t || t.faction !== 'blue') return;
+    if (saveData.coins < RECRUIT_TROOPS_COST || Math.floor(t.troops) >= MAX_TROOPS) return;
+    saveData.coins -= RECRUIT_TROOPS_COST;
+    t.troops = Math.min(MAX_TROOPS, t.troops + RECRUIT_TROOPS_AMOUNT);
+    t.pulse = 1.1;
+    const p = project(t.nx, t.ny, 14);
+    spawnBurst(p.x, p.y, '#34d399', 16, 115);
+    addFloatText(p.x, p.y - 22, `+${RECRUIT_TROOPS_AMOUNT} TROOPS`, '#6ee7b7');
+    SFX.drop();
+    persistSave();
+    renderTowerUpgradePanel();
+    syncHudUI();
+  });
+
+  // Stage Builder Controls
+  document.getElementById('btn-builder').addEventListener('click', () => {
+    if (state.builder.active) exitBuilder(true);
+    else enterBuilder(null);
+  });
+  document.getElementById('btn-new-custom').addEventListener('click', () => enterBuilder(null));
+  document.getElementById('bld-biome').addEventListener('change', (e) => {
+    state.builder.biome = e.target.value;
+    state.biome = BIOMES[state.builder.biome] || BIOMES.greenfield;
+    document.getElementById('hud-biome-pill').textContent = state.biome.name;
+  });
+  document.querySelectorAll('.bld-tool-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      state.builder.tool = btn.dataset.tool;
+      state.builder.wallStart = null;
+      syncBuilderPaletteUI();
+    });
+  });
+  document.querySelectorAll('.bld-team-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      state.builder.team = btn.dataset.team;
+      state.builder.tool = 'tower';
+      syncBuilderPaletteUI();
+    });
+  });
+  document.querySelectorAll('.bld-type-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      state.builder.type = btn.dataset.type;
+      state.builder.tool = 'tower';
+      syncBuilderPaletteUI();
+    });
+  });
+  document.getElementById('bld-troops-dec').addEventListener('click', () => {
+    state.builder.troops = Math.max(5, state.builder.troops - 5);
+    syncBuilderPaletteUI();
+  });
+  document.getElementById('bld-troops-inc').addEventListener('click', () => {
+    state.builder.troops = Math.min(60, state.builder.troops + 5);
+    syncBuilderPaletteUI();
+  });
+  document.getElementById('bld-clear').addEventListener('click', () => {
+    state.towers = [];
+    state.walls = [];
+    state.fortresses = [];
+    state.decors = generateDecorations([], []);
+    SFX.cut();
+  });
+  document.getElementById('bld-save').addEventListener('click', () => {
+    const existing = saveData.customStages.find(s => s.id === state.builder.editStageId);
+    const cfg = exportBuilderConfig(existing ? existing.name : null);
+    if (existing) {
+      saveData.customStages = saveData.customStages.map(s => s.id === existing.id ? cfg : s);
+    } else {
+      saveData.customStages.push(cfg);
+      state.builder.editStageId = cfg.id;
+    }
+    persistSave();
+    SFX.capture(true);
+    addFloatText(viewW * 0.5, viewH * 0.35, `💾 SAVED "${cfg.name}"!`, '#fde047');
+  });
+  document.getElementById('bld-play').addEventListener('click', () => {
+    const hasBlue = state.towers.some(t => t.faction === 'blue');
+    const hasEnemy = state.towers.some(t => t.faction !== 'blue' && t.faction !== 'neutral');
+    if (!hasBlue || !hasEnemy) {
+      SFX.blocked();
+      addFloatText(viewW * 0.5, viewH * 0.4, 'Need at least 1 Blue & 1 AI Enemy tower!', '#f87171');
+      return;
+    }
+    const existing = saveData.customStages.find(s => s.id === state.builder.editStageId);
+    const cfg = exportBuilderConfig(existing ? existing.name : `Custom Arena #${saveData.customStages.length + 1}`);
+    exitBuilder(false);
+    loadLevel(cfg, 'custom');
+  });
+  document.getElementById('bld-exit').addEventListener('click', () => exitBuilder(true));
 
   document.getElementById('btn-cam').addEventListener('click', () => {
     saveData.camMode = saveData.camMode === 'high' ? 'behind' : 'high';
@@ -4345,25 +5355,28 @@
   });
 
   document.getElementById('btn-restart').addEventListener('click', () => {
+    if (state.builder.active) return;
     loadLevel(state.levelConfig, state.mode);
   });
 
   document.getElementById('btn-levels').addEventListener('click', () => {
-    state.paused = true;
     renderCampaignModal();
+    renderCustomStagesModal();
     switchMapsTab('campaign');
     document.getElementById('maps-modal').classList.remove('hidden');
+    syncPauseState();
   });
 
   document.getElementById('btn-armory').addEventListener('click', () => {
-    state.paused = true;
     renderArmoryModal();
     document.getElementById('armory-modal').classList.remove('hidden');
+    syncPauseState();
   });
 
   document.getElementById('btn-close-maps').addEventListener('click', closeModals);
   document.getElementById('btn-close-armory').addEventListener('click', closeModals);
   document.getElementById('tab-campaign').addEventListener('click', () => switchMapsTab('campaign'));
+  document.getElementById('tab-custom').addEventListener('click', () => switchMapsTab('custom'));
   document.getElementById('tab-skirmish').addEventListener('click', () => switchMapsTab('skirmish'));
   document.getElementById('tab-guide').addEventListener('click', () => switchMapsTab('guide'));
 
@@ -4387,13 +5400,15 @@
   });
   document.getElementById('btn-res-armory').addEventListener('click', () => {
     document.getElementById('result-overlay').classList.add('hidden');
-    state.paused = true;
     renderArmoryModal();
     document.getElementById('armory-modal').classList.remove('hidden');
+    syncPauseState();
   });
   document.getElementById('btn-res-next').addEventListener('click', () => {
     if (state.mode === 'campaign' && state.levelConfig.id < CAMPAIGN_LEVELS.length) {
       loadLevel(CAMPAIGN_LEVELS[state.levelConfig.id], 'campaign');
+    } else if (state.mode === 'custom') {
+      enterBuilder(state.levelConfig);
     } else {
       loadLevel(generateSkirmishConfig(), 'skirmish');
     }
@@ -4420,7 +5435,7 @@
   }
 
   function saveLiveMatch() {
-    if (!state.levelConfig || state.result || state.elapsed < 0.8) return;
+    if (state.builder.active || !state.levelConfig || state.result || state.elapsed < 0.8) return;
     const payload = JSON.stringify({
       savedAt: Date.now(),
       mode: state.mode,
@@ -4452,7 +5467,7 @@
       state.levelConfig = snap.levelConfig;
       state.biome = BIOMES[snap.levelConfig.biome] || BIOMES.greenfield;
       state.walls = (snap.levelConfig.walls || []).map(w => ({ ...w }));
-      state.towers = snap.towers;
+      state.towers = snap.towers.map(t => ({ ...t, upgradeLevel: t.upgradeLevel || 1 }));
       state.lanes = snap.lanes || [];
       state.units = [];
       state.shells = [];
@@ -4462,6 +5477,9 @@
       state.jets = [];
       state.running = true;
       state.paused = false;
+      state.userPaused = false;
+      state.selectedTowerId = null;
+      state.houseTaxTimer = 4.0;
       state.elapsed = snap.elapsed || 0;
       state.capturesByBlue = snap.capturesByBlue || 0;
       state.energy = snap.energy ?? 50;
@@ -4485,11 +5503,13 @@
         setCameraFocusTower(focused);
       }
 
-      const prefix = state.mode === 'campaign' ? `Level ${state.levelConfig.id} · ` : '';
+      const prefix = state.mode === 'campaign' ? `Level ${state.levelConfig.id} · ` : (state.mode === 'custom' ? 'Custom · ' : '');
       document.getElementById('hud-level-title').textContent = `${prefix}${state.levelConfig.name}`;
       document.getElementById('hud-biome-pill').textContent = state.biome.name;
       document.getElementById('result-overlay').classList.add('hidden');
       document.getElementById('aim-banner').classList.add('hidden');
+      document.getElementById('paused-banner').classList.add('hidden');
+      document.getElementById('tower-upgrade-panel').classList.add('hidden');
       document.getElementById('tutorial-toast').classList.add('hidden');
       syncHudUI();
       return true;
