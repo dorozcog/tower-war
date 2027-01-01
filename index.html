@@ -262,7 +262,13 @@
       .sm\:text-lg { font-size: 1.125rem; line-height: 1.75rem; }
     }
 
-  </style>
+  
+.bg-blue-600\/10 { background-color: rgba(37, 99, 235, 0.10); }
+.border-blue-500\/40 { border-color: rgba(59, 130, 246, 0.40); }
+.h-6 { height: 1.5rem; }
+.hover\:bg-blue-600:hover { background-color: #2563eb; }
+.text-slate-200 { color: #e2e8f0; }
+</style>
   <style>
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     html, body {
@@ -378,7 +384,7 @@
       </div>
       <button id="btn-pause" class="px-2.5 py-1.5 rounded-lg bg-[var(--secondary)] hover:opacity-90 border border-[var(--border)] text-xs font-bold transition" title="Pause / Resume Battle (Space)">Pause</button>
       <button id="btn-speed" class="px-2 py-1.5 rounded-lg bg-[var(--secondary)] hover:opacity-90 border border-[var(--border)] text-xs font-bold tabular-nums transition" title="Toggle Game Speed">1x</button>
-      <button id="btn-cam" class="hidden lg:inline-flex px-2 py-1.5 rounded-lg bg-[var(--secondary)] hover:opacity-90 border border-[var(--border)] text-xs font-semibold transition" title="Toggle Behind-Tower 3D Camera Angle">Cam: Behind</button>
+      <button id="btn-cam" class="inline-flex px-2 py-1.5 rounded-lg bg-[var(--secondary)] hover:opacity-90 border border-[var(--border)] text-xs font-semibold transition" title="Switch Camera: Behind 3D / Top-Down Square / High 3D">Cam: Behind</button>
       <button id="btn-builder" class="px-2.5 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold transition shadow-sm" title="Create Your Own Stage">Builder</button>
       <button id="btn-armory" class="px-2.5 py-1.5 rounded-lg bg-[var(--secondary)] hover:opacity-90 border border-[var(--border)] text-xs font-semibold transition flex items-center gap-1" title="Global Unit Upgrades">
         <span>Armory</span>
@@ -441,6 +447,30 @@
     <!-- Overdrive Active Indicator -->
     <div id="overdrive-pill" class="hidden absolute top-3 right-3 z-20 px-3 py-1 rounded-full bg-blue-600 text-white font-bold text-xs shadow-lg animate-pulse-soft">
       ⚡ OVERDRIVE <span id="overdrive-sec">7s</span>
+    </div>
+
+    <!-- Top-Down Square Battlefield Pan & Zoom D-Pad (Forward / Back / Left / Right) -->
+    <div id="topdown-nav" class="hidden absolute bottom-3 right-3 z-20 rounded-2xl bg-slate-900/90 text-white border border-sky-400/50 shadow-2xl p-2 space-y-1.5 panel-glass">
+      <div class="flex items-center justify-between gap-1.5 px-1">
+        <span class="text-xs font-black text-sky-400">SQUARE</span>
+        <div class="flex items-center gap-1">
+          <button id="nav-zoom-out" class="w-6 h-6 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs font-black transition" title="Zoom Out (−)">−</button>
+          <span id="nav-zoom-label" class="text-xs font-mono tabular-nums px-1 text-slate-200">100%</span>
+          <button id="nav-zoom-in" class="w-6 h-6 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs font-black transition" title="Zoom In (+)">+</button>
+        </div>
+      </div>
+      <div class="grid grid-cols-3 gap-1">
+        <div></div>
+        <button id="nav-fwd" class="px-2 py-1.5 rounded-lg bg-slate-800 hover:bg-blue-600 border border-slate-600 text-xs font-bold transition" title="Pan Forward (W / ↑)">▲</button>
+        <div></div>
+        <button id="nav-left" class="px-2 py-1.5 rounded-lg bg-slate-800 hover:bg-blue-600 border border-slate-600 text-xs font-bold transition" title="Pan Left (A / ←)">◀</button>
+        <button id="nav-center" class="px-2 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold transition" title="Center on Blue / Toggle Full Map">◎</button>
+        <button id="nav-right" class="px-2 py-1.5 rounded-lg bg-slate-800 hover:bg-blue-600 border border-slate-600 text-xs font-bold transition" title="Pan Right (D / →)">▶</button>
+        <div></div>
+        <button id="nav-back" class="px-2 py-1.5 rounded-lg bg-slate-800 hover:bg-blue-600 border border-slate-600 text-xs font-bold transition" title="Pan Back (S / ↓)">▼</button>
+        <div></div>
+      </div>
+      <div class="text-center text-xs text-slate-400">Fwd · Back · L · R</div>
     </div>
 
     <!-- Selected Blue Tower Upgrade Panel (Works live OR while Paused!) -->
@@ -513,6 +543,7 @@
         <!-- Tabs -->
         <div class="flex flex-wrap gap-2 px-4 pt-3 pb-2 border-b border-[var(--border)] shrink-0">
           <button id="tab-campaign" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-blue-600 text-white transition">Campaign (12)</button>
+          <button id="tab-mega" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-[var(--secondary)] text-[var(--foreground)] border border-[var(--border)] transition">100-Tower Square</button>
           <button id="tab-custom" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-[var(--secondary)] text-[var(--foreground)] border border-[var(--border)] transition">My Stages</button>
           <button id="tab-skirmish" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-[var(--secondary)] text-[var(--foreground)] border border-[var(--border)] transition">Skirmish</button>
           <button id="tab-guide" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-[var(--secondary)] text-[var(--foreground)] border border-[var(--border)] transition">How to Play</button>
@@ -522,6 +553,45 @@
         <div class="p-4 overflow-y-auto custom-scroll flex-1 min-h-0">
           <!-- Campaign Grid -->
           <div id="view-campaign" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5"></div>
+
+          <!-- 100-Tower Mega Square Battlefield -->
+          <div id="view-mega" class="hidden space-y-4">
+            <div class="p-3 rounded-xl bg-blue-600/10 border border-blue-500/40 space-y-1">
+              <div class="text-sm font-black text-sky-400">🗺️ 100-TOWER MEGA SQUARE (TOP-DOWN)</div>
+              <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">
+                Command a massive <strong>10×10 square battlefield (100 towers)</strong> viewed straight down from above! Pan <strong>Forward, Back, Left &amp; Right</strong> with the on-screen D-pad, WASD/Arrow keys, or Tactical Mini-Map, zoom in/out, and conquer up to <strong>7 AI empires</strong> with tougher grey towers and realistic send-range limits!
+              </p>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div class="p-3 rounded-xl bg-[var(--secondary)] border border-[var(--border)] space-y-1.5">
+                <label class="text-xs font-bold block">AI Empires</label>
+                <select id="mega-enemies" class="w-full px-2.5 py-2 rounded-lg bg-[var(--card)] border border-[var(--border)] text-xs font-medium">
+                  <option value="3">3 Rivals (4-Team War)</option>
+                  <option value="5">5 Rivals (6-Team War)</option>
+                  <option value="7" selected>7 Rivals (All 8 Teams!)</option>
+                </select>
+              </div>
+              <div class="p-3 rounded-xl bg-[var(--secondary)] border border-[var(--border)] space-y-1.5">
+                <label class="text-xs font-bold block">AI Difficulty</label>
+                <select id="mega-diff" class="w-full px-2.5 py-2 rounded-lg bg-[var(--card)] border border-[var(--border)] text-xs font-medium">
+                  <option value="easy" selected>Recruit (Relaxed)</option>
+                  <option value="normal">Commander (Tactical)</option>
+                  <option value="hard">General (Aggressive)</option>
+                </select>
+              </div>
+              <div class="p-3 rounded-xl bg-[var(--secondary)] border border-[var(--border)] space-y-1.5">
+                <label class="text-xs font-bold block">Terrain Biome</label>
+                <select id="mega-biome" class="w-full px-2.5 py-2 rounded-lg bg-[var(--card)] border border-[var(--border)] text-xs font-medium">
+                  <option value="greenfield" selected>Greenfield Continent</option>
+                  <option value="canyon">Sandstone Expanse</option>
+                  <option value="bastion">Iron Bastion Grid</option>
+                  <option value="frostpeak">Frostpeak Tundra</option>
+                  <option value="random">Random Biome</option>
+                </select>
+              </div>
+            </div>
+            <button id="btn-launch-mega" class="w-full py-3 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-sm font-bold shadow-md transition">Launch 100-Tower Square Battlefield →</button>
+          </div>
 
           <!-- Custom Saved Stages -->
           <div id="view-custom" class="hidden space-y-3">
@@ -534,7 +604,7 @@
 
           <!-- Skirmish Config -->
           <div id="view-skirmish" class="hidden space-y-4">
-            <p class="text-xs text-[var(--muted-foreground)]">Generate an endless supply of dense tactical arenas oriented behind your foreground command tower.</p>
+            <p class="text-xs text-[var(--muted-foreground)]">Generate an endless supply of tactical arenas — play in Behind-Tower 3D view or switch to Top-Down Square view anytime!</p>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div class="p-3 rounded-xl bg-[var(--secondary)] border border-[var(--border)] space-y-1.5">
                 <label class="text-xs font-bold block">Battlefield Size</label>
@@ -543,6 +613,7 @@
                   <option value="medium" selected>Medium (14 Towers · Rich)</option>
                   <option value="large">Large (18 Towers · Massive)</option>
                   <option value="massive">Epic (22 Towers · Grand War)</option>
+                  <option value="mega100">Mega Square (100 Towers · Top-Down!)</option>
                 </select>
               </div>
               <div class="p-3 rounded-xl bg-[var(--secondary)] border border-[var(--border)] space-y-1.5">
@@ -982,17 +1053,17 @@
       name: 'First Contact',
       biome: 'greenfield',
       aiSpeed: 2.35,
-      parTime: 50,
+      parTime: 55,
       reward: 100,
-      tutorial: 'Drag from your foreground Blue tower to capture Grey towers! Click any Blue line (or swipe across it) to remove it and stop sending people.',
+      tutorial: 'Drag from your Blue tower to nearby Grey towers (within the dashed send-range ring!). Click any Blue line to remove it.',
       towers: [
-        { x: 0.50, y: 0.88, faction: 'blue',    troops: 16, type: 'barracks' },
-        { x: 0.24, y: 0.68, faction: 'neutral', troops: 5,  type: 'barracks' },
-        { x: 0.76, y: 0.68, faction: 'neutral', troops: 5,  type: 'barracks' },
-        { x: 0.50, y: 0.50, faction: 'neutral', troops: 7,  type: 'barracks' },
-        { x: 0.26, y: 0.30, faction: 'neutral', troops: 6,  type: 'barracks' },
-        { x: 0.74, y: 0.30, faction: 'neutral', troops: 6,  type: 'barracks' },
-        { x: 0.50, y: 0.13, faction: 'red',     troops: 14, type: 'barracks' }
+        { x: 0.50, y: 0.88, faction: 'blue',    troops: 18, type: 'barracks' },
+        { x: 0.24, y: 0.68, faction: 'neutral', troops: 14, type: 'barracks' },
+        { x: 0.76, y: 0.68, faction: 'neutral', troops: 14, type: 'barracks' },
+        { x: 0.50, y: 0.50, faction: 'neutral', troops: 18, type: 'barracks' },
+        { x: 0.26, y: 0.30, faction: 'neutral', troops: 16, type: 'barracks' },
+        { x: 0.74, y: 0.30, faction: 'neutral', troops: 16, type: 'barracks' },
+        { x: 0.50, y: 0.13, faction: 'red',     troops: 16, type: 'barracks' }
       ],
       walls: []
     },
@@ -1001,18 +1072,18 @@
       name: 'Twin Bridges',
       biome: 'greenfield',
       aiSpeed: 2.1,
-      parTime: 60,
+      parTime: 65,
       reward: 120,
       tutorial: 'Capture 3+ towers in a closed shape to raise a Fortress with houses inside! Include the T tower to unlock a half-map Siege Cannon.',
       towers: [
-        { x: 0.50, y: 0.89, faction: 'blue',    troops: 18, type: 'barracks' },
-        { x: 0.20, y: 0.72, faction: 'neutral', troops: 6,  type: 'tank' },
-        { x: 0.80, y: 0.72, faction: 'neutral', troops: 6,  type: 'barracks' },
-        { x: 0.16, y: 0.46, faction: 'neutral', troops: 7,  type: 'barracks' },
-        { x: 0.50, y: 0.52, faction: 'neutral', troops: 9,  type: 'bunker' },
-        { x: 0.84, y: 0.46, faction: 'neutral', troops: 7,  type: 'barracks' },
-        { x: 0.26, y: 0.22, faction: 'neutral', troops: 7,  type: 'barracks' },
-        { x: 0.74, y: 0.22, faction: 'neutral', troops: 7,  type: 'barracks' },
+        { x: 0.50, y: 0.89, faction: 'blue',    troops: 20, type: 'barracks' },
+        { x: 0.20, y: 0.72, faction: 'neutral', troops: 16, type: 'tank' },
+        { x: 0.80, y: 0.72, faction: 'neutral', troops: 16, type: 'barracks' },
+        { x: 0.16, y: 0.46, faction: 'neutral', troops: 18, type: 'barracks' },
+        { x: 0.50, y: 0.52, faction: 'neutral', troops: 22, type: 'bunker' },
+        { x: 0.84, y: 0.46, faction: 'neutral', troops: 18, type: 'barracks' },
+        { x: 0.26, y: 0.22, faction: 'neutral', troops: 18, type: 'barracks' },
+        { x: 0.74, y: 0.22, faction: 'neutral', troops: 18, type: 'barracks' },
         { x: 0.50, y: 0.12, faction: 'red',     troops: 18, type: 'barracks' }
       ],
       walls: [
@@ -1024,18 +1095,18 @@
       name: 'Fortress Valley',
       biome: 'greenfield',
       aiSpeed: 1.95,
-      parTime: 68,
+      parTime: 72,
       reward: 140,
       tutorial: 'Shield Bunkers (S) absorb 35% of incoming damage. Tap or drag from either Blue tower to shift your behind-tower view!',
       towers: [
-        { x: 0.30, y: 0.88, faction: 'blue',    troops: 15, type: 'barracks' },
-        { x: 0.70, y: 0.88, faction: 'blue',    troops: 15, type: 'barracks' },
-        { x: 0.15, y: 0.64, faction: 'neutral', troops: 6,  type: 'barracks' },
-        { x: 0.50, y: 0.68, faction: 'neutral', troops: 8,  type: 'bunker' },
-        { x: 0.85, y: 0.64, faction: 'neutral', troops: 6,  type: 'barracks' },
-        { x: 0.32, y: 0.44, faction: 'neutral', troops: 8,  type: 'bunker' },
-        { x: 0.68, y: 0.44, faction: 'neutral', troops: 8,  type: 'bunker' },
-        { x: 0.50, y: 0.28, faction: 'neutral', troops: 9,  type: 'barracks' },
+        { x: 0.30, y: 0.88, faction: 'blue',    troops: 17, type: 'barracks' },
+        { x: 0.70, y: 0.88, faction: 'blue',    troops: 17, type: 'barracks' },
+        { x: 0.15, y: 0.64, faction: 'neutral', troops: 16, type: 'barracks' },
+        { x: 0.50, y: 0.68, faction: 'neutral', troops: 20, type: 'bunker' },
+        { x: 0.85, y: 0.64, faction: 'neutral', troops: 16, type: 'barracks' },
+        { x: 0.32, y: 0.44, faction: 'neutral', troops: 20, type: 'bunker' },
+        { x: 0.68, y: 0.44, faction: 'neutral', troops: 20, type: 'bunker' },
+        { x: 0.50, y: 0.28, faction: 'neutral', troops: 22, type: 'barracks' },
         { x: 0.28, y: 0.14, faction: 'red',     troops: 16, type: 'barracks' },
         { x: 0.72, y: 0.14, faction: 'red',     troops: 16, type: 'barracks' }
       ],
@@ -1048,19 +1119,19 @@
       name: 'Armored Rollout',
       biome: 'canyon',
       aiSpeed: 1.85,
-      parTime: 72,
+      parTime: 78,
       reward: 165,
       tutorial: 'Tank Factories (T) deploy heavy tanks worth 2.6+ soldiers! Capture the center Tank depot to break Red lines.',
       towers: [
-        { x: 0.50, y: 0.89, faction: 'blue',    troops: 18, type: 'barracks' },
-        { x: 0.22, y: 0.74, faction: 'neutral', troops: 6,  type: 'barracks' },
-        { x: 0.78, y: 0.74, faction: 'neutral', troops: 6,  type: 'barracks' },
-        { x: 0.50, y: 0.60, faction: 'neutral', troops: 10, type: 'tank' },
-        { x: 0.18, y: 0.44, faction: 'neutral', troops: 8,  type: 'tank' },
-        { x: 0.82, y: 0.44, faction: 'neutral', troops: 8,  type: 'tank' },
-        { x: 0.50, y: 0.38, faction: 'neutral', troops: 9,  type: 'bunker' },
-        { x: 0.28, y: 0.20, faction: 'red',     troops: 12, type: 'barracks' },
-        { x: 0.72, y: 0.20, faction: 'red',     troops: 12, type: 'barracks' },
+        { x: 0.50, y: 0.89, faction: 'blue',    troops: 20, type: 'barracks' },
+        { x: 0.22, y: 0.74, faction: 'neutral', troops: 16, type: 'barracks' },
+        { x: 0.78, y: 0.74, faction: 'neutral', troops: 16, type: 'barracks' },
+        { x: 0.50, y: 0.60, faction: 'neutral', troops: 24, type: 'tank' },
+        { x: 0.18, y: 0.44, faction: 'neutral', troops: 20, type: 'tank' },
+        { x: 0.82, y: 0.44, faction: 'neutral', troops: 20, type: 'tank' },
+        { x: 0.50, y: 0.38, faction: 'neutral', troops: 22, type: 'bunker' },
+        { x: 0.28, y: 0.20, faction: 'red',     troops: 14, type: 'barracks' },
+        { x: 0.72, y: 0.20, faction: 'red',     troops: 14, type: 'barracks' },
         { x: 0.50, y: 0.11, faction: 'red',     troops: 20, type: 'tank' }
       ],
       walls: []
@@ -1070,19 +1141,19 @@
       name: 'Three-Way Ambush',
       biome: 'canyon',
       aiSpeed: 1.8,
-      parTime: 80,
+      parTime: 86,
       reward: 185,
       tutorial: 'Red and Gold hold the northern flanks! Claim the midfield Tank Factories while your rivals clash.',
       towers: [
-        { x: 0.50, y: 0.89, faction: 'blue',    troops: 20, type: 'tank' },
-        { x: 0.22, y: 0.76, faction: 'neutral', troops: 6,  type: 'barracks' },
-        { x: 0.78, y: 0.76, faction: 'neutral', troops: 6,  type: 'barracks' },
-        { x: 0.36, y: 0.58, faction: 'neutral', troops: 8,  type: 'bunker' },
-        { x: 0.64, y: 0.58, faction: 'neutral', troops: 8,  type: 'bunker' },
-        { x: 0.50, y: 0.42, faction: 'neutral', troops: 11, type: 'tank' },
-        { x: 0.16, y: 0.46, faction: 'neutral', troops: 7,  type: 'barracks' },
-        { x: 0.84, y: 0.46, faction: 'neutral', troops: 7,  type: 'barracks' },
-        { x: 0.50, y: 0.18, faction: 'neutral', troops: 10, type: 'tank' },
+        { x: 0.50, y: 0.89, faction: 'blue',    troops: 22, type: 'tank' },
+        { x: 0.22, y: 0.76, faction: 'neutral', troops: 16, type: 'barracks' },
+        { x: 0.78, y: 0.76, faction: 'neutral', troops: 16, type: 'barracks' },
+        { x: 0.36, y: 0.58, faction: 'neutral', troops: 20, type: 'bunker' },
+        { x: 0.64, y: 0.58, faction: 'neutral', troops: 20, type: 'bunker' },
+        { x: 0.50, y: 0.42, faction: 'neutral', troops: 26, type: 'tank' },
+        { x: 0.16, y: 0.46, faction: 'neutral', troops: 18, type: 'barracks' },
+        { x: 0.84, y: 0.46, faction: 'neutral', troops: 18, type: 'barracks' },
+        { x: 0.50, y: 0.18, faction: 'neutral', troops: 24, type: 'tank' },
         { x: 0.18, y: 0.16, faction: 'red',     troops: 20, type: 'barracks' },
         { x: 0.82, y: 0.16, faction: 'yellow',  troops: 20, type: 'barracks' }
       ],
@@ -1093,18 +1164,18 @@
       name: 'Sky Assault',
       biome: 'canyon',
       aiSpeed: 1.75,
-      parTime: 82,
+      parTime: 88,
       reward: 205,
-      tutorial: 'NEW TOWER: Helipads (H) launch Attack Choppers that FLY STRAIGHT OVER barricade walls!',
+      tutorial: 'NEW TOWER: Helipads (H) launch Attack Choppers with extended air range that FLY STRAIGHT OVER barricade walls!',
       towers: [
-        { x: 0.50, y: 0.89, faction: 'blue',    troops: 20, type: 'airfield' },
-        { x: 0.20, y: 0.78, faction: 'blue',    troops: 12, type: 'barracks' },
-        { x: 0.80, y: 0.78, faction: 'neutral', troops: 6,  type: 'barracks' },
-        { x: 0.34, y: 0.60, faction: 'neutral', troops: 8,  type: 'tank' },
-        { x: 0.66, y: 0.60, faction: 'neutral', troops: 8,  type: 'airfield' },
-        { x: 0.15, y: 0.44, faction: 'neutral', troops: 8,  type: 'bunker' },
-        { x: 0.85, y: 0.44, faction: 'neutral', troops: 8,  type: 'bunker' },
-        { x: 0.50, y: 0.34, faction: 'neutral', troops: 10, type: 'tank' },
+        { x: 0.50, y: 0.89, faction: 'blue',    troops: 22, type: 'airfield' },
+        { x: 0.20, y: 0.78, faction: 'blue',    troops: 14, type: 'barracks' },
+        { x: 0.80, y: 0.78, faction: 'neutral', troops: 16, type: 'barracks' },
+        { x: 0.34, y: 0.60, faction: 'neutral', troops: 20, type: 'tank' },
+        { x: 0.66, y: 0.60, faction: 'neutral', troops: 20, type: 'airfield' },
+        { x: 0.15, y: 0.44, faction: 'neutral', troops: 20, type: 'bunker' },
+        { x: 0.85, y: 0.44, faction: 'neutral', troops: 20, type: 'bunker' },
+        { x: 0.50, y: 0.34, faction: 'neutral', troops: 24, type: 'tank' },
         { x: 0.24, y: 0.16, faction: 'red',     troops: 18, type: 'airfield' },
         { x: 0.76, y: 0.16, faction: 'yellow',  troops: 18, type: 'tank' },
         { x: 0.50, y: 0.12, faction: 'red',     troops: 16, type: 'bunker' }
@@ -1119,17 +1190,17 @@
       name: 'Thunder Ridge',
       biome: 'bastion',
       aiSpeed: 1.7,
-      parTime: 85,
+      parTime: 92,
       reward: 230,
       tutorial: 'Artillery Posts (A) automatically fire explosive shells at enemy towers in range! Capture the ridge guns.',
       towers: [
-        { x: 0.34, y: 0.89, faction: 'blue',    troops: 18, type: 'barracks' },
-        { x: 0.66, y: 0.89, faction: 'blue',    troops: 16, type: 'tank' },
-        { x: 0.16, y: 0.70, faction: 'neutral', troops: 7,  type: 'artillery' },
-        { x: 0.50, y: 0.70, faction: 'neutral', troops: 8,  type: 'bunker' },
-        { x: 0.84, y: 0.70, faction: 'neutral', troops: 7,  type: 'airfield' },
-        { x: 0.30, y: 0.48, faction: 'neutral', troops: 10, type: 'artillery' },
-        { x: 0.70, y: 0.48, faction: 'neutral', troops: 10, type: 'artillery' },
+        { x: 0.34, y: 0.89, faction: 'blue',    troops: 20, type: 'barracks' },
+        { x: 0.66, y: 0.89, faction: 'blue',    troops: 18, type: 'tank' },
+        { x: 0.16, y: 0.70, faction: 'neutral', troops: 18, type: 'artillery' },
+        { x: 0.50, y: 0.70, faction: 'neutral', troops: 20, type: 'bunker' },
+        { x: 0.84, y: 0.70, faction: 'neutral', troops: 18, type: 'airfield' },
+        { x: 0.30, y: 0.48, faction: 'neutral', troops: 24, type: 'artillery' },
+        { x: 0.70, y: 0.48, faction: 'neutral', troops: 24, type: 'artillery' },
         { x: 0.50, y: 0.38, faction: 'red',     troops: 14, type: 'bunker' },
         { x: 0.18, y: 0.26, faction: 'red',     troops: 13, type: 'tank' },
         { x: 0.82, y: 0.26, faction: 'red',     troops: 13, type: 'barracks' },
@@ -1145,18 +1216,18 @@
       name: 'High Voltage',
       biome: 'bastion',
       aiSpeed: 1.62,
-      parTime: 88,
+      parTime: 95,
       reward: 255,
       tutorial: 'NEW TOWER: Tesla Turrets (Z) zap approaching enemy troops with chain lightning! Hold the center coils.',
       towers: [
-        { x: 0.50, y: 0.89, faction: 'blue',    troops: 22, type: 'tank' },
-        { x: 0.20, y: 0.82, faction: 'blue',    troops: 14, type: 'barracks' },
-        { x: 0.80, y: 0.82, faction: 'neutral', troops: 6,  type: 'airfield' },
-        { x: 0.34, y: 0.64, faction: 'neutral', troops: 9,  type: 'tesla' },
-        { x: 0.66, y: 0.64, faction: 'neutral', troops: 9,  type: 'tesla' },
-        { x: 0.15, y: 0.46, faction: 'neutral', troops: 8,  type: 'barracks' },
-        { x: 0.50, y: 0.46, faction: 'neutral', troops: 12, type: 'bunker' },
-        { x: 0.85, y: 0.46, faction: 'neutral', troops: 8,  type: 'barracks' },
+        { x: 0.50, y: 0.89, faction: 'blue',    troops: 24, type: 'tank' },
+        { x: 0.20, y: 0.82, faction: 'blue',    troops: 16, type: 'barracks' },
+        { x: 0.80, y: 0.82, faction: 'neutral', troops: 18, type: 'airfield' },
+        { x: 0.34, y: 0.64, faction: 'neutral', troops: 22, type: 'tesla' },
+        { x: 0.66, y: 0.64, faction: 'neutral', troops: 22, type: 'tesla' },
+        { x: 0.15, y: 0.46, faction: 'neutral', troops: 20, type: 'barracks' },
+        { x: 0.50, y: 0.46, faction: 'neutral', troops: 28, type: 'bunker' },
+        { x: 0.85, y: 0.46, faction: 'neutral', troops: 20, type: 'barracks' },
         { x: 0.32, y: 0.28, faction: 'red',     troops: 14, type: 'tesla' },
         { x: 0.68, y: 0.28, faction: 'yellow',  troops: 14, type: 'tesla' },
         { x: 0.20, y: 0.12, faction: 'red',     troops: 20, type: 'tank' },
@@ -1171,20 +1242,20 @@
       name: 'Siege Line',
       biome: 'bastion',
       aiSpeed: 1.55,
-      parTime: 95,
+      parTime: 102,
       reward: 280,
       tutorial: 'Combine Helipad air raids with Airstrike boosters to dismantle the enemy Artillery & Tesla line!',
       towers: [
-        { x: 0.26, y: 0.89, faction: 'blue',    troops: 20, type: 'tank' },
-        { x: 0.74, y: 0.89, faction: 'blue',    troops: 20, type: 'airfield' },
-        { x: 0.50, y: 0.78, faction: 'neutral', troops: 7,  type: 'barracks' },
-        { x: 0.15, y: 0.64, faction: 'neutral', troops: 8,  type: 'barracks' },
-        { x: 0.38, y: 0.60, faction: 'neutral', troops: 10, type: 'tesla' },
-        { x: 0.62, y: 0.60, faction: 'neutral', troops: 10, type: 'artillery' },
-        { x: 0.85, y: 0.64, faction: 'neutral', troops: 8,  type: 'barracks' },
-        { x: 0.24, y: 0.40, faction: 'neutral', troops: 10, type: 'bunker' },
+        { x: 0.26, y: 0.89, faction: 'blue',    troops: 22, type: 'tank' },
+        { x: 0.74, y: 0.89, faction: 'blue',    troops: 22, type: 'airfield' },
+        { x: 0.50, y: 0.78, faction: 'neutral', troops: 18, type: 'barracks' },
+        { x: 0.15, y: 0.64, faction: 'neutral', troops: 20, type: 'barracks' },
+        { x: 0.38, y: 0.60, faction: 'neutral', troops: 24, type: 'tesla' },
+        { x: 0.62, y: 0.60, faction: 'neutral', troops: 24, type: 'artillery' },
+        { x: 0.85, y: 0.64, faction: 'neutral', troops: 20, type: 'barracks' },
+        { x: 0.24, y: 0.40, faction: 'neutral', troops: 24, type: 'bunker' },
         { x: 0.50, y: 0.42, faction: 'red',     troops: 15, type: 'bunker' },
-        { x: 0.76, y: 0.40, faction: 'neutral', troops: 10, type: 'bunker' },
+        { x: 0.76, y: 0.40, faction: 'neutral', troops: 24, type: 'bunker' },
         { x: 0.20, y: 0.16, faction: 'red',     troops: 20, type: 'artillery' },
         { x: 0.50, y: 0.14, faction: 'red',     troops: 22, type: 'tank' },
         { x: 0.80, y: 0.16, faction: 'yellow',  troops: 22, type: 'airfield' }
@@ -1199,23 +1270,23 @@
       name: 'Four-Front War',
       biome: 'frostpeak',
       aiSpeed: 1.5,
-      parTime: 100,
+      parTime: 108,
       reward: 320,
       tutorial: '4-faction alpine warfare! Blue foreground vs Shadow (west), Gold (east), and Red (north summit).',
       towers: [
-        { x: 0.50, y: 0.90, faction: 'blue',    troops: 24, type: 'tank' },
-        { x: 0.24, y: 0.84, faction: 'blue',    troops: 14, type: 'airfield' },
-        { x: 0.76, y: 0.84, faction: 'neutral', troops: 7,  type: 'barracks' },
-        { x: 0.36, y: 0.66, faction: 'neutral', troops: 8,  type: 'tesla' },
-        { x: 0.64, y: 0.66, faction: 'neutral', troops: 8,  type: 'artillery' },
+        { x: 0.50, y: 0.90, faction: 'blue',    troops: 26, type: 'tank' },
+        { x: 0.24, y: 0.84, faction: 'blue',    troops: 16, type: 'airfield' },
+        { x: 0.76, y: 0.84, faction: 'neutral', troops: 18, type: 'barracks' },
+        { x: 0.36, y: 0.66, faction: 'neutral', troops: 20, type: 'tesla' },
+        { x: 0.64, y: 0.66, faction: 'neutral', troops: 20, type: 'artillery' },
         { x: 0.12, y: 0.54, faction: 'purple',  troops: 20, type: 'tank' },
         { x: 0.88, y: 0.54, faction: 'yellow',  troops: 20, type: 'tank' },
-        { x: 0.50, y: 0.50, faction: 'neutral', troops: 14, type: 'bunker' },
-        { x: 0.28, y: 0.38, faction: 'neutral', troops: 9,  type: 'barracks' },
-        { x: 0.72, y: 0.38, faction: 'neutral', troops: 9,  type: 'barracks' },
+        { x: 0.50, y: 0.50, faction: 'neutral', troops: 32, type: 'bunker' },
+        { x: 0.28, y: 0.38, faction: 'neutral', troops: 22, type: 'barracks' },
+        { x: 0.72, y: 0.38, faction: 'neutral', troops: 22, type: 'barracks' },
         { x: 0.16, y: 0.22, faction: 'purple',  troops: 16, type: 'airfield' },
         { x: 0.84, y: 0.22, faction: 'yellow',  troops: 16, type: 'artillery' },
-        { x: 0.50, y: 0.26, faction: 'neutral', troops: 11, type: 'tesla' },
+        { x: 0.50, y: 0.26, faction: 'neutral', troops: 26, type: 'tesla' },
         { x: 0.50, y: 0.11, faction: 'red',     troops: 26, type: 'tank' }
       ],
       walls: []
@@ -1225,18 +1296,18 @@
       name: 'Frozen Bastion',
       biome: 'frostpeak',
       aiSpeed: 1.44,
-      parTime: 108,
+      parTime: 116,
       reward: 370,
       tutorial: 'Assault the layered Red mountain citadel! Funnel rear towers forward to hit 30 troops (3 lanes).',
       towers: [
-        { x: 0.32, y: 0.90, faction: 'blue',    troops: 22, type: 'tank' },
-        { x: 0.68, y: 0.90, faction: 'blue',    troops: 22, type: 'airfield' },
-        { x: 0.14, y: 0.76, faction: 'neutral', troops: 7,  type: 'barracks' },
-        { x: 0.50, y: 0.76, faction: 'neutral', troops: 9,  type: 'artillery' },
-        { x: 0.86, y: 0.76, faction: 'neutral', troops: 7,  type: 'barracks' },
-        { x: 0.28, y: 0.58, faction: 'neutral', troops: 10, type: 'tesla' },
-        { x: 0.72, y: 0.58, faction: 'neutral', troops: 10, type: 'tesla' },
-        { x: 0.50, y: 0.54, faction: 'neutral', troops: 12, type: 'tank' },
+        { x: 0.32, y: 0.90, faction: 'blue',    troops: 24, type: 'tank' },
+        { x: 0.68, y: 0.90, faction: 'blue',    troops: 24, type: 'airfield' },
+        { x: 0.14, y: 0.76, faction: 'neutral', troops: 18, type: 'barracks' },
+        { x: 0.50, y: 0.76, faction: 'neutral', troops: 22, type: 'artillery' },
+        { x: 0.86, y: 0.76, faction: 'neutral', troops: 18, type: 'barracks' },
+        { x: 0.28, y: 0.58, faction: 'neutral', troops: 24, type: 'tesla' },
+        { x: 0.72, y: 0.58, faction: 'neutral', troops: 24, type: 'tesla' },
+        { x: 0.50, y: 0.54, faction: 'neutral', troops: 28, type: 'tank' },
         { x: 0.16, y: 0.38, faction: 'red',     troops: 14, type: 'bunker' },
         { x: 0.40, y: 0.36, faction: 'red',     troops: 16, type: 'bunker' },
         { x: 0.60, y: 0.36, faction: 'red',     troops: 16, type: 'bunker' },
@@ -1255,24 +1326,24 @@
       name: 'Grand Conquest',
       biome: 'frostpeak',
       aiSpeed: 1.35,
-      parTime: 125,
+      parTime: 132,
       reward: 500,
       tutorial: 'Final 17-Tower Showdown — Master Tanks, Artillery, Helipads, Teslas, and Bunkers to claim Frostpeak!',
       towers: [
         { x: 0.50, y: 0.91, faction: 'blue',    troops: 28, type: 'tank' },
         { x: 0.22, y: 0.86, faction: 'blue',    troops: 18, type: 'airfield' },
-        { x: 0.78, y: 0.86, faction: 'blue',    troops: 16, type: 'artillery' },
-        { x: 0.36, y: 0.72, faction: 'neutral', troops: 9,  type: 'tesla' },
-        { x: 0.64, y: 0.72, faction: 'neutral', troops: 9,  type: 'tesla' },
-        { x: 0.12, y: 0.64, faction: 'neutral', troops: 8,  type: 'barracks' },
-        { x: 0.88, y: 0.64, faction: 'neutral', troops: 8,  type: 'barracks' },
-        { x: 0.50, y: 0.56, faction: 'neutral', troops: 14, type: 'bunker' },
-        { x: 0.26, y: 0.50, faction: 'neutral', troops: 11, type: 'tank' },
-        { x: 0.74, y: 0.50, faction: 'neutral', troops: 11, type: 'tank' },
+        { x: 0.78, y: 0.86, faction: 'blue',    troops: 18, type: 'artillery' },
+        { x: 0.36, y: 0.72, faction: 'neutral', troops: 22, type: 'tesla' },
+        { x: 0.64, y: 0.72, faction: 'neutral', troops: 22, type: 'tesla' },
+        { x: 0.12, y: 0.64, faction: 'neutral', troops: 20, type: 'barracks' },
+        { x: 0.88, y: 0.64, faction: 'neutral', troops: 20, type: 'barracks' },
+        { x: 0.50, y: 0.56, faction: 'neutral', troops: 32, type: 'bunker' },
+        { x: 0.26, y: 0.50, faction: 'neutral', troops: 26, type: 'tank' },
+        { x: 0.74, y: 0.50, faction: 'neutral', troops: 26, type: 'tank' },
         { x: 0.14, y: 0.34, faction: 'purple',  troops: 20, type: 'artillery' },
         { x: 0.86, y: 0.34, faction: 'yellow',  troops: 20, type: 'artillery' },
-        { x: 0.38, y: 0.32, faction: 'neutral', troops: 12, type: 'airfield' },
-        { x: 0.62, y: 0.32, faction: 'neutral', troops: 12, type: 'bunker' },
+        { x: 0.38, y: 0.32, faction: 'neutral', troops: 28, type: 'airfield' },
+        { x: 0.62, y: 0.32, faction: 'neutral', troops: 28, type: 'bunker' },
         { x: 0.24, y: 0.15, faction: 'purple',  troops: 22, type: 'tank' },
         { x: 0.76, y: 0.15, faction: 'yellow',  troops: 22, type: 'tank' },
         { x: 0.50, y: 0.11, faction: 'red',     troops: 36, type: 'tank' }
@@ -1525,7 +1596,7 @@
       tool: 'tower',      // 'tower' | 'wall' | 'erase'
       team: 'blue',       // 'blue' | 'neutral' | 'red' | 'yellow' | 'purple'
       type: 'barracks',   // 'barracks' | 'tank' | 'artillery' | 'bunker' | 'airfield' | 'tesla'
-      troops: 15,
+      troops: 20,
       biome: 'greenfield',
       wallStart: null,
       hoverWorld: null,
@@ -1540,6 +1611,15 @@
       targetX: 0.5,
       targetY: 0.88
     },
+    // Top-Down Square battlefield pan & zoom camera state
+    topCam: {
+      cx: 0.5, cy: 0.5,
+      targetCx: 0.5, targetCy: 0.5,
+      zoom: 1.0, targetZoom: 1.0,
+      panX: 0, panY: 0,
+      keys: {}
+    },
+    roadPairs: [],
     pointer: {
       down: false,
       mode: null,
@@ -1555,6 +1635,82 @@
   };
 
   let nextId = 1;
+
+  function isTopDownMode() {
+    return saveData.camMode === 'topdown';
+  }
+
+  function isMegaMap() {
+    return !!(state.levelConfig && state.levelConfig.isMega100) || state.towers.length >= 45;
+  }
+
+  function getMapRangeScale() {
+    return isMegaMap() ? 0.62 : 1.0;
+  }
+
+  function getTowerSendRange(tower) {
+    const base = isMegaMap() ? 0.215 : 0.43;
+    return (tower && tower.type === 'airfield') ? base * 1.16 : base;
+  }
+
+  function isWithinSendRange(fromTower, toTower) {
+    if (!fromTower || !toTower) return false;
+    return Math.hypot(toTower.nx - fromTower.nx, toTower.ny - fromTower.ny) <= getTowerSendRange(fromTower);
+  }
+
+  function getTopDownMetrics() {
+    const baseSize = Math.min(viewW, viewH) * 0.90;
+    const worldPx = baseSize * state.topCam.zoom;
+    const originX = viewW * 0.5 - state.topCam.cx * worldPx;
+    const originY = viewH * 0.5 - state.topCam.cy * worldPx;
+    const mega = isMegaMap();
+    const towerScale = mega
+      ? Math.max(0.40, Math.min(1.12, worldPx / 1540))
+      : Math.max(0.72, Math.min(1.32, state.topCam.zoom * 0.94));
+    return { baseSize, worldPx, originX, originY, towerScale, mega };
+  }
+
+  function clampTopCam() {
+    const maxZ = isMegaMap() ? 3.5 : 2.5;
+    state.topCam.targetZoom = Math.max(0.95, Math.min(maxZ, state.topCam.targetZoom));
+    if (state.topCam.targetZoom <= 1.02) {
+      state.topCam.targetCx = 0.5;
+      state.topCam.targetCy = 0.5;
+    } else {
+      const margin = Math.max(0.06, 0.44 / state.topCam.targetZoom);
+      state.topCam.targetCx = Math.max(margin, Math.min(1 - margin, state.topCam.targetCx));
+      state.topCam.targetCy = Math.max(margin, Math.min(1 - margin, state.topCam.targetCy));
+    }
+  }
+
+  function syncTopDownNavUI() {
+    const nav = document.getElementById('topdown-nav');
+    if (!nav) return;
+    const show = isTopDownMode() && !state.builder.active && !state.result;
+    nav.classList.toggle('hidden', !show);
+    const zLbl = document.getElementById('nav-zoom-label');
+    if (zLbl) zLbl.textContent = `${Math.round(state.topCam.targetZoom * 100)}%`;
+  }
+
+  function getMiniMapRect() {
+    const size = Math.min(120, Math.max(92, Math.round(Math.min(viewW, viewH) * 0.21)));
+    const topOff = state.overdriveTimer > 0 ? 46 : 12;
+    return { x: viewW - size - 12, y: topOff, size };
+  }
+
+  function rebuildRoadPairs() {
+    const pairs = [];
+    const maxRoadDist = isMegaMap() ? 0.155 : 0.36;
+    for (let i = 0; i < state.towers.length; i++) {
+      for (let j = i + 1; j < state.towers.length; j++) {
+        const a = state.towers[i], c = state.towers[j];
+        if (Math.hypot(a.nx - c.nx, a.ny - c.ny) <= maxRoadDist && !isBlockedByWall(a, c)) {
+          pairs.push([a, c]);
+        }
+      }
+    }
+    state.roadPairs = pairs;
+  }
 
   // Compute current 3D perspective trapezoid geometry
   function getPerspectiveMetrics() {
@@ -1575,8 +1731,14 @@
   }
 
   // Project normalized battlefield coordinates (nx: 0..1 left-right, ny: 0..1 far-near)
-  // into 3D perspective screen space { x, y, scale, depthT }
+  // into Top-Down Square OR 3D perspective screen space { x, y, scale, depthT }
   function project(nx, ny, elev = 0) {
+    if (isTopDownMode()) {
+      const tm = getTopDownMetrics();
+      const sx = tm.originX + nx * tm.worldPx;
+      const sy = tm.originY + ny * tm.worldPx;
+      return { x: sx, y: sy - elev * 0.22 * tm.towerScale, groundY: sy, scale: tm.towerScale, depthT: 0.5 };
+    }
     const m = getPerspectiveMetrics();
     const clampedY = Math.max(-0.08, Math.min(1.08, ny));
     const depthT = clampedY <= 0 ? 0 : Math.pow(Math.min(1.08, clampedY), m.curveExp);
@@ -1591,6 +1753,13 @@
   }
 
   function unproject(sx, sy) {
+    if (isTopDownMode()) {
+      const tm = getTopDownMetrics();
+      return {
+        nx: (sx - tm.originX) / Math.max(1, tm.worldPx),
+        ny: (sy - tm.originY) / Math.max(1, tm.worldPx)
+      };
+    }
     const m = getPerspectiveMetrics();
     const depthT = Math.max(0, Math.min(1, (sy - m.topY) / Math.max(1, m.botY - m.topY)));
     const ny = Math.pow(depthT, 1 / m.curveExp);
@@ -1628,7 +1797,11 @@
     state.cam.targetY = tower.ny;
     const def = TOWER_TYPES[tower.type];
     const pill = document.getElementById('focus-pill-text');
-    if (pill) pill.textContent = `Behind Tower #${tower.idx + 1} · ${def.label}`;
+    if (pill) {
+      pill.textContent = isTopDownMode()
+        ? `Top-Down Square · ${state.towers.length} Towers`
+        : `Behind Tower #${tower.idx + 1} · ${def.label}`;
+    }
   }
 
   /* ============================================================================
@@ -2056,6 +2229,9 @@
     const enemyCount = Math.min(AI_FACTIONS.length, Math.max(1, parseInt(document.getElementById('sk-enemies').value, 10) || 2));
     const diff = document.getElementById('sk-diff').value;
     let biomeKey = document.getElementById('sk-biome').value;
+    if (size === 'mega100') {
+      return generateMega100Config({ enemyCount: Math.max(2, enemyCount), diff, biome: biomeKey });
+    }
     const biomeKeys = Object.keys(BIOMES);
     if (biomeKey === 'random') biomeKey = biomeKeys[Math.floor(Math.random() * biomeKeys.length)];
 
@@ -2105,7 +2281,7 @@
       towers.push({
         x: nx, y: ny,
         faction: 'neutral',
-        troops: 6 + Math.floor(Math.random() * 7),
+        troops: 16 + Math.floor(Math.random() * 14),
         type
       });
     }
@@ -2126,12 +2302,91 @@
       name: `Skirmish · ${BIOMES[biomeKey].name}`,
       biome: biomeKey,
       aiSpeed,
-      parTime: size === 'small' ? 65 : size === 'medium' ? 90 : size === 'large' ? 120 : 145,
+      parTime: size === 'small' ? 75 : size === 'medium' ? 105 : size === 'large' ? 135 : 165,
       reward,
       tutorial: '',
       towers,
       walls,
       isSkirmish: true
+    };
+  }
+
+  function generateMega100Config(opts = {}) {
+    const enemyCount = Math.min(AI_FACTIONS.length, Math.max(2, parseInt(opts.enemyCount ?? document.getElementById('mega-enemies')?.value, 10) || 7));
+    const diff = opts.diff || document.getElementById('mega-diff')?.value || 'easy';
+    let biomeKey = opts.biome || document.getElementById('mega-biome')?.value || 'greenfield';
+    const biomeKeys = Object.keys(BIOMES);
+    if (biomeKey === 'random') biomeKey = biomeKeys[Math.floor(Math.random() * biomeKeys.length)];
+
+    const aiSpeed = diff === 'easy' ? 2.15 : diff === 'normal' ? 1.55 : 1.18;
+    const reward = 950 + enemyCount * 120 + (diff === 'hard' ? 250 : 0);
+
+    // 10 x 10 = exactly 100 towers on a massive top-down square battlefield!
+    const gridN = 10;
+    const margin = 0.06;
+    const span = 1 - margin * 2;
+    const step = span / (gridN - 1);
+    const typesPool = ['barracks', 'barracks', 'barracks', 'tank', 'artillery', 'bunker', 'airfield', 'tesla'];
+
+    const cellMap = new Map();
+    const towers = [];
+    for (let r = 0; r < gridN; r++) {
+      for (let c = 0; c < gridN; c++) {
+        const jx = (Math.random() - 0.5) * step * 0.28;
+        const jy = (Math.random() - 0.5) * step * 0.28;
+        const x = Math.max(0.045, Math.min(0.955, margin + c * step + jx));
+        const y = Math.max(0.045, Math.min(0.955, margin + r * step + jy));
+        const distCenter = Math.hypot(x - 0.5, y - 0.5);
+        const isCenterCitadel = distCenter < 0.24;
+        const troops = isCenterCitadel
+          ? (26 + Math.floor(Math.random() * 15))
+          : (16 + Math.floor(Math.random() * 13));
+        const type = isCenterCitadel
+          ? ['tank', 'bunker', 'artillery', 'tesla', 'airfield'][Math.floor(Math.random() * 5)]
+          : typesPool[Math.floor(Math.random() * typesPool.length)];
+        const entry = { x, y, faction: 'neutral', troops, type };
+        towers.push(entry);
+        cellMap.set(`${r},${c}`, entry);
+      }
+    }
+
+    // Blue HQ at bottom-center (2 starting towers: Barracks + Tank so Blue can form a Fortress fast!)
+    const blueMain = cellMap.get('9,4');
+    const blueSide = cellMap.get('8,5');
+    if (blueMain) { blueMain.faction = 'blue'; blueMain.troops = 28; blueMain.type = 'barracks'; }
+    if (blueSide) { blueSide.faction = 'blue'; blueSide.troops = 20; blueSide.type = 'tank'; }
+
+    // 7 AI Empire strongholds spaced all around the massive 100-tower square!
+    const aiStarts = [
+      { fac: 'red',     cells: ['0,5', '1,4'] },
+      { fac: 'yellow',  cells: ['0,8', '1,9'] },
+      { fac: 'purple',  cells: ['0,1', '1,0'] },
+      { fac: 'emerald', cells: ['5,9', '4,8'] },
+      { fac: 'orange',  cells: ['5,0', '4,1'] },
+      { fac: 'pink',    cells: ['8,9', '9,8'] },
+      { fac: 'teal',    cells: ['8,0', '9,1'] }
+    ];
+    const aiBonus = diff === 'hard' ? 6 : diff === 'normal' ? 2 : 0;
+    for (let i = 0; i < enemyCount; i++) {
+      const s = aiStarts[i];
+      const t1 = cellMap.get(s.cells[0]);
+      const t2 = cellMap.get(s.cells[1]);
+      if (t1) { t1.faction = s.fac; t1.troops = 24 + aiBonus; t1.type = 'barracks'; }
+      if (t2) { t2.faction = s.fac; t2.troops = 18 + aiBonus; t2.type = (i % 2 === 0 ? 'tank' : 'artillery'); }
+    }
+
+    return {
+      id: Math.floor(1000 + Math.random() * 900),
+      name: `100-Tower Square · ${BIOMES[biomeKey].name}`,
+      biome: biomeKey,
+      aiSpeed,
+      parTime: 300,
+      reward,
+      tutorial: '100-TOWER MEGA SQUARE! Use Forward/Back/Left/Right (or WASD / Arrows / Mini-Map) to explore the huge battlefield. Towers can only send within their dashed range ring!',
+      towers,
+      walls: [],
+      isSkirmish: true,
+      isMega100: true
     };
   }
 
@@ -2153,9 +2408,9 @@
       let extraTutorial = config.tutorial;
       if (roll < 0.38) {
         // 3-Team Battle: Blue vs Red & Gold!
-        towersCopy[6].faction = 'red';     towersCopy[6].troops = 14;
-        towersCopy[7].faction = 'yellow';  towersCopy[7].troops = 14;
-        towersCopy[8].faction = 'neutral'; towersCopy[8].troops = 7;
+        towersCopy[6].faction = 'red';     towersCopy[6].troops = 16;
+        towersCopy[7].faction = 'yellow';  towersCopy[7].troops = 16;
+        towersCopy[8].faction = 'neutral'; towersCopy[8].troops = 18;
         extraTutorial = 'Multi-Team Battle! Red & Gold both entered Twin Bridges — destroy all AIs and claim every tower to win!';
       } else if (roll < 0.72) {
         // 4-Team Chaos using vibrant colors!
@@ -2236,7 +2491,7 @@
       };
     });
 
-    // Focus camera right behind the primary foreground Blue tower
+    // Focus camera right behind the primary foreground Blue tower (or center Top-Down Square camera!)
     const blueStart = state.towers
       .filter(t => t.faction === 'blue')
       .sort((a, b) => b.ny - a.ny)[0];
@@ -2246,7 +2501,25 @@
       setCameraFocusTower(blueStart);
     }
 
+    if (activeConfig.isMega100) {
+      saveData.camMode = 'topdown';
+      persistSave();
+      const bx = blueStart ? blueStart.nx : 0.5;
+      const by = blueStart ? Math.min(0.84, blueStart.ny) : 0.84;
+      state.topCam.cx = state.topCam.targetCx = bx;
+      state.topCam.cy = state.topCam.targetCy = by;
+      state.topCam.zoom = state.topCam.targetZoom = 2.35;
+      clampTopCam();
+    } else {
+      state.topCam.cx = state.topCam.targetCx = 0.5;
+      state.topCam.cy = state.topCam.targetCy = 0.5;
+      state.topCam.zoom = state.topCam.targetZoom = 1.0;
+    }
+    state.topCam.panX = 0;
+    state.topCam.panY = 0;
+
     state.decors = generateDecorations(state.towers, state.walls);
+    rebuildRoadPairs();
     recomputeFortresses(false);
 
     // Give the player a comfortable opening head start before AI begins expanding
@@ -2269,6 +2542,7 @@
       tutEl.classList.add('hidden');
     }
 
+    syncTopDownNavUI();
     syncHudUI();
   }
 
@@ -2285,6 +2559,14 @@
 
   function createOrToggleLane(fromTower, toTower, isPlayer = false) {
     if (!fromTower || !toTower || fromTower.id === toTower.id) return false;
+    if (!isWithinSendRange(fromTower, toTower)) {
+      if (isPlayer) {
+        SFX.blocked();
+        const p = project((fromTower.nx + toTower.nx) / 2, (fromTower.ny + toTower.ny) / 2);
+        addFloatText(p.x, p.y, 'OUT OF RANGE!', '#f87171');
+      }
+      return false;
+    }
     if (isBlockedByWall(fromTower, toTower)) {
       if (isPlayer) {
         SFX.blocked();
@@ -2632,54 +2914,58 @@
         return (bFree * 14 + b.troops + (Math.random() - 0.5) * 14) - (aFree * 14 + a.troops);
       });
 
-      const src = candidates[0];
-      if (!src) continue;
+      const ordersCount = (isMegaMap() && myTowers.length >= 5) ? 2 : 1;
+      for (let ord = 0; ord < ordersCount; ord++) {
+        const src = candidates[ord];
+        if (!src) break;
 
-      const outgoing = getOutgoingLanes(src.id);
-      const maxP = maxPathsForTroops(Math.floor(src.troops));
+        const outgoing = getOutgoingLanes(src.id);
+        const maxP = maxPathsForTroops(Math.floor(src.troops));
 
-      for (const l of outgoing) {
-        const tgt = findTower(l.toId);
-        if (tgt && tgt.faction === fac && tgt.troops >= MAX_TROOPS - 2) {
-          removeLane(l.id, false);
-        }
-      }
-
-      // If this tower already has an active lane and isn't big yet, let it stay steady
-      if (outgoing.length >= maxP && src.troops < 22) continue;
-
-      let bestTarget = null;
-      let bestScore = -Infinity;
-
-      for (const tgt of state.towers) {
-        if (tgt.id === src.id) continue;
-        if (isBlockedByWall(src, tgt)) continue;
-        if (outgoing.some(l => l.toId === tgt.id)) continue;
-
-        const dist = Math.hypot(tgt.nx - src.nx, tgt.ny - src.ny);
-        let score = -dist * 62;
-
-        if (tgt.faction === 'neutral') {
-          score += 44 - tgt.troops * 1.7;
-          if (tgt.type === 'tank' || tgt.type === 'artillery' || tgt.type === 'airfield') score += 9;
-          if (src.troops > tgt.troops + 3) score += 8;
-        } else if (tgt.faction !== fac) {
-          score += 24 - tgt.troops * 1.25;
-          if (tgt.troops <= 8 && src.troops >= 12) score += 10;
-        } else {
-          if (src.troops >= 30 && tgt.troops < 32) {
-            score += 12;
-          } else {
-            score -= 42;
+        for (const l of outgoing) {
+          const tgt = findTower(l.toId);
+          if (tgt && tgt.faction === fac && tgt.troops >= MAX_TROOPS - 2) {
+            removeLane(l.id, false);
           }
         }
 
-        score += (Math.random() - 0.5) * 24;
-        if (score > bestScore) { bestScore = score; bestTarget = tgt; }
-      }
+        // If this tower already has an active lane and isn't big yet, let it stay steady
+        if (outgoing.length >= maxP && src.troops < 22) continue;
 
-      if (bestTarget && (outgoing.length < maxP || bestScore > 48)) {
-        createOrToggleLane(src, bestTarget, false);
+        let bestTarget = null;
+        let bestScore = -Infinity;
+
+        for (const tgt of state.towers) {
+          if (tgt.id === src.id) continue;
+          if (!isWithinSendRange(src, tgt)) continue;
+          if (isBlockedByWall(src, tgt)) continue;
+          if (outgoing.some(l => l.toId === tgt.id)) continue;
+
+          const dist = Math.hypot(tgt.nx - src.nx, tgt.ny - src.ny);
+          let score = -dist * (isMegaMap() ? 110 : 62);
+
+          if (tgt.faction === 'neutral') {
+            score += 56 - tgt.troops * 0.95;
+            if (tgt.type === 'tank' || tgt.type === 'artillery' || tgt.type === 'airfield') score += 9;
+            if (src.troops > tgt.troops + 2) score += 10;
+          } else if (tgt.faction !== fac) {
+            score += 28 - tgt.troops * 1.15;
+            if (tgt.troops <= 10 && src.troops >= 14) score += 10;
+          } else {
+            if (src.troops >= 30 && tgt.troops < 32) {
+              score += 12;
+            } else {
+              score -= 42;
+            }
+          }
+
+          score += (Math.random() - 0.5) * 24;
+          if (score > bestScore) { bestScore = score; bestTarget = tgt; }
+        }
+
+        if (bestTarget && (outgoing.length < maxP || bestScore > 48)) {
+          createOrToggleLane(src, bestTarget, false);
+        }
       }
     }
   }
@@ -2691,6 +2977,28 @@
     // Smooth camera pan behind focused tower even while paused slightly
     state.cam.focusX += (state.cam.targetX - state.cam.focusX) * Math.min(1, rawDt * 4.5);
     state.cam.focusY += (state.cam.targetY - state.cam.focusY) * Math.min(1, rawDt * 4.5);
+
+    // Smooth Top-Down Square battlefield panning (Forward / Back / Left / Right + Zoom, works even while Paused!)
+    if (isTopDownMode() && !state.builder.active) {
+      const k = state.topCam.keys;
+      let dx = state.topCam.panX || 0;
+      let dy = state.topCam.panY || 0;
+      if (k.ArrowLeft || k.KeyA) dx -= 1;
+      if (k.ArrowRight || k.KeyD) dx += 1;
+      if (k.ArrowUp || k.KeyW) dy -= 1;
+      if (k.ArrowDown || k.KeyS) dy += 1;
+      if (dx !== 0 || dy !== 0) {
+        const len = Math.hypot(dx, dy);
+        const panSpeed = 0.56 / Math.max(0.85, state.topCam.zoom);
+        state.topCam.targetCx += (dx / len) * panSpeed * Math.min(rawDt, 0.05);
+        state.topCam.targetCy += (dy / len) * panSpeed * Math.min(rawDt, 0.05);
+        clampTopCam();
+      }
+      const lerp = Math.min(1, rawDt * 10);
+      state.topCam.cx += (state.topCam.targetCx - state.topCam.cx) * lerp;
+      state.topCam.cy += (state.topCam.targetCy - state.topCam.cy) * lerp;
+      state.topCam.zoom += (state.topCam.targetZoom - state.topCam.zoom) * lerp;
+    }
 
     if (!state.running || state.paused || state.result) return;
     const dt = Math.min(rawDt, 0.05) * state.speedMult;
@@ -2704,6 +3012,8 @@
     const artLvl = saveData.upgrades.artillery || 0;
     const airLvl = saveData.upgrades.airtech || 0;
     const logLvl = saveData.upgrades.logistics || 0;
+    const rangeScale = getMapRangeScale();
+    const megaSpeedScale = isMegaMap() ? 0.58 : 1.0;
 
     // 1. Update Towers
     for (const t of state.towers) {
@@ -2751,7 +3061,7 @@
         const fireCd = (def.fireCooldown * aiSlow) / (isBlue ? (1 + artLvl * 0.14 + (upgLvl - 1) * 0.14) : 1.0) / (overdrive > 1 ? 1.35 : 1.0);
         t.artilleryAcc -= dt;
         let targetTower = null;
-        let minD = def.range;
+        let minD = def.range * rangeScale;
         for (const other of state.towers) {
           if (other.faction === t.faction || other.faction === 'neutral') continue;
           const d = Math.hypot(other.nx - t.nx, other.ny - t.ny);
@@ -2789,10 +3099,11 @@
         t.zapAcc -= dt;
         if (t.zapAcc <= 0) {
           const inRange = [];
+          const zRange = def.zapRange * rangeScale;
           for (const u of state.units) {
             if (!u.alive || u.faction === t.faction) continue;
             const d = Math.hypot(u.nx - t.nx, u.ny - t.ny);
-            if (d <= def.zapRange) inRange.push({ u, d });
+            if (d <= zRange) inRange.push({ u, d });
           }
           if (inRange.length > 0) {
             t.zapAcc = zapCd;
@@ -2848,7 +3159,7 @@
       turret.fireAcc -= dt;
 
       let targetTower = null;
-      let minD = FORTRESS_SIEGE_RANGE;
+      let minD = FORTRESS_SIEGE_RANGE * rangeScale;
       for (const other of state.towers) {
         if (other.faction === f.faction || other.faction === 'neutral') continue;
         const d = Math.hypot(other.nx - cPos.nx, other.ny - cPos.ny);
@@ -2881,6 +3192,7 @@
     }
 
     // 2. Update Active Lanes & Spawn Units
+    const maxUnitsCap = isMegaMap() ? 360 : 500;
     for (let i = state.lanes.length - 1; i >= 0; i--) {
       const lane = state.lanes[i];
       const fromT = findTower(lane.fromId);
@@ -2901,21 +3213,21 @@
       const interval = (def.spawnInterval * aiSpawnHandicap * (1 + (outCount - 1) * 0.28) * tierBoost) / overdrive;
 
       lane.spawnTimer -= dt;
-      if (lane.spawnTimer <= 0 && fromT.troops >= 1.5) {
+      if (lane.spawnTimer <= 0 && fromT.troops >= 1.5 && (isBlue || state.units.length < maxUnitsCap)) {
         lane.spawnTimer = interval;
         const kind = def.unitKind;
         let power = 1.0;
         let cost = 1.0;
-        let speedBase = 0.138 * (isBlue ? (1 + infLvl * 0.10) : 0.92);
+        let speedBase = 0.138 * megaSpeedScale * (isBlue ? (1 + infLvl * 0.10) : 0.92);
 
         if (kind === 'tank') {
           power = 2.6 + (isBlue ? tnkLvl * 0.45 : -0.2);
           cost = 1.5;
-          speedBase = 0.095 * (isBlue ? (1 + tnkLvl * 0.08) : 0.92);
+          speedBase = 0.095 * megaSpeedScale * (isBlue ? (1 + tnkLvl * 0.08) : 0.92);
         } else if (kind === 'chopper') {
           power = 1.45 + (isBlue ? airLvl * 0.35 : -0.15);
           cost = 1.15;
-          speedBase = 0.175 * (isBlue ? (1 + airLvl * 0.10) : 0.92);
+          speedBase = 0.175 * megaSpeedScale * (isBlue ? (1 + airLvl * 0.10) : 0.92);
         }
         const upgPowMult = 1 + ((fromT.upgradeLevel || 1) - 1) * 0.22;
         power *= upgPowMult;
@@ -3149,7 +3461,11 @@
     closeTowerUpgradePanel();
     document.getElementById('aim-banner').classList.add('hidden');
     document.getElementById('paused-banner').classList.add('hidden');
+    state.topCam.panX = 0;
+    state.topCam.panY = 0;
+    state.topCam.keys = {};
     syncSiegeStowedBanner();
+    syncTopDownNavUI();
     document.getElementById('btn-pause').textContent = 'Pause';
 
     const overlay = document.getElementById('result-overlay');
@@ -3253,7 +3569,80 @@
     drawFirstMoveHint();
     drawSiegeHoldRing();
     drawFloatTexts();
+    drawMiniMap();
 
+    ctx.restore();
+  }
+
+  function drawMiniMap() {
+    if (!isTopDownMode() || state.builder.active) return;
+    if (!isMegaMap() && state.topCam.zoom <= 1.08) return;
+    const mm = getMiniMapRect();
+    const { x, y, size } = mm;
+
+    ctx.save();
+    // Backdrop frame
+    ctx.fillStyle = 'rgba(15, 23, 42, 0.88)';
+    ctx.strokeStyle = 'rgba(56, 189, 248, 0.65)';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.roundRect(x - 3, y - 3, size + 6, size + 6, 10);
+    ctx.fill();
+    ctx.stroke();
+
+    // Inner square terrain
+    ctx.save();
+    ctx.beginPath();
+    ctx.roundRect(x, y, size, size, 7);
+    ctx.clip();
+    ctx.fillStyle = state.biome.bgBot;
+    ctx.fillRect(x, y, size, size);
+
+    // Fortresses on mini-map
+    for (const f of state.fortresses) {
+      const fac = FACTIONS[f.faction] || FACTIONS.neutral;
+      if (f.vertices.length < 3) continue;
+      ctx.fillStyle = fac.courtyard || 'rgba(59,130,246,0.45)';
+      ctx.beginPath();
+      f.vertices.forEach((v, i) => {
+        const mx = x + v.nx * size, my = y + v.ny * size;
+        if (i === 0) ctx.moveTo(mx, my); else ctx.lineTo(mx, my);
+      });
+      ctx.closePath();
+      ctx.fill();
+    }
+
+    // All towers as vivid dots
+    const dotR = isMegaMap() ? 2.6 : 3.5;
+    for (const t of state.towers) {
+      const fac = FACTIONS[t.faction] || FACTIONS.neutral;
+      const mx = x + t.nx * size;
+      const my = y + t.ny * size;
+      ctx.fillStyle = t.faction === 'neutral' ? '#cbd5e1' : fac.light;
+      ctx.beginPath();
+      ctx.arc(mx, my, t.faction === 'blue' ? dotR + 0.8 : dotR, 0, Math.PI * 2);
+      ctx.fill();
+      if (t.faction === 'blue') {
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 1;
+        ctx.stroke();
+      }
+    }
+
+    // Current Camera Viewport Box on Mini-Map
+    const topL = unproject(0, 0);
+    const botR = unproject(viewW, viewH);
+    const vx1 = x + Math.max(0, Math.min(1, topL.nx)) * size;
+    const vy1 = y + Math.max(0, Math.min(1, topL.ny)) * size;
+    const vx2 = x + Math.max(0, Math.min(1, botR.nx)) * size;
+    const vy2 = y + Math.max(0, Math.min(1, botR.ny)) * size;
+    ctx.strokeStyle = '#fde047';
+    ctx.fillStyle = 'rgba(253, 224, 71, 0.12)';
+    ctx.lineWidth = 1.6;
+    ctx.fillRect(vx1, vy1, Math.max(6, vx2 - vx1), Math.max(6, vy2 - vy1));
+    ctx.strokeRect(vx1, vy1, Math.max(6, vx2 - vx1), Math.max(6, vy2 - vy1));
+
+    ctx.restore();
     ctx.restore();
   }
 
@@ -3348,14 +3737,15 @@
       ctx.stroke();
       ctx.restore();
 
-      // 2. Subtle half-battlefield range ellipse for Blue's T-Fortress Siege Cannon
+      // 2. Subtle half-battlefield range ellipse/circle for Blue's T-Fortress Siege Cannon
       const cPos = getFortressCannonPos(f);
       if (cPos && f.faction === 'blue') {
         const turret = state.fortressTurrets.blue;
         const pc = project(cPos.nx, cPos.ny);
-        const pRight = project(cPos.nx + FORTRESS_SIEGE_RANGE, cPos.ny);
+        const siegeR = FORTRESS_SIEGE_RANGE * getMapRangeScale();
+        const pRight = project(cPos.nx + siegeR, cPos.ny);
         const rx = Math.abs(pRight.x - pc.x);
-        const ry = rx * 0.58;
+        const ry = isTopDownMode() ? rx : rx * 0.58;
         ctx.save();
         ctx.strokeStyle = (turret && turret.dragging) ? 'rgba(251, 191, 36, 0.52)' : 'rgba(251, 191, 36, 0.28)';
         ctx.lineWidth = (turret && turret.dragging) ? 2.5 : 2;
@@ -3454,6 +3844,111 @@
 
   function drawBackdropAndPlateau() {
     const b = state.biome;
+
+    // TOP-DOWN SQUARE BATTLEFIELD RENDERER (Looking straight down from above!)
+    if (isTopDownMode()) {
+      ctx.fillStyle = b.voidBg;
+      ctx.fillRect(0, 0, viewW, viewH);
+
+      const tl = project(-0.025, -0.025);
+      const br = project(1.025, 1.025);
+      const sqW = br.x - tl.x;
+      const sqH = br.y - tl.y;
+
+      // Cast drop shadow around square island
+      ctx.fillStyle = 'rgba(0, 0, 0, 0.36)';
+      ctx.beginPath();
+      ctx.roundRect(tl.x + 10, tl.y + 12, sqW, sqH, 16);
+      ctx.fill();
+
+      // Cliff shore border
+      ctx.fillStyle = b.cliffFront;
+      ctx.beginPath();
+      ctx.roundRect(tl.x - 5, tl.y - 5, sqW + 10, sqH + 12, 16);
+      ctx.fill();
+
+      // Clipped Square Battlefield Terrain
+      ctx.save();
+      ctx.beginPath();
+      ctx.roundRect(tl.x, tl.y, sqW, sqH, 12);
+      ctx.clip();
+
+      const grad = ctx.createLinearGradient(tl.x, tl.y, br.x, br.y);
+      grad.addColorStop(0, b.bgTop);
+      grad.addColorStop(1, b.bgBot);
+      ctx.fillStyle = grad;
+      ctx.fillRect(tl.x - 4, tl.y - 4, sqW + 8, sqH + 8);
+
+      // Organic terrain patches
+      ctx.fillStyle = b.patch;
+      ctx.globalAlpha = 0.42;
+      for (let i = 0; i < 8; i++) {
+        const p = project(0.12 + ((i * 0.29) % 0.78), 0.14 + ((i * 0.23) % 0.76));
+        const r = (isMegaMap() ? 95 : 110) * p.scale;
+        ctx.beginPath();
+        ctx.ellipse(p.x, p.y, r * 1.15, r * 0.85, i * 0.5, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+
+      // Crisp 10x10 Tactical Square Sector Grid
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.08)';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      for (let g = 1; g < 10; g++) {
+        const f = g / 10;
+        const pTop = project(f, 0), pBot = project(f, 1);
+        ctx.moveTo(pTop.x, pTop.y); ctx.lineTo(pBot.x, pBot.y);
+        const pL = project(0, f), pR = project(1, f);
+        ctx.moveTo(pL.x, pL.y); ctx.lineTo(pR.x, pR.y);
+      }
+      ctx.stroke();
+
+      // Precomputed dirt/stone connector paths (viewport-culled!)
+      ctx.strokeStyle = b.road;
+      ctx.lineCap = 'round';
+      for (const [a, c] of state.roadPairs) {
+        const p1 = project(a.nx, a.ny);
+        const p2 = project(c.nx, c.ny);
+        if (Math.max(p1.x, p2.x) < -60 || Math.min(p1.x, p2.x) > viewW + 60 ||
+            Math.max(p1.y, p2.y) < -60 || Math.min(p1.y, p2.y) > viewH + 60) continue;
+        ctx.lineWidth = Math.max(4, baseTowerRadius() * 0.30 * ((p1.scale + p2.scale) / 2));
+        ctx.beginPath();
+        ctx.moveTo(p1.x, p1.y);
+        ctx.lineTo(p2.x, p2.y);
+        ctx.stroke();
+      }
+
+      // Subtle Cardinal Direction Markers along the 4 square edges
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.45)';
+      ctx.font = '800 11px system-ui, sans-serif';
+      ctx.textAlign = 'center';
+      const pN = project(0.5, 0.005), pS = project(0.5, 0.995);
+      const pW = project(0.015, 0.5), pE = project(0.985, 0.5);
+      ctx.fillText('▲ FORWARD (NORTH)', pN.x, pN.y + 12);
+      ctx.fillText('▼ BACK (SOUTH)', pS.x, pS.y - 4);
+      ctx.save();
+      ctx.translate(pW.x + 8, pW.y);
+      ctx.rotate(-Math.PI / 2);
+      ctx.fillText('◀ LEFT (WEST)', 0, 0);
+      ctx.restore();
+      ctx.save();
+      ctx.translate(pE.x - 8, pE.y);
+      ctx.rotate(Math.PI / 2);
+      ctx.fillText('RIGHT (EAST) ▶', 0, 0);
+      ctx.restore();
+
+      ctx.restore();
+
+      // Sunlit outer square frame
+      ctx.strokeStyle = 'rgba(255,255,255,0.32)';
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.roundRect(tl.x, tl.y, sqW, sqH, 12);
+      ctx.stroke();
+      return;
+    }
+
     const m = getPerspectiveMetrics();
     const horizonY = m.topY + 12;
 
@@ -3579,19 +4074,14 @@
     // Subtle dirt/stone connector paths between nearby ground-accessible towers
     ctx.strokeStyle = b.road;
     ctx.lineCap = 'round';
-    for (let i = 0; i < state.towers.length; i++) {
-      for (let j = i + 1; j < state.towers.length; j++) {
-        const a = state.towers[i], c = state.towers[j];
-        if (Math.hypot(a.nx - c.nx, a.ny - c.ny) < 0.36 && !isBlockedByWall(a, c)) {
-          const p1 = project(a.nx, a.ny);
-          const p2 = project(c.nx, c.ny);
-          ctx.lineWidth = Math.max(7, baseTowerRadius() * 0.36 * ((p1.scale + p2.scale) / 2));
-          ctx.beginPath();
-          ctx.moveTo(p1.x, p1.y);
-          ctx.lineTo(p2.x, p2.y);
-          ctx.stroke();
-        }
-      }
+    for (const [a, c] of state.roadPairs) {
+      const p1 = project(a.nx, a.ny);
+      const p2 = project(c.nx, c.ny);
+      ctx.lineWidth = Math.max(7, baseTowerRadius() * 0.36 * ((p1.scale + p2.scale) / 2));
+      ctx.beginPath();
+      ctx.moveTo(p1.x, p1.y);
+      ctx.lineTo(p2.x, p2.y);
+      ctx.stroke();
     }
 
     ctx.restore();
@@ -3753,20 +4243,52 @@
       ? project(hover.nx, hover.ny, isAir ? 16 : 0)
       : { x: state.pointer.x, y: state.pointer.y };
 
+    const maxRange = getTowerSendRange(src);
+    const targetWorld = (hover && hover.id !== src.id)
+      ? { nx: hover.nx, ny: hover.ny }
+      : unproject(p2.x, p2.y);
+    const distWorld = Math.hypot(targetWorld.nx - src.nx, targetWorld.ny - src.ny);
+    const tooFar = distWorld > maxRange;
+
+    // Draw dashed maximum send-range ring around the source tower!
+    ctx.save();
+    ctx.strokeStyle = tooFar ? 'rgba(248, 113, 113, 0.72)' : (isAir ? 'rgba(56, 189, 248, 0.62)' : 'rgba(147, 197, 253, 0.58)');
+    ctx.fillStyle = tooFar ? 'rgba(239, 68, 68, 0.06)' : 'rgba(59, 130, 246, 0.07)';
+    ctx.lineWidth = 2.2;
+    ctx.setLineDash([7, 6]);
+    ctx.beginPath();
+    if (isTopDownMode()) {
+      const tm = getTopDownMetrics();
+      const c = project(src.nx, src.ny);
+      ctx.arc(c.x, c.y, maxRange * tm.worldPx, 0, Math.PI * 2);
+    } else {
+      const steps = 48;
+      for (let i = 0; i <= steps; i++) {
+        const a = (i / steps) * Math.PI * 2;
+        const rp = project(src.nx + Math.cos(a) * maxRange, src.ny + Math.sin(a) * maxRange, 0);
+        if (i === 0) ctx.moveTo(rp.x, rp.y);
+        else ctx.lineTo(rp.x, rp.y);
+      }
+      ctx.closePath();
+    }
+    ctx.fill();
+    ctx.stroke();
+    ctx.restore();
+
     let blocked = false;
     if (!isAir) {
       if (hover && hover.id !== src.id) {
         blocked = isBlockedByWall(src, hover);
       } else {
-        const u = unproject(p2.x, p2.y);
         for (const w of state.walls) {
-          if (segIntersect(src.nx, src.ny, u.nx, u.ny, w.x1, w.y1, w.x2, w.y2)) { blocked = true; break; }
+          if (segIntersect(src.nx, src.ny, targetWorld.nx, targetWorld.ny, w.x1, w.y1, w.x2, w.y2)) { blocked = true; break; }
         }
       }
     }
+    const invalid = blocked || tooFar;
 
     ctx.save();
-    ctx.strokeStyle = blocked ? 'rgba(239,68,68,0.88)' : (isAir ? 'rgba(56,189,248,0.95)' : 'rgba(96,165,250,0.92)');
+    ctx.strokeStyle = invalid ? 'rgba(239,68,68,0.88)' : (isAir ? 'rgba(56,189,248,0.95)' : 'rgba(96,165,250,0.92)');
     ctx.lineWidth = 6;
     ctx.lineCap = 'round';
     ctx.setLineDash([10, 8]);
@@ -3779,7 +4301,7 @@
     const ang = Math.atan2(p2.y - p1.y, p2.x - p1.x);
     ctx.translate(p2.x, p2.y);
     ctx.rotate(ang);
-    ctx.fillStyle = blocked ? '#ef4444' : (isAir ? '#38bdf8' : '#60a5fa');
+    ctx.fillStyle = invalid ? '#ef4444' : (isAir ? '#38bdf8' : '#60a5fa');
     ctx.beginPath();
     ctx.moveTo(4, 0);
     ctx.lineTo(-12, -8);
@@ -3789,10 +4311,28 @@
     ctx.fill();
     ctx.restore();
 
+    if (tooFar) {
+      ctx.save();
+      ctx.font = '800 11px system-ui, sans-serif';
+      ctx.textAlign = 'center';
+      const label = 'OUT OF RANGE';
+      const tw = ctx.measureText(label).width + 14;
+      ctx.fillStyle = 'rgba(127, 29, 29, 0.92)';
+      ctx.strokeStyle = '#f87171';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.roundRect(p2.x - tw / 2, p2.y - 34, tw, 20, 6);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = '#fecaca';
+      ctx.fillText(label, p2.x, p2.y - 20);
+      ctx.restore();
+    }
+
     if (hover && hover.id !== src.id) {
       const hp = project(hover.nx, hover.ny);
       ctx.save();
-      ctx.strokeStyle = blocked ? '#ef4444' : '#ffffff';
+      ctx.strokeStyle = invalid ? '#ef4444' : '#ffffff';
       ctx.lineWidth = 3;
       ctx.beginPath();
       ctx.arc(hp.x, hp.y, baseTowerRadius() * hp.scale + 7, 0, Math.PI * 2);
@@ -3803,19 +4343,33 @@
 
   // Depth-sort trees, fortress houses, siege cannons, ground units, and towers back-to-front by world ny
   function drawSceneObjectsSorted() {
+    const cull = isTopDownMode() && state.topCam.zoom > 1.05;
+    const pad = 95;
+    const inView = (nx, ny) => {
+      if (!cull) return true;
+      const p = project(nx, ny);
+      return p.x >= -pad && p.x <= viewW + pad && p.y >= -pad && p.y <= viewH + pad;
+    };
+
     const items = [];
-    for (const d of state.decors) items.push({ ny: d.ny, kind: 'decor', ref: d });
+    for (const d of state.decors) {
+      if (inView(d.nx, d.ny)) items.push({ ny: d.ny, kind: 'decor', ref: d });
+    }
     for (const f of state.fortresses) {
-      for (const h of f.houses) items.push({ ny: h.ny, kind: 'house', ref: h, faction: f.faction });
+      for (const h of f.houses) {
+        if (inView(h.nx, h.ny)) items.push({ ny: h.ny, kind: 'house', ref: h, faction: f.faction });
+      }
       const cPos = getFortressCannonPos(f);
-      if (cPos) {
+      if (cPos && inView(cPos.nx, cPos.ny)) {
         items.push({ ny: cPos.ny, kind: 'siegeCannon', ref: f });
       }
     }
     for (const u of state.units) {
-      if (u.kind !== 'chopper') items.push({ ny: u.ny, kind: 'unit', ref: u });
+      if (u.kind !== 'chopper' && inView(u.nx, u.ny)) items.push({ ny: u.ny, kind: 'unit', ref: u });
     }
-    for (const t of state.towers) items.push({ ny: t.ny, kind: 'tower', ref: t });
+    for (const t of state.towers) {
+      if (inView(t.nx, t.ny)) items.push({ ny: t.ny, kind: 'tower', ref: t });
+    }
 
     items.sort((a, b) => a.ny - b.ny);
     const now = performance.now() / 1000;
@@ -4362,11 +4916,12 @@
       ctx.stroke();
     }
 
-    // 3D Multi-story Tower Height (exaggerated slightly in Behind-Tower view!)
-    const heightBoost = saveData.camMode === 'high' ? 1.0 : 1.28;
+    // 3D Multi-story Tower Height (exaggerated in Behind-Tower, compact overhead in Top-Down Square!)
+    const topDown = isTopDownMode();
+    const heightBoost = topDown ? 0.42 : (saveData.camMode === 'high' ? 1.0 : 1.28);
     const storyH = (tier === 3 ? 23 : tier === 2 ? 15 : 8.5) * p.scale * heightBoost;
     const bodyW = r * (t.type === 'bunker' ? 0.96 : 0.88);
-    const bodyH = bodyW * 0.64;
+    const bodyH = bodyW * (topDown ? 0.92 : 0.64);
 
     ctx.fillStyle = t.hitFlash > 0.2 ? '#ffffff' : fac.dark;
     if (t.type === 'bunker') {
@@ -4995,6 +5550,7 @@
     state.fortresses = [];
     state.siegeHold = null;
     syncSiegeStowedBanner();
+    syncTopDownNavUI();
     state.fortressTurrets = {};
 
     const sourceTowers = stageToEdit
@@ -5024,7 +5580,11 @@
     state.walls = stageToEdit ? (stageToEdit.walls || []).map(w => ({ ...w })) : [];
     state.cam.focusX = 0.5;
     state.cam.targetX = 0.5;
+    state.topCam.cx = state.topCam.targetCx = 0.5;
+    state.topCam.cy = state.topCam.targetCy = 0.5;
+    state.topCam.zoom = state.topCam.targetZoom = 1.0;
     state.decors = generateDecorations(state.towers, state.walls);
+    rebuildRoadPairs();
     recomputeFortresses(false);
 
     document.getElementById('hud-level-title').textContent = stageToEdit ? `Builder · ${stageToEdit.name}` : 'Stage Builder · Custom Map';
@@ -5052,6 +5612,7 @@
     } else if (restorePrev) {
       loadLevel(CAMPAIGN_LEVELS[0], 'campaign');
     } else {
+      syncTopDownNavUI();
       syncPauseState();
     }
   }
@@ -5246,6 +5807,22 @@
 
     if (state.result || isAnyModalOpen()) return;
 
+    // Interactive Top-Down Square Tactical Mini-Map click/drag jump
+    if (isTopDownMode() && (isMegaMap() || state.topCam.zoom > 1.08)) {
+      const mm = getMiniMapRect();
+      if (pos.x >= mm.x && pos.x <= mm.x + mm.size && pos.y >= mm.y && pos.y <= mm.y + mm.size) {
+        canvas.setPointerCapture(e.pointerId);
+        state.pointer.down = true;
+        state.pointer.mode = 'minimap';
+        state.topCam.targetCx = Math.max(0.02, Math.min(0.98, (pos.x - mm.x) / mm.size));
+        state.topCam.targetCy = Math.max(0.02, Math.min(0.98, (pos.y - mm.y) / mm.size));
+        if (state.topCam.targetZoom <= 1.04) state.topCam.targetZoom = isMegaMap() ? 2.2 : 1.5;
+        clampTopCam();
+        syncTopDownNavUI();
+        return;
+      }
+    }
+
     if (e.button === 2) {
       if (!state.userPaused) {
         const clickedLane = findBlueLaneAt(pos.x, pos.y, 22);
@@ -5400,6 +5977,16 @@
 
     const moveDist = Math.hypot(pos.x - state.pointer.downX, pos.y - state.pointer.downY);
 
+    if (state.pointer.mode === 'minimap') {
+      const mm = getMiniMapRect();
+      state.topCam.targetCx = Math.max(0.02, Math.min(0.98, (pos.x - mm.x) / mm.size));
+      state.topCam.targetCy = Math.max(0.02, Math.min(0.98, (pos.y - mm.y) / mm.size));
+      if (state.topCam.targetZoom <= 1.04) state.topCam.targetZoom = isMegaMap() ? 2.2 : 1.5;
+      clampTopCam();
+      syncTopDownNavUI();
+      return;
+    }
+
     if (state.pointer.mode === 'drag-siege') {
       const info = getBlueSiegeInfo();
       if (info && !info.turret.stowed) {
@@ -5547,7 +6134,11 @@
     document.getElementById('hud-coins').textContent = String(saveData.coins);
     document.getElementById('armory-coins').textContent = String(saveData.coins);
     document.getElementById('btn-sound').textContent = saveData.muted ? '🔇' : '🔊';
-    document.getElementById('btn-cam').textContent = saveData.camMode === 'high' ? 'Cam: High' : 'Cam: Behind';
+    document.getElementById('btn-cam').textContent = saveData.camMode === 'topdown' ? 'Cam: Top-Down' : saveData.camMode === 'high' ? 'Cam: High' : 'Cam: Behind';
+    const focusPill = document.getElementById('focus-pill-text');
+    if (focusPill && isTopDownMode()) {
+      focusPill.textContent = `Top-Down Square · ${state.towers.length} Towers`;
+    }
     document.getElementById('armory-badge').classList.toggle('hidden', !hasAffordableUpgrade());
 
     const mins = String(Math.floor(state.elapsed / 60)).padStart(2, '0');
@@ -5740,12 +6331,15 @@
   }
 
   function switchMapsTab(tab) {
-    ['campaign', 'custom', 'skirmish', 'guide'].forEach(t => {
-      document.getElementById(`view-${t}`).classList.toggle('hidden', t !== tab);
+    ['campaign', 'mega', 'custom', 'skirmish', 'guide'].forEach(t => {
+      const viewEl = document.getElementById(`view-${t}`);
       const btn = document.getElementById(`tab-${t}`);
-      btn.className = t === tab
-        ? 'px-3 py-1.5 rounded-lg text-xs font-bold bg-blue-600 text-white transition'
-        : 'px-3 py-1.5 rounded-lg text-xs font-bold bg-[var(--secondary)] text-[var(--foreground)] border border-[var(--border)] transition';
+      if (viewEl) viewEl.classList.toggle('hidden', t !== tab);
+      if (btn) {
+        btn.className = t === tab
+          ? 'px-3 py-1.5 rounded-lg text-xs font-bold bg-blue-600 text-white transition'
+          : 'px-3 py-1.5 rounded-lg text-xs font-bold bg-[var(--secondary)] text-[var(--foreground)] border border-[var(--border)] transition';
+      }
     });
     if (tab === 'custom') renderCustomStagesModal();
   }
@@ -5770,6 +6364,8 @@
       const curIdx = CAMPAIGN_LEVELS.findIndex(l => l.id === state.levelConfig?.id);
       const nextIdx = (curIdx + 1) % CAMPAIGN_LEVELS.length;
       loadLevel(CAMPAIGN_LEVELS[nextIdx], 'campaign');
+    } else if (state.levelConfig?.isMega100) {
+      loadLevel(generateMega100Config(), 'skirmish');
     } else {
       loadLevel(generateSkirmishConfig(), 'skirmish');
     }
@@ -5782,12 +6378,40 @@
     setUserPaused(false);
   });
   window.addEventListener('keydown', (e) => {
+    const tag = document.activeElement?.tagName;
+    if (tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA') return;
     if (e.code === 'Space' && !state.builder.active && !state.result && !isAnyModalOpen()) {
-      const tag = document.activeElement?.tagName;
-      if (tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA') return;
       e.preventDefault();
       setUserPaused(!state.userPaused);
+      return;
     }
+    if (isTopDownMode() && !state.builder.active && !isAnyModalOpen()) {
+      if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'KeyW', 'KeyA', 'KeyS', 'KeyD'].includes(e.code)) {
+        e.preventDefault();
+        state.topCam.keys[e.code] = true;
+        if (state.topCam.targetZoom <= 1.04) {
+          state.topCam.targetZoom = isMegaMap() ? 2.2 : 1.5;
+          clampTopCam();
+          syncTopDownNavUI();
+        }
+      } else if (e.key === '+' || e.key === '=') {
+        state.topCam.targetZoom += 0.25;
+        clampTopCam();
+        syncTopDownNavUI();
+      } else if (e.key === '-' || e.key === '_') {
+        state.topCam.targetZoom -= 0.25;
+        clampTopCam();
+        syncTopDownNavUI();
+      }
+    }
+  });
+  window.addEventListener('keyup', (e) => {
+    if (state.topCam.keys[e.code]) delete state.topCam.keys[e.code];
+  });
+  window.addEventListener('blur', () => {
+    state.topCam.keys = {};
+    state.topCam.panX = 0;
+    state.topCam.panY = 0;
   });
 
   // In-Battle Selected Tower Upgrade Panel Events
@@ -5904,10 +6528,87 @@
   document.getElementById('bld-exit').addEventListener('click', () => exitBuilder(true));
 
   document.getElementById('btn-cam').addEventListener('click', () => {
-    saveData.camMode = saveData.camMode === 'high' ? 'behind' : 'high';
+    saveData.camMode = saveData.camMode === 'behind' ? 'topdown' : saveData.camMode === 'topdown' ? 'high' : 'behind';
+    if (saveData.camMode === 'topdown') {
+      state.topCam.targetZoom = isMegaMap() ? 2.35 : 1.0;
+      const blueStart = state.towers.filter(t => t.faction === 'blue').sort((a, b) => b.ny - a.ny)[0];
+      state.topCam.targetCx = (isMegaMap() && blueStart) ? blueStart.nx : 0.5;
+      state.topCam.targetCy = (isMegaMap() && blueStart) ? blueStart.ny : 0.5;
+      clampTopCam();
+    }
     persistSave();
+    syncTopDownNavUI();
     syncHudUI();
   });
+
+  // Top-Down Square Navigation D-Pad (Forward / Back / Left / Right / Center / Zoom)
+  function bindPanButton(id, dx, dy) {
+    const el = document.getElementById(id);
+    if (!el) return;
+    const start = (e) => {
+      e.preventDefault();
+      state.topCam.panX = dx;
+      state.topCam.panY = dy;
+      // Instant responsive nudge on quick tap too!
+      if (state.topCam.targetZoom <= 1.04) state.topCam.targetZoom = isMegaMap() ? 2.2 : 1.5;
+      const step = 0.09 / Math.max(1, state.topCam.targetZoom * 0.7);
+      state.topCam.targetCx += dx * step;
+      state.topCam.targetCy += dy * step;
+      clampTopCam();
+      syncTopDownNavUI();
+    };
+    const stop = () => {
+      if (state.topCam.panX === dx && state.topCam.panY === dy) {
+        state.topCam.panX = 0;
+        state.topCam.panY = 0;
+      }
+    };
+    el.addEventListener('pointerdown', start);
+    el.addEventListener('pointerup', stop);
+    el.addEventListener('pointercancel', stop);
+    el.addEventListener('pointerleave', stop);
+  }
+  bindPanButton('nav-fwd', 0, -1);
+  bindPanButton('nav-back', 0, 1);
+  bindPanButton('nav-left', -1, 0);
+  bindPanButton('nav-right', 1, 0);
+
+  document.getElementById('nav-center').addEventListener('click', () => {
+    if (state.topCam.targetZoom > 1.15) {
+      // Toggle full-battlefield overview!
+      state.topCam.targetZoom = 1.0;
+      state.topCam.targetCx = 0.5;
+      state.topCam.targetCy = 0.5;
+    } else {
+      const blueStart = state.towers.filter(t => t.faction === 'blue').sort((a, b) => b.ny - a.ny)[0];
+      state.topCam.targetZoom = isMegaMap() ? 2.35 : 1.65;
+      state.topCam.targetCx = blueStart ? blueStart.nx : 0.5;
+      state.topCam.targetCy = blueStart ? blueStart.ny : 0.5;
+    }
+    clampTopCam();
+    syncTopDownNavUI();
+  });
+
+  document.getElementById('nav-zoom-in').addEventListener('click', () => {
+    state.topCam.targetZoom = Math.min(isMegaMap() ? 3.5 : 2.5, state.topCam.targetZoom + 0.35);
+    clampTopCam();
+    syncTopDownNavUI();
+  });
+
+  document.getElementById('nav-zoom-out').addEventListener('click', () => {
+    state.topCam.targetZoom = Math.max(0.95, state.topCam.targetZoom - 0.35);
+    clampTopCam();
+    syncTopDownNavUI();
+  });
+
+  canvas.addEventListener('wheel', (e) => {
+    if (!isTopDownMode() || state.builder.active || isAnyModalOpen()) return;
+    e.preventDefault();
+    const delta = e.deltaY < 0 ? 0.25 : -0.25;
+    state.topCam.targetZoom += delta;
+    clampTopCam();
+    syncTopDownNavUI();
+  }, { passive: false });
 
   document.getElementById('btn-speed').addEventListener('click', () => {
     state.speedMult = state.speedMult === 1 ? 1.5 : state.speedMult === 1.5 ? 2 : 1;
@@ -5942,9 +6643,16 @@
   document.getElementById('btn-close-maps').addEventListener('click', closeModals);
   document.getElementById('btn-close-armory').addEventListener('click', closeModals);
   document.getElementById('tab-campaign').addEventListener('click', () => switchMapsTab('campaign'));
+  document.getElementById('tab-mega').addEventListener('click', () => switchMapsTab('mega'));
   document.getElementById('tab-custom').addEventListener('click', () => switchMapsTab('custom'));
   document.getElementById('tab-skirmish').addEventListener('click', () => switchMapsTab('skirmish'));
   document.getElementById('tab-guide').addEventListener('click', () => switchMapsTab('guide'));
+
+  document.getElementById('btn-launch-mega').addEventListener('click', () => {
+    const cfg = generateMega100Config();
+    closeModals();
+    loadLevel(cfg, 'skirmish');
+  });
 
   document.getElementById('btn-launch-skirmish').addEventListener('click', () => {
     const cfg = generateSkirmishConfig();
@@ -5985,6 +6693,8 @@
       loadLevel(CAMPAIGN_LEVELS[state.levelConfig.id], 'campaign');
     } else if (state.mode === 'custom') {
       enterBuilder(state.levelConfig);
+    } else if (state.levelConfig?.isMega100) {
+      loadLevel(generateMega100Config(), 'skirmish');
     } else {
       loadLevel(generateSkirmishConfig(), 'skirmish');
     }
@@ -5994,6 +6704,7 @@
     saveData = defaultSave();
     persistSave();
     renderArmoryModal();
+    syncTopDownNavUI();
     syncHudUI();
   });
 
@@ -6034,6 +6745,7 @@
       overdriveTimer: state.overdriveTimer,
       aiTimers: state.aiTimers,
       focusTowerId: state.cam.focusTowerId,
+      topCam: { cx: state.topCam.cx, cy: state.topCam.cy, zoom: state.topCam.zoom },
       fortressTurrets: savedTurrets,
       nextId,
       towers: state.towers,
@@ -6082,6 +6794,7 @@
       state.tutorialDismissed = true;
       nextId = Math.max(nextId, (snap.nextId || 100) + 1);
       state.decors = generateDecorations(state.towers, state.walls);
+      rebuildRoadPairs();
       state.fortresses = [];
       state.fortressTurrets = snap.fortressTurrets || {};
       for (const t of Object.values(state.fortressTurrets)) {
@@ -6097,6 +6810,12 @@
         state.cam.focusY = focused.ny;
         setCameraFocusTower(focused);
       }
+      if (snap.topCam) {
+        state.topCam.cx = state.topCam.targetCx = snap.topCam.cx ?? 0.5;
+        state.topCam.cy = state.topCam.targetCy = snap.topCam.cy ?? 0.5;
+        state.topCam.zoom = state.topCam.targetZoom = snap.topCam.zoom ?? (snap.levelConfig.isMega100 ? 2.35 : 1.0);
+        clampTopCam();
+      }
 
       const prefix = state.mode === 'campaign' ? `Level ${state.levelConfig.id} · ` : (state.mode === 'custom' ? 'Custom · ' : '');
       document.getElementById('hud-level-title').textContent = `${prefix}${state.levelConfig.name}`;
@@ -6107,6 +6826,7 @@
       document.getElementById('tower-upgrade-panel').classList.add('hidden');
       document.getElementById('tutorial-toast').classList.add('hidden');
       syncSiegeStowedBanner();
+      syncTopDownNavUI();
       syncHudUI();
       return true;
     } catch {
