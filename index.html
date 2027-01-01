@@ -427,6 +427,11 @@
       ✨ SIEGE HIDDEN · Press &amp; hold anywhere on the battlefield to reappear it!
     </div>
 
+    <!-- Full Command Active Indicator -->
+    <div id="full-command-pill" class="hidden absolute top-3 left-1/2 -translate-x-1/2 z-20 px-4 py-1.5 rounded-full bg-amber-500 text-slate-950 font-black text-xs shadow-lg pointer-events-none">
+      👑 FULL COMMAND ACTIVE · Click Full Command again to stop
+    </div>
+
     <!-- Stage Builder Top Toolbar -->
     <div id="builder-banner" class="hidden absolute top-2.5 left-1/2 -translate-x-1/2 z-20 max-w-[96%] px-3 py-1.5 rounded-xl bg-slate-900/92 text-white border border-blue-500/60 shadow-xl flex flex-wrap items-center justify-center gap-2 text-xs">
       <span class="font-black text-sky-400">STAGE BUILDER</span>
@@ -435,6 +440,12 @@
         <option value="canyon">Sandstone</option>
         <option value="bastion">Iron Bastion</option>
         <option value="frostpeak">Frostpeak</option>
+      </select>
+      <select id="bld-size" class="px-2 py-1 rounded-lg bg-slate-800 border border-slate-600 text-white text-xs font-semibold" title="Choose battlefield arena size">
+        <option value="small">Size: Compact</option>
+        <option value="normal" selected>Size: Standard</option>
+        <option value="large">Size: Large</option>
+        <option value="mega">Size: Giant</option>
       </select>
       <button id="bld-clear" class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs font-semibold">Clear</button>
       <button id="bld-save" class="px-2.5 py-1 rounded-lg bg-amber-500 hover:opacity-90 text-slate-950 text-xs font-bold">💾 Save</button>
@@ -840,7 +851,7 @@
       </div>
 
       <!-- Booster Buttons -->
-      <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+      <div class="flex flex-wrap items-center gap-1.5 sm:gap-2 shrink-0">
         <button id="boost-bomb" class="booster-btn flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-xl bg-[var(--secondary)] border border-[var(--border)] hover:opacity-90 transition text-xs font-bold" title="Drop an Airstrike (-12 troops) on an enemy tower (Cost: 50)">
           <span>💣</span>
           <span class="hidden sm:inline">Airstrike</span>
@@ -855,6 +866,11 @@
           <span>🪂</span>
           <span class="hidden sm:inline">Reinforce</span>
           <span class="px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-500 font-mono text-xs">45</span>
+        </button>
+        <button id="boost-command" class="booster-btn flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-xl bg-[var(--secondary)] border border-[var(--border)] hover:opacity-90 transition text-xs font-bold" title="Rally ALL nearby Blue towers in range onto one tower until you click Full Command again (Cost: 35)">
+          <span>👑</span>
+          <span id="boost-command-label" class="hidden sm:inline">Full Command</span>
+          <span id="boost-command-cost" class="px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-500 font-mono text-xs">35</span>
         </button>
       </div>
 
@@ -1641,6 +1657,7 @@
     maxEnergy: 100,
     overdriveTimer: 0,
     activeBooster: null,
+    fullCommand: null,    // { targetId } when Full Command rally is locked on
     aiTimers: {},
     shake: 0,
     result: null,
@@ -1653,6 +1670,7 @@
       type: 'barracks',   // 'barracks' | 'tank' | 'artillery' | 'bunker' | 'airfield' | 'tesla'
       troops: 20,
       biome: 'greenfield',
+      arenaSize: 'normal', // 'small' | 'normal' | 'large' | 'mega'
       wallStart: null,
       hoverWorld: null,
       editStageId: null,
@@ -1692,12 +1710,33 @@
 
   let nextId = 1;
 
+  const ARENA_SIZE_LABELS = {
+    small: 'Compact',
+    normal: 'Standard',
+    large: 'Large',
+    mega: 'Giant'
+  };
+
+  function getActiveArenaSize() {
+    if (state.builder.active) return state.builder.arenaSize || 'normal';
+    return (state.levelConfig && state.levelConfig.arenaSize) || 'normal';
+  }
+
   function isTopDownMode() {
     return saveData.camMode === 'topdown';
   }
 
   function getMegaGridN() {
+    if (state.builder.active) {
+      const sz = state.builder.arenaSize || 'normal';
+      if (sz === 'mega') return 16;
+      if (sz === 'large') return 10;
+      return 0;
+    }
     if (state.levelConfig && state.levelConfig.megaGridN) return state.levelConfig.megaGridN;
+    const sz = state.levelConfig && state.levelConfig.arenaSize;
+    if (sz === 'mega') return 16;
+    if (sz === 'large') return 10;
     if (state.towers.length >= 200) return 16;
     if (state.towers.length >= 120) return 12;
     if ((state.levelConfig && state.levelConfig.isMega100) || state.towers.length >= 45) return 10;
@@ -1726,7 +1765,7 @@
 
   function getTowerSendRange(tower) {
     const g = getMegaGridN();
-    const base = g >= 16 ? 0.132 : g >= 12 ? 0.175 : g >= 10 ? 0.215 : 0.43;
+    const base = g >= 16 ? 0.132 : g >= 12 ? 0.175 : g >= 10 ? 0.215 : (getActiveArenaSize() === 'small' ? 0.52 : 0.43);
     return (tower && tower.type === 'airfield') ? base * 1.16 : base;
   }
 
@@ -1736,7 +1775,9 @@
   }
 
   function getTopDownMetrics() {
-    const baseSize = Math.min(viewW, viewH) * 0.90;
+    const sz = getActiveArenaSize();
+    const baseFrac = sz === 'small' ? 0.72 : 0.90;
+    const baseSize = Math.min(viewW, viewH) * baseFrac;
     const worldPx = baseSize * state.topCam.zoom;
     const originX = viewW * 0.5 - state.topCam.cx * worldPx;
     const originY = viewH * 0.5 - state.topCam.cy * worldPx;
@@ -1750,7 +1791,7 @@
     } else if (g >= 10) {
       towerScale = Math.max(0.40, Math.min(1.12, worldPx / 1540));
     } else {
-      towerScale = Math.max(0.72, Math.min(1.32, state.topCam.zoom * 0.94));
+      towerScale = Math.max(0.72, Math.min(1.32, state.topCam.zoom * (sz === 'small' ? 1.02 : 0.94)));
     }
     return { baseSize, worldPx, originX, originY, towerScale, mega };
   }
@@ -1778,7 +1819,7 @@
   function syncTopDownNavUI() {
     const nav = document.getElementById('topdown-nav');
     if (!nav) return;
-    const show = isTopDownMode() && !state.builder.active && !state.result;
+    const show = isTopDownMode() && !state.result && (!state.builder.active || isMegaMap());
     nav.classList.toggle('hidden', !show);
     const zLbl = document.getElementById('nav-zoom-label');
     if (zLbl) zLbl.textContent = `${Math.round(state.topCam.targetZoom * 100)}%`;
@@ -1809,19 +1850,27 @@
   // Compute current 3D perspective trapezoid geometry
   function getPerspectiveMetrics() {
     const behind = saveData.camMode !== 'high';
-    const topY = viewH * (behind ? 0.145 : 0.085);
-    const botY = viewH * (behind ? 0.935 : 0.945);
-    const nearW = Math.min(viewW * 0.93, viewH * 1.62);
+    const sz = getActiveArenaSize();
+    const topY = viewH * (behind ? (sz === 'small' ? 0.20 : 0.145) : (sz === 'small' ? 0.145 : 0.085));
+    const botY = viewH * (behind ? (sz === 'small' ? 0.88 : 0.935) : (sz === 'small' ? 0.895 : 0.945));
+    const nearW = sz === 'small'
+      ? Math.min(viewW * 0.72, viewH * 1.24)
+      : sz === 'mega'
+      ? Math.min(viewW * 0.98, viewH * 1.92)
+      : sz === 'large'
+      ? Math.min(viewW * 0.96, viewH * 1.80)
+      : Math.min(viewW * 0.93, viewH * 1.62);
     const farRatio = behind ? 0.58 : 0.78;
     const farW = nearW * farRatio;
     const curveExp = behind ? 1.24 : 1.08;
+    const scaleMult = sz === 'mega' ? 0.58 : sz === 'large' ? 0.78 : sz === 'small' ? 1.05 : 1.0;
 
     // Gentle behind-the-tower horizontal camera shift so you literally gaze from behind your active Blue tower
     const maxShift = Math.max(0, (viewW - nearW) * 0.35 + nearW * 0.045);
     const panNear = (0.5 - state.cam.focusX) * (behind ? Math.min(maxShift + 26, viewW * 0.09) : 0);
     const panFar = panNear * 0.35;
 
-    return { topY, botY, nearW, farW, curveExp, panNear, panFar, behind };
+    return { topY, botY, nearW, farW, curveExp, panNear, panFar, behind, scaleMult };
   }
 
   // Project normalized battlefield coordinates (nx: 0..1 left-right, ny: 0..1 far-near)
@@ -1842,7 +1891,7 @@
     const sx = cx + (nx - 0.5) * rowW;
     const minScale = m.behind ? 0.66 : 0.80;
     const maxScale = m.behind ? 1.22 : 1.08;
-    const scale = minScale + (maxScale - minScale) * depthT;
+    const scale = (minScale + (maxScale - minScale) * depthT) * (m.scaleMult || 1.0);
     return { x: sx, y: sy - elev * scale, groundY: sy, scale, depthT };
   }
 
@@ -2386,10 +2435,14 @@
   }
 
   function syncSiegeStowedBanner() {
+    const fcPill = document.getElementById('full-command-pill');
+    const showFc = !!(state.fullCommand && !state.builder.active && !state.result && !state.userPaused && !state.activeBooster);
+    if (fcPill) fcPill.classList.toggle('hidden', !showFc);
+
     const banner = document.getElementById('siege-stowed-banner');
     if (!banner) return;
     const info = getBlueSiegeInfo();
-    const show = !!(info && info.turret.stowed && !state.builder.active && !state.result && !state.userPaused && !state.activeBooster);
+    const show = !!(info && info.turret.stowed && !showFc && !state.builder.active && !state.result && !state.userPaused && !state.activeBooster);
     banner.classList.toggle('hidden', !show);
   }
 
@@ -2782,6 +2835,7 @@
     state.energy = 50;
     state.overdriveTimer = 0;
     state.activeBooster = null;
+    state.fullCommand = null;
     state.shake = 0;
     state.result = null;
     state.allAisDefeatedAnnounced = false;
@@ -3083,7 +3137,62 @@
   }
 
   function boosterDisplayName(kind) {
-    return kind === 'bomb' ? 'Airstrike 💣' : kind === 'surge' ? 'Overdrive ⚡' : 'Reinforce 🪂';
+    if (kind === 'bomb') return 'Airstrike 💣';
+    if (kind === 'surge') return 'Overdrive ⚡';
+    if (kind === 'command') return 'Full Command 👑';
+    return 'Reinforce 🪂';
+  }
+
+  function getFullCommandSenders(target) {
+    if (!target) return [];
+    return state.towers.filter(src =>
+      src.faction === 'blue' &&
+      src.id !== target.id &&
+      isWithinSendRange(src, target) &&
+      !isBlockedByWall(src, target) &&
+      !getPerimeterBlockInfo(src, target)
+    );
+  }
+
+  function ensureFullCommandLanes() {
+    if (!state.fullCommand) return 0;
+    const target = findTower(state.fullCommand.targetId);
+    if (!target) {
+      stopFullCommand(false);
+      return 0;
+    }
+    const senders = getFullCommandSenders(target);
+    let created = 0;
+    for (const src of senders) {
+      const existing = state.lanes.find(l => l.fromId === src.id && l.toId === target.id);
+      if (!existing) {
+        if (createOrToggleLane(src, target, false)) created++;
+      }
+    }
+    return senders.length;
+  }
+
+  function stopFullCommand(withFeedback = true) {
+    if (!state.fullCommand) return;
+    const targetId = state.fullCommand.targetId;
+    const target = findTower(targetId);
+    state.fullCommand = null;
+
+    const toRemove = state.lanes.filter(l => l.faction === 'blue' && l.toId === targetId).map(l => l.id);
+    for (const lid of toRemove) {
+      removeLane(lid, false);
+    }
+
+    if (withFeedback) {
+      SFX.cut();
+      if (target) {
+        const p = project(target.nx, target.ny, 14);
+        spawnBurst(p.x, p.y, '#fbbf24', 14, 110);
+        addFloatText(p.x, p.y - 22, 'FULL COMMAND OFF', '#fde047');
+      }
+    }
+    syncBoosterButtons();
+    syncSiegeStowedBanner();
   }
 
   function updateStuffyAdFrame() {
@@ -3169,13 +3278,15 @@
       return;
     }
 
-    const cost = kind === 'bomb' ? 50 : 45;
+    const cost = kind === 'bomb' ? 50 : kind === 'command' ? 35 : 45;
     if (state.energy < cost) return;
     state.activeBooster = kind;
     const banner = document.getElementById('aim-banner');
     document.getElementById('aim-banner-text').textContent =
       kind === 'bomb'
         ? 'Tap or click an enemy tower to call an Airstrike (-12 troops)'
+        : kind === 'command'
+        ? '👑 Tap any tower — all nearby Blue towers in range will march on it until you click Full Command again!'
         : 'Tap or click any Blue tower to drop +10 Paratroopers';
     banner.classList.remove('hidden');
     syncBoosterButtons();
@@ -3184,6 +3295,11 @@
 
   function setActiveBooster(kind) {
     if (state.result || state.userPaused) return;
+    // Clicking Full Command while active immediately stops it WITHOUT another ad!
+    if (kind === 'command' && state.fullCommand) {
+      stopFullCommand(true);
+      return;
+    }
     // Allow cancelling an already-armed booster without re-watching the ad
     if (kind !== 'surge' && state.activeBooster === kind) {
       state.activeBooster = null;
@@ -3196,7 +3312,7 @@
     if (kind === 'surge') {
       if (state.energy < 60 || state.overdriveTimer > 0) return;
     } else {
-      const cost = kind === 'bomb' ? 50 : 45;
+      const cost = kind === 'bomb' ? 50 : kind === 'command' ? 35 : 45;
       if (state.energy < cost) return;
     }
     openStuffyRentalAd(kind);
@@ -3237,6 +3353,38 @@
       spawnBurst(p.x, p.y, '#60a5fa', 18, 130);
       addFloatText(p.x, p.y - 24, '+10 DROP', '#93c5fd');
       SFX.drop();
+      syncBoosterButtons();
+      syncSiegeStowedBanner();
+      return true;
+    }
+
+    if (state.activeBooster === 'command') {
+      if (tower.faction !== 'blue') {
+        const perimBlock = getPerimeterBlockInfo({ faction: 'blue', type: 'barracks' }, tower);
+        if (perimBlock) {
+          SFX.blocked();
+          const p = project(tower.nx, tower.ny, 14);
+          addFloatText(p.x, p.y - 18, perimBlock.reason, '#fde047');
+          return false;
+        }
+      }
+      const senders = getFullCommandSenders(tower);
+      if (senders.length === 0) {
+        SFX.blocked();
+        const p = project(tower.nx, tower.ny, 14);
+        addFloatText(p.x, p.y - 18, 'NO BLUE TOWERS IN RANGE!', '#f87171');
+        return false;
+      }
+      state.energy -= 35;
+      state.activeBooster = null;
+      document.getElementById('aim-banner').classList.add('hidden');
+      state.fullCommand = { targetId: tower.id };
+      ensureFullCommandLanes();
+      tower.pulse = 1.25;
+      const p = project(tower.nx, tower.ny, 14);
+      spawnBurst(p.x, p.y, '#fbbf24', 24, 145);
+      addFloatText(p.x, p.y - 26, `👑 FULL COMMAND (${senders.length})!`, '#fde047');
+      SFX.surge();
       syncBoosterButtons();
       syncSiegeStowedBanner();
       return true;
@@ -3343,8 +3491,8 @@
     state.cam.focusX += (state.cam.targetX - state.cam.focusX) * Math.min(1, rawDt * 4.5);
     state.cam.focusY += (state.cam.targetY - state.cam.focusY) * Math.min(1, rawDt * 4.5);
 
-    // Smooth Top-Down Square battlefield panning (Forward / Back / Left / Right + Zoom, works even while Paused!)
-    if (isTopDownMode() && !state.builder.active) {
+    // Smooth Top-Down Square battlefield panning (Forward / Back / Left / Right + Zoom, works while Paused & in Builder!)
+    if (isTopDownMode()) {
       const k = state.topCam.keys;
       let dx = state.topCam.panX || 0;
       let dy = state.topCam.panY || 0;
@@ -3371,6 +3519,7 @@
 
     if (state.overdriveTimer > 0) state.overdriveTimer = Math.max(0, state.overdriveTimer - dt);
     state.energy = Math.min(state.maxEnergy, state.energy + dt * 3.8);
+    if (state.fullCommand) ensureFullCommandLanes();
 
     const infLvl = saveData.upgrades.infantry || 0;
     const tnkLvl = saveData.upgrades.tank || 0;
@@ -3822,6 +3971,7 @@
     clearLiveMatch();
     state.result = outcome;
     state.activeBooster = null;
+    state.fullCommand = null;
     state.userPaused = false;
     state.siegeHold = null;
     closeTowerUpgradePanel();
@@ -5417,6 +5567,36 @@
       ctx.ellipse(0, 2, r + 10 + Math.sin(now * 8) * 2, (r + 10) * 0.72, 0, 0, Math.PI * 2);
       ctx.stroke();
       ctx.restore();
+    } else if (state.activeBooster === 'command' && getFullCommandSenders(t).length > 0) {
+      ctx.save();
+      ctx.strokeStyle = '#fbbf24';
+      ctx.lineWidth = 2.8;
+      ctx.setLineDash([6, 4]);
+      ctx.beginPath();
+      ctx.ellipse(0, 2, r + 11 + Math.sin(now * 8) * 2.5, (r + 11) * 0.72, 0, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // Active Full Command rally target beacon
+    if (state.fullCommand && state.fullCommand.targetId === t.id) {
+      ctx.save();
+      const pulseR = r + 11 + Math.sin(now * 7) * 3;
+      ctx.strokeStyle = '#fbbf24';
+      ctx.lineWidth = 3.2;
+      ctx.shadowColor = 'rgba(251,191,36,0.75)';
+      ctx.shadowBlur = 10;
+      ctx.beginPath();
+      ctx.ellipse(0, 2, pulseR, pulseR * (isTopDownMode() ? 1.0 : 0.72), 0, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.setLineDash([7, 5]);
+      ctx.lineDashOffset = -now * 24;
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.ellipse(0, 2, pulseR + 5, (pulseR + 5) * (isTopDownMode() ? 1.0 : 0.72), 0, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
     }
 
     // Capture shockwave
@@ -6084,6 +6264,8 @@
     });
     document.getElementById('bld-troops-val').textContent = String(b.troops);
     document.getElementById('bld-biome').value = b.biome;
+    const szEl = document.getElementById('bld-size');
+    if (szEl) szEl.value = b.arenaSize || 'normal';
   }
 
   function enterBuilder(stageToEdit = null) {
@@ -6091,6 +6273,7 @@
     state.userPaused = false;
     closeTowerUpgradePanel();
     state.activeBooster = null;
+    state.fullCommand = null;
     document.getElementById('aim-banner').classList.add('hidden');
     document.getElementById('paused-banner').classList.add('hidden');
     document.getElementById('result-overlay').classList.add('hidden');
@@ -6106,6 +6289,7 @@
     state.builder.hoverWorld = null;
     state.builder.editStageId = stageToEdit ? stageToEdit.id : null;
     state.builder.biome = (stageToEdit && stageToEdit.biome) || state.builder.biome || 'greenfield';
+    state.builder.arenaSize = (stageToEdit && stageToEdit.arenaSize) || (stageToEdit && stageToEdit.megaGridN >= 16 ? 'mega' : stageToEdit && stageToEdit.megaGridN >= 10 ? 'large' : 'normal');
 
     state.biome = BIOMES[state.builder.biome] || BIOMES.greenfield;
     state.lanes = [];
@@ -6158,14 +6342,15 @@
     recomputeFortresses(false);
 
     document.getElementById('hud-level-title').textContent = stageToEdit ? `Builder · ${stageToEdit.name}` : 'Stage Builder · Custom Map';
-    document.getElementById('hud-biome-pill').textContent = state.biome.name;
-    document.getElementById('hud-subtext').textContent = 'Click plateau to place/update towers · Drag with Wall tool · Close 3+ Blue towers for Blue Fortress!';
+    document.getElementById('hud-biome-pill').textContent = `${state.biome.name} · ${ARENA_SIZE_LABELS[state.builder.arenaSize] || 'Standard'}`;
+    document.getElementById('hud-subtext').textContent = 'Click plateau to place/update towers · Pick Arena Size above · Drag with Wall tool';
     document.getElementById('builder-banner').classList.remove('hidden');
     document.getElementById('builder-footer').classList.remove('hidden');
     document.getElementById('battle-footer').classList.add('hidden');
 
     syncBuilderPaletteUI();
     syncBuilderDeleteBtn();
+    syncTopDownNavUI();
     syncPauseState();
     syncHudUI();
   }
@@ -6191,13 +6376,18 @@
   function exportBuilderConfig(stageName = null) {
     const id = state.builder.editStageId || Date.now();
     const num = saveData.customStages.length + 1;
+    const sz = state.builder.arenaSize || 'normal';
+    const megaGridN = sz === 'mega' ? 16 : sz === 'large' ? 10 : 0;
     return {
       id,
       name: stageName || `My Stage #${num}`,
       biome: state.builder.biome,
+      arenaSize: sz,
+      ...(megaGridN > 0 ? { isMega100: true, megaGridN } : {}),
+      ...(sz === 'mega' ? { forceTopDown: true } : {}),
       aiSpeed: 2.0,
-      parTime: 75,
-      reward: 220,
+      parTime: sz === 'mega' ? 240 : sz === 'large' ? 140 : 75,
+      reward: sz === 'mega' ? 450 : sz === 'large' ? 300 : 220,
       tutorial: '',
       isCustom: true,
       towers: state.towers.map(t => ({
@@ -6218,17 +6408,21 @@
 
   function handleBuilderPointerDown(pos, e) {
     const b = state.builder;
+    const sz = b.arenaSize || 'normal';
+    const margin = sz === 'mega' ? 0.04 : sz === 'large' ? 0.05 : sz === 'small' ? 0.10 : 0.08;
     const w = unproject(pos.x, pos.y);
-    const nx = Math.max(0.08, Math.min(0.92, w.nx));
-    const ny = Math.max(0.09, Math.min(0.91, w.ny));
+    const nx = Math.max(margin, Math.min(1 - margin, w.nx));
+    const ny = Math.max(margin, Math.min(1 - margin, w.ny));
     b.hoverWorld = { nx, ny };
 
-    const hitTower = hitTestTower(pos.x, pos.y, 16);
+    const hitPad = sz === 'mega' ? 10 : sz === 'large' ? 13 : 16;
+    const hitTower = hitTestTower(pos.x, pos.y, hitPad);
 
     if (b.tool === 'erase' || e.button === 2) {
       if (hitTower) {
         state.towers = state.towers.filter(t => t.id !== hitTower.id);
         state.towers.forEach((t, idx) => { t.idx = idx; });
+        rebuildRoadPairs();
         recomputeFortresses(false);
         SFX.cut();
         addFloatText(pos.x, pos.y - 10, 'REMOVED', '#f87171');
@@ -6240,6 +6434,7 @@
         const p1 = project(wl.x1, wl.y1), p2 = project(wl.x2, wl.y2);
         if (distToSegment(pos.x, pos.y, p1.x, p1.y, p2.x, p2.y) < 18) {
           state.walls.splice(i, 1);
+          rebuildRoadPairs();
           recomputeFortresses(false);
           SFX.cut();
           addFloatText(pos.x, pos.y - 10, 'WALL REMOVED', '#f87171');
@@ -6261,8 +6456,9 @@
         SFX.connect();
         addFloatText(pos.x, pos.y - 16, `${FACTIONS[b.team].name.split(' ')[0]} ${TOWER_TYPES[b.type].label}`, '#93c5fd');
       } else {
-        if (state.towers.length >= 24) {
-          addFloatText(pos.x, pos.y - 12, 'Max 24 towers!', '#f87171');
+        const maxTowers = sz === 'mega' ? 256 : sz === 'large' ? 100 : sz === 'small' ? 16 : 30;
+        if (state.towers.length >= maxTowers) {
+          addFloatText(pos.x, pos.y - 12, `Max ${maxTowers} towers for ${ARENA_SIZE_LABELS[sz]}!`, '#f87171');
           return;
         }
         state.towers.push({
@@ -6283,6 +6479,7 @@
           lastTier: tierForTroops(b.troops)
         });
         state.decors = generateDecorations(state.towers, state.walls);
+        rebuildRoadPairs();
         recomputeFortresses(false);
         SFX.connect();
       }
@@ -6691,10 +6888,29 @@
     const bBomb = document.getElementById('boost-bomb');
     const bSurge = document.getElementById('boost-surge');
     const bDrop = document.getElementById('boost-drop');
+    const bCmd = document.getElementById('boost-command');
+    const bCmdLbl = document.getElementById('boost-command-label');
+    const bCmdCost = document.getElementById('boost-command-cost');
 
     bBomb.disabled = state.energy < 50 || !!state.result || state.userPaused;
     bSurge.disabled = state.energy < 60 || state.overdriveTimer > 0 || !!state.result || state.userPaused;
     bDrop.disabled = state.energy < 45 || !!state.result || state.userPaused;
+
+    const cmdActive = !!state.fullCommand;
+    const cmdArmed = state.activeBooster === 'command';
+    if (bCmd) {
+      bCmd.disabled = (!cmdActive && !cmdArmed && state.energy < 35) || !!state.result || state.userPaused;
+      bCmd.classList.toggle('booster-active', cmdActive || cmdArmed);
+    }
+    if (bCmdLbl) {
+      bCmdLbl.textContent = cmdActive ? 'Stop Command' : 'Full Command';
+    }
+    if (bCmdCost) {
+      bCmdCost.textContent = cmdActive ? 'ON' : '35';
+      bCmdCost.className = cmdActive
+        ? 'px-1.5 py-0.5 rounded bg-emerald-600 text-white font-mono text-xs font-bold'
+        : 'px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-500 font-mono text-xs';
+    }
 
     bBomb.classList.toggle('booster-active', state.activeBooster === 'bomb');
     bDrop.classList.toggle('booster-active', state.activeBooster === 'drop');
@@ -6846,6 +7062,7 @@
 
     for (const st of stages) {
       const b = BIOMES[st.biome] || BIOMES.greenfield;
+      const szLabel = ARENA_SIZE_LABELS[st.arenaSize || (st.megaGridN >= 16 ? 'mega' : st.megaGridN >= 10 ? 'large' : 'normal')] || 'Standard';
       const aiCount = new Set((st.towers || []).filter(t => t.faction !== 'blue' && t.faction !== 'neutral').map(t => t.faction)).size;
       const isSelected = customDeleteMode && selectedDeleteStageIds.has(st.id);
       const card = document.createElement('div');
@@ -6865,7 +7082,7 @@
               </div>
               <span class="text-xs px-2 py-0.5 rounded-full bg-[var(--card)] border border-[var(--border)] shrink-0">${b.name}</span>
             </div>
-            <div class="text-xs text-[var(--muted-foreground)] mt-1">${(st.towers || []).length} Towers · ${aiCount} AI Team${aiCount === 1 ? '' : 's'} · ${(st.walls || []).length} Walls</div>
+            <div class="text-xs text-[var(--muted-foreground)] mt-1">${szLabel} Arena · ${(st.towers || []).length} Towers · ${aiCount} AI Team${aiCount === 1 ? '' : 's'} · ${(st.walls || []).length} Walls</div>
           </div>
           <div class="text-xs font-bold ${isSelected ? 'text-red-400' : 'text-[var(--muted-foreground)]'}">
             ${isSelected ? 'Selected for deletion (tap to unselect)' : 'Tap to select this map'}
@@ -6883,7 +7100,7 @@
               <span class="font-bold text-xs sm:text-sm truncate">${st.name}</span>
               <span class="text-xs px-2 py-0.5 rounded-full bg-[var(--card)] border border-[var(--border)]">${b.name}</span>
             </div>
-            <div class="text-xs text-[var(--muted-foreground)] mt-1">${(st.towers || []).length} Towers · ${aiCount} AI Team${aiCount === 1 ? '' : 's'} · ${(st.walls || []).length} Walls</div>
+            <div class="text-xs text-[var(--muted-foreground)] mt-1">${szLabel} Arena · ${(st.towers || []).length} Towers · ${aiCount} AI Team${aiCount === 1 ? '' : 's'} · ${(st.walls || []).length} Walls</div>
           </div>
           <div class="flex items-center gap-1.5">
             <button data-act="play" class="flex-1 py-1.5 px-2.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold transition">▶ Play</button>
@@ -7048,7 +7265,7 @@
       setUserPaused(!state.userPaused);
       return;
     }
-    if (isTopDownMode() && !state.builder.active && !isAnyModalOpen()) {
+    if (isTopDownMode() && !isAnyModalOpen()) {
       if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'KeyW', 'KeyA', 'KeyS', 'KeyD'].includes(e.code)) {
         e.preventDefault();
         state.topCam.keys[e.code] = true;
@@ -7146,7 +7363,26 @@
   document.getElementById('bld-biome').addEventListener('change', (e) => {
     state.builder.biome = e.target.value;
     state.biome = BIOMES[state.builder.biome] || BIOMES.greenfield;
-    document.getElementById('hud-biome-pill').textContent = state.biome.name;
+    document.getElementById('hud-biome-pill').textContent = `${state.biome.name} · ${ARENA_SIZE_LABELS[state.builder.arenaSize] || 'Standard'}`;
+  });
+  document.getElementById('bld-size').addEventListener('change', (e) => {
+    const sz = e.target.value;
+    state.builder.arenaSize = ['small', 'normal', 'large', 'mega'].includes(sz) ? sz : 'normal';
+    if (state.builder.arenaSize === 'mega' && saveData.camMode !== 'topdown') {
+      saveData.camMode = 'topdown';
+      persistSave();
+    }
+    state.topCam.cx = state.topCam.targetCx = 0.5;
+    state.topCam.cy = state.topCam.targetCy = 0.5;
+    state.topCam.zoom = state.topCam.targetZoom = 1.0;
+    clampTopCam();
+    state.decors = generateDecorations(state.towers, state.walls);
+    rebuildRoadPairs();
+    recomputeFortresses(false);
+    document.getElementById('hud-biome-pill').textContent = `${state.biome.name} · ${ARENA_SIZE_LABELS[state.builder.arenaSize] || 'Standard'}`;
+    syncTopDownNavUI();
+    syncHudUI();
+    addFloatText(viewW * 0.5, viewH * 0.45, `ARENA: ${(ARENA_SIZE_LABELS[state.builder.arenaSize] || 'Standard').toUpperCase()}`, '#38bdf8');
   });
   document.querySelectorAll('.bld-tool-btn').forEach(btn => {
     btn.addEventListener('click', () => {
@@ -7321,7 +7557,7 @@
   });
 
   canvas.addEventListener('wheel', (e) => {
-    if (!isTopDownMode() || state.builder.active || isAnyModalOpen()) return;
+    if (!isTopDownMode() || isAnyModalOpen()) return;
     e.preventDefault();
     const delta = e.deltaY < 0 ? 0.25 : -0.25;
     state.topCam.targetZoom += delta;
@@ -7382,6 +7618,7 @@
   document.getElementById('boost-bomb').addEventListener('click', () => setActiveBooster('bomb'));
   document.getElementById('boost-surge').addEventListener('click', () => setActiveBooster('surge'));
   document.getElementById('boost-drop').addEventListener('click', () => setActiveBooster('drop'));
+  document.getElementById('boost-command').addEventListener('click', () => setActiveBooster('command'));
   document.getElementById('btn-cancel-aim').addEventListener('click', () => {
     state.activeBooster = null;
     document.getElementById('aim-banner').classList.add('hidden');
@@ -7462,6 +7699,7 @@
       capturesByBlue: state.capturesByBlue,
       energy: state.energy,
       overdriveTimer: state.overdriveTimer,
+      fullCommand: state.fullCommand ? { targetId: state.fullCommand.targetId } : null,
       aiTimers: state.aiTimers,
       focusTowerId: state.cam.focusTowerId,
       topCam: { cx: state.topCam.cx, cy: state.topCam.cy, zoom: state.topCam.zoom },
@@ -7514,6 +7752,9 @@
       state.energy = snap.energy ?? 50;
       state.overdriveTimer = snap.overdriveTimer || 0;
       state.activeBooster = null;
+      state.fullCommand = (snap.fullCommand && state.towers.some(t => t.id === snap.fullCommand.targetId))
+        ? { targetId: snap.fullCommand.targetId }
+        : null;
       state.aiTimers = { ...makeDefaultAiTimers(), ...(snap.aiTimers || {}) };
       state.shake = 0;
       state.result = null;
