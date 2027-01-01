@@ -543,7 +543,7 @@
         <!-- Tabs -->
         <div class="flex flex-wrap gap-2 px-4 pt-3 pb-2 border-b border-[var(--border)] shrink-0">
           <button id="tab-campaign" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-blue-600 text-white transition">Campaign (12)</button>
-          <button id="tab-mega" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-[var(--secondary)] text-[var(--foreground)] border border-[var(--border)] transition">100-Tower Square</button>
+          <button id="tab-mega" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-[var(--secondary)] text-[var(--foreground)] border border-[var(--border)] transition">Mega Square (256)</button>
           <button id="tab-custom" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-[var(--secondary)] text-[var(--foreground)] border border-[var(--border)] transition">My Stages</button>
           <button id="tab-skirmish" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-[var(--secondary)] text-[var(--foreground)] border border-[var(--border)] transition">Skirmish</button>
           <button id="tab-guide" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-[var(--secondary)] text-[var(--foreground)] border border-[var(--border)] transition">How to Play</button>
@@ -554,15 +554,23 @@
           <!-- Campaign Grid -->
           <div id="view-campaign" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5"></div>
 
-          <!-- 100-Tower Mega Square Battlefield -->
+          <!-- Giant Mega Square Battlefield (256 / 144 / 100 Towers) -->
           <div id="view-mega" class="hidden space-y-4">
             <div class="p-3 rounded-xl bg-blue-600/10 border border-blue-500/40 space-y-1">
-              <div class="text-sm font-black text-sky-400">🗺️ 100-TOWER MEGA SQUARE (TOP-DOWN)</div>
+              <div class="text-sm font-black text-sky-400">🗺️ GIANT MEGA SQUARE CONTINENT (TOP-DOWN)</div>
               <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">
-                Command a massive <strong>10×10 square battlefield (100 towers)</strong> viewed straight down from above! Pan <strong>Forward, Back, Left &amp; Right</strong> with the on-screen D-pad, WASD/Arrow keys, or Tactical Mini-Map, zoom in/out, and conquer up to <strong>7 AI empires</strong> with tougher grey towers and realistic send-range limits!
+                Wage war on a <strong>massive top-down square continent (up to 256 towers · 16×16!)</strong> with huge space between all <strong>7 AI empires</strong>! Capture <strong>3 towers of any grey Abandoned City</strong> to turn the ENTIRE city yours — and breach the <strong>perimeter</strong> of forts &amp; cities before striking inside!
               </p>
             </div>
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div class="p-3 rounded-xl bg-[var(--secondary)] border border-[var(--border)] space-y-1.5">
+                <label class="text-xs font-bold block">Continent Size</label>
+                <select id="mega-size" class="w-full px-2.5 py-2 rounded-lg bg-[var(--card)] border border-[var(--border)] text-xs font-medium">
+                  <option value="256" selected>Giant Continent (256 Towers · 16×16 · 5 Cities)</option>
+                  <option value="144">Huge Square (144 Towers · 12×12 · 3 Cities)</option>
+                  <option value="100">Classic Mega (100 Towers · 10×10 · 2 Cities)</option>
+                </select>
+              </div>
               <div class="p-3 rounded-xl bg-[var(--secondary)] border border-[var(--border)] space-y-1.5">
                 <label class="text-xs font-bold block">AI Empires</label>
                 <select id="mega-enemies" class="w-full px-2.5 py-2 rounded-lg bg-[var(--card)] border border-[var(--border)] text-xs font-medium">
@@ -590,7 +598,7 @@
                 </select>
               </div>
             </div>
-            <button id="btn-launch-mega" class="w-full py-3 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-sm font-bold shadow-md transition">Launch 100-Tower Square Battlefield →</button>
+            <button id="btn-launch-mega" class="w-full py-3 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-sm font-bold shadow-md transition">Launch Giant Square Battlefield →</button>
           </div>
 
           <!-- Custom Saved Stages -->
@@ -613,7 +621,7 @@
                   <option value="medium" selected>Medium (14 Towers · Rich)</option>
                   <option value="large">Large (18 Towers · Massive)</option>
                   <option value="massive">Epic (22 Towers · Grand War)</option>
-                  <option value="mega100">Mega Square (100 Towers · Top-Down!)</option>
+                  <option value="mega100">Giant Mega Square (256 Towers · Top-Down!)</option>
                 </select>
               </div>
               <div class="p-3 rounded-xl bg-[var(--secondary)] border border-[var(--border)] space-y-1.5">
@@ -1620,6 +1628,7 @@
       keys: {}
     },
     roadPairs: [],
+    abandonedCities: [],
     pointer: {
       down: false,
       mode: null,
@@ -1640,16 +1649,37 @@
     return saveData.camMode === 'topdown';
   }
 
+  function getMegaGridN() {
+    if (state.levelConfig && state.levelConfig.megaGridN) return state.levelConfig.megaGridN;
+    if (state.towers.length >= 200) return 16;
+    if (state.towers.length >= 120) return 12;
+    if ((state.levelConfig && state.levelConfig.isMega100) || state.towers.length >= 45) return 10;
+    return 0;
+  }
+
   function isMegaMap() {
-    return !!(state.levelConfig && state.levelConfig.isMega100) || state.towers.length >= 45;
+    return getMegaGridN() > 0;
+  }
+
+  function getMegaDefaultZoom() {
+    const g = getMegaGridN();
+    if (g >= 16) return 3.6;
+    if (g >= 12) return 2.85;
+    if (g >= 10) return 2.35;
+    return 1.0;
   }
 
   function getMapRangeScale() {
-    return isMegaMap() ? 0.62 : 1.0;
+    const g = getMegaGridN();
+    if (g >= 16) return 0.40;
+    if (g >= 12) return 0.50;
+    if (g >= 10) return 0.62;
+    return 1.0;
   }
 
   function getTowerSendRange(tower) {
-    const base = isMegaMap() ? 0.215 : 0.43;
+    const g = getMegaGridN();
+    const base = g >= 16 ? 0.132 : g >= 12 ? 0.175 : g >= 10 ? 0.215 : 0.43;
     return (tower && tower.type === 'airfield') ? base * 1.16 : base;
   }
 
@@ -1663,21 +1693,30 @@
     const worldPx = baseSize * state.topCam.zoom;
     const originX = viewW * 0.5 - state.topCam.cx * worldPx;
     const originY = viewH * 0.5 - state.topCam.cy * worldPx;
-    const mega = isMegaMap();
-    const towerScale = mega
-      ? Math.max(0.40, Math.min(1.12, worldPx / 1540))
-      : Math.max(0.72, Math.min(1.32, state.topCam.zoom * 0.94));
+    const g = getMegaGridN();
+    const mega = g > 0;
+    let towerScale;
+    if (g >= 16) {
+      towerScale = Math.max(0.24, Math.min(1.12, worldPx / 2520));
+    } else if (g >= 12) {
+      towerScale = Math.max(0.32, Math.min(1.12, worldPx / 1920));
+    } else if (g >= 10) {
+      towerScale = Math.max(0.40, Math.min(1.12, worldPx / 1540));
+    } else {
+      towerScale = Math.max(0.72, Math.min(1.32, state.topCam.zoom * 0.94));
+    }
     return { baseSize, worldPx, originX, originY, towerScale, mega };
   }
 
   function clampTopCam() {
-    const maxZ = isMegaMap() ? 3.5 : 2.5;
+    const g = getMegaGridN();
+    const maxZ = g >= 16 ? 5.4 : g >= 12 ? 4.2 : g >= 10 ? 3.5 : 2.5;
     state.topCam.targetZoom = Math.max(0.95, Math.min(maxZ, state.topCam.targetZoom));
     if (state.topCam.targetZoom <= 1.02) {
       state.topCam.targetCx = 0.5;
       state.topCam.targetCy = 0.5;
     } else {
-      const margin = Math.max(0.06, 0.44 / state.topCam.targetZoom);
+      const margin = Math.max(0.03, 0.44 / state.topCam.targetZoom);
       state.topCam.targetCx = Math.max(margin, Math.min(1 - margin, state.topCam.targetCx));
       state.topCam.targetCy = Math.max(margin, Math.min(1 - margin, state.topCam.targetCy));
     }
@@ -1693,14 +1732,16 @@
   }
 
   function getMiniMapRect() {
-    const size = Math.min(120, Math.max(92, Math.round(Math.min(viewW, viewH) * 0.21)));
+    const maxDim = getMegaGridN() >= 14 ? 136 : 120;
+    const size = Math.min(maxDim, Math.max(96, Math.round(Math.min(viewW, viewH) * 0.22)));
     const topOff = state.overdriveTimer > 0 ? 46 : 12;
     return { x: viewW - size - 12, y: topOff, size };
   }
 
   function rebuildRoadPairs() {
     const pairs = [];
-    const maxRoadDist = isMegaMap() ? 0.155 : 0.36;
+    const g = getMegaGridN();
+    const maxRoadDist = g >= 16 ? 0.095 : g >= 12 ? 0.125 : g >= 10 ? 0.155 : 0.36;
     for (let i = 0; i < state.towers.length; i++) {
       for (let j = i + 1; j < state.towers.length; j++) {
         const a = state.towers[i], c = state.towers[j];
@@ -2083,9 +2124,182 @@
     }
 
     const key = owned.map(t => t.id).sort((a, b) => a - b).join('-') + (hasTankTower ? ':T' : '');
-    const fort = { faction: fac, key, vertices: poly, innerWalls, enclosedIds, hasTankTower, centroid, houses, cannonPos, hasActiveLoop: false };
+    const perimeterIds = computePerimeterIds(owned, poly);
+    const fort = { faction: fac, key, vertices: poly, innerWalls, enclosedIds, perimeterIds, hasTankTower, centroid, houses, cannonPos, hasActiveLoop: false };
     fort.hasActiveLoop = detectActiveFortressLoop(fort);
     return fort;
+  }
+
+  function computePerimeterIds(towersList, hull) {
+    if (!towersList || towersList.length <= 3 || !hull || hull.length < 3) {
+      return new Set((towersList || []).map(t => t.id));
+    }
+    const perim = new Set(hull.map(v => v.id));
+    const gridN = getMegaGridN();
+    const edgeTol = gridN >= 14 ? 0.022 : isMegaMap() ? 0.030 : 0.052;
+    for (const t of towersList) {
+      if (perim.has(t.id)) continue;
+      for (let i = 0; i < hull.length; i++) {
+        const a = hull[i], b = hull[(i + 1) % hull.length];
+        if (distToSegment(t.nx, t.ny, a.nx, a.ny, b.nx, b.ny) <= edgeTol) {
+          perim.add(t.id);
+          break;
+        }
+      }
+    }
+    return perim;
+  }
+
+  function getUnclaimedCityForTower(towerId) {
+    for (const c of state.abandonedCities) {
+      if (!c.claimed && c.towerIds.includes(towerId)) return c;
+    }
+    return null;
+  }
+
+  function getCityPerimeterIds(city, attackerFaction = null) {
+    const remaining = city.towerIds
+      .map(id => findTower(id))
+      .filter(t => t && (!attackerFaction || t.faction !== attackerFaction));
+    if (remaining.length <= 3) return new Set(remaining.map(t => t.id));
+    const hull = computeConvexHull(remaining);
+    return computePerimeterIds(remaining, hull);
+  }
+
+  function getPerimeterBlockInfo(fromTower, toTower) {
+    if (!fromTower || !toTower || fromTower.faction === toTower.faction) return null;
+
+    // 1. Enemy Team Fortress / Base perimeter check
+    for (const f of state.fortresses) {
+      if (f.faction === toTower.faction && f.enclosedIds.has(toTower.id)) {
+        if (f.perimeterIds && !f.perimeterIds.has(toTower.id)) {
+          return {
+            blocked: true,
+            reason: 'ATTACK PERIMETER FIRST!',
+            perimeterIds: f.perimeterIds,
+            structure: f
+          };
+        }
+      }
+    }
+
+    // 2. Unclaimed Abandoned City perimeter check
+    const city = getUnclaimedCityForTower(toTower.id);
+    if (city) {
+      const perimIds = getCityPerimeterIds(city, fromTower.faction);
+      if (!perimIds.has(toTower.id)) {
+        return {
+          blocked: true,
+          reason: 'ATTACK CITY PERIMETER FIRST!',
+          perimeterIds: perimIds,
+          structure: city
+        };
+      }
+    }
+
+    return null;
+  }
+
+  function isTowerInteriorProtected(tower, viewerFaction = 'blue') {
+    if (!tower || tower.faction === viewerFaction) return false;
+    for (const f of state.fortresses) {
+      if (f.faction === tower.faction && f.enclosedIds.has(tower.id)) {
+        if (f.perimeterIds && !f.perimeterIds.has(tower.id)) return true;
+      }
+    }
+    const city = getUnclaimedCityForTower(tower.id);
+    if (city) {
+      const perimIds = getCityPerimeterIds(city, viewerFaction);
+      if (!perimIds.has(tower.id)) return true;
+    }
+    return false;
+  }
+
+  function refreshAbandonedCitiesGeometry() {
+    for (const city of state.abandonedCities) {
+      if (city.claimed) continue;
+      const cityTowers = city.towerIds.map(id => findTower(id)).filter(Boolean);
+      if (cityTowers.length < 3) {
+        city.hull = [];
+        city.houses = [];
+        continue;
+      }
+      const hull = computeConvexHull(cityTowers);
+      city.hull = hull;
+      city.centroid = polygonCentroid(hull);
+
+      // Generate weathered grey stone houses inside the Abandoned City courtyard!
+      let minX = 1, maxX = 0, minY = 1, maxY = 0;
+      for (const v of hull) {
+        minX = Math.min(minX, v.nx); maxX = Math.max(maxX, v.nx);
+        minY = Math.min(minY, v.ny); maxY = Math.max(maxY, v.ny);
+      }
+      let seed = city.towerIds.reduce((a, id) => a + id * 73, 911);
+      const rand = () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
+      const step = getMegaGridN() >= 14 ? 0.036 : 0.05;
+      const clearPad = getMegaGridN() >= 14 ? 0.032 : 0.048;
+      const houses = [];
+      for (let gy = minY + step * 0.4; gy <= maxY - step * 0.4; gy += step) {
+        for (let gx = minX + step * 0.4; gx <= maxX - step * 0.4; gx += step) {
+          const hx = gx + (rand() - 0.5) * step * 0.35;
+          const hy = gy + (rand() - 0.5) * step * 0.35;
+          if (!pointInPolygon(hx, hy, hull)) continue;
+          if (cityTowers.some(t => Math.hypot(t.nx - hx, t.ny - hy) < clearPad)) continue;
+          if (houses.some(h => Math.hypot(h.nx - hx, h.ny - hy) < step * 0.75)) continue;
+          houses.push({ nx: hx, ny: hy, w: 0.85 + rand() * 0.3, h: 0.85 + rand() * 0.3, hasChimney: rand() < 0.5, phase: rand() * 6 });
+          if (houses.length >= 9) break;
+        }
+        if (houses.length >= 9) break;
+      }
+      city.houses = houses;
+    }
+  }
+
+  function checkAbandonedCityClaims(capturedTower, attackerFaction) {
+    if (!capturedTower || !attackerFaction || attackerFaction === 'neutral') return;
+    const city = getUnclaimedCityForTower(capturedTower.id);
+    if (!city) return;
+
+    const ownedByAttacker = city.towerIds
+      .map(id => findTower(id))
+      .filter(t => t && t.faction === attackerFaction);
+
+    const pc = project(city.centroid.nx, city.centroid.ny, 14);
+    if (ownedByAttacker.length >= 3) {
+      // CLAIMED 3 TOWERS -> THE ENTIRE ABANDONED CITY TURNS ALL YOURS!
+      city.claimed = true;
+      city.claimedBy = attackerFaction;
+      const fac = FACTIONS[attackerFaction];
+      for (const tid of city.towerIds) {
+        const tw = findTower(tid);
+        if (!tw) continue;
+        if (tw.faction !== attackerFaction) {
+          tw.faction = attackerFaction;
+          tw.troops = Math.max(12, Math.min(MAX_TROOPS, Math.round(tw.troops * 0.75)));
+          tw.captureAnim = 1.1;
+          tw.pulse = 1.15;
+          tw.regenAcc = 0;
+          tw.lastTier = tierForTroops(tw.troops);
+          if (attackerFaction !== 'blue') tw.upgradeLevel = 1;
+          state.lanes = state.lanes.filter(l => l.fromId !== tw.id);
+          if (attackerFaction === 'blue') state.capturesByBlue++;
+          const tp = project(tw.nx, tw.ny, 10);
+          spawnBurst(tp.x, tp.y, fac.light, 20, 145);
+        }
+      }
+      state.shake = Math.max(state.shake, 10);
+      if (attackerFaction === 'blue') {
+        addCoins(300, pc.x, pc.y - 44);
+        addFloatText(pc.x, pc.y - 22, `🏰 ${city.name.toUpperCase()} CLAIMED! ALL ${city.towerIds.length} TOWERS YOURS!`, '#fde047');
+        SFX.victory();
+      } else {
+        addFloatText(pc.x, pc.y - 22, `🏚 ${fac.name.split(' ')[0]} CLAIMED ${city.name.toUpperCase()}!`, fac.light);
+        SFX.capture(false);
+      }
+    } else if (attackerFaction === 'blue') {
+      const left = 3 - ownedByAttacker.length;
+      addFloatText(pc.x, pc.y - 24, `🏚 ${city.name}: ${ownedByAttacker.length}/3 (${left} more to take ALL!)`, '#fde047');
+    }
   }
 
   function ensureFortressTurret(fac) {
@@ -2178,6 +2392,15 @@
       }
     }
     state.fortresses = next;
+
+    // Sever any enemy attack lanes that now point into a strictly interior protected tower of a fort!
+    state.lanes = state.lanes.filter(l => {
+      const fT = findTower(l.fromId);
+      const tT = findTower(l.toId);
+      if (!fT || !tT) return false;
+      if (fT.faction !== tT.faction && getPerimeterBlockInfo(fT, tT)) return false;
+      return true;
+    });
 
     // Reset stowed/custom siege state if Blue loses its T-Fortress
     const blueHasSiege = next.some(f => f.faction === 'blue' && f.hasTankTower && f.cannonPos);
@@ -2297,6 +2520,16 @@
       if (clear) walls.push(w);
     }
 
+    // On Medium/Large/Epic Skirmish maps, group 5-6 central neutral towers into a Grey Abandoned City!
+    const abandonedCities = [];
+    const neutralWithIdx = towers.map((t, idx) => ({ t, idx })).filter(o => o.t.faction === 'neutral');
+    if (neutralWithIdx.length >= 6) {
+      neutralWithIdx.sort((a, b) => Math.hypot(a.t.x - 0.5, a.t.y - 0.5) - Math.hypot(b.t.x - 0.5, b.t.y - 0.5));
+      const citySize = Math.min(6, Math.max(5, Math.floor(neutralWithIdx.length * 0.45)));
+      const picked = neutralWithIdx.slice(0, citySize).map(o => o.idx);
+      abandonedCities.push({ name: 'Old Citadel Ruins', towerIndices: picked });
+    }
+
     return {
       id: Math.floor(100 + Math.random() * 900),
       name: `Skirmish · ${BIOMES[biomeKey].name}`,
@@ -2304,9 +2537,10 @@
       aiSpeed,
       parTime: size === 'small' ? 75 : size === 'medium' ? 105 : size === 'large' ? 135 : 165,
       reward,
-      tutorial: '',
+      tutorial: abandonedCities.length ? 'Claim 3 towers of the grey Abandoned City to take over the ENTIRE city! Remember: you can only attack the perimeter of forts & cities.' : '',
       towers,
       walls,
+      abandonedCities,
       isSkirmish: true
     };
   }
@@ -2315,78 +2549,125 @@
     const enemyCount = Math.min(AI_FACTIONS.length, Math.max(2, parseInt(opts.enemyCount ?? document.getElementById('mega-enemies')?.value, 10) || 7));
     const diff = opts.diff || document.getElementById('mega-diff')?.value || 'easy';
     let biomeKey = opts.biome || document.getElementById('mega-biome')?.value || 'greenfield';
+    const rawScale = parseInt(opts.size ?? document.getElementById('mega-size')?.value, 10) || 256;
+    const gridN = rawScale >= 200 ? 16 : rawScale >= 120 ? 12 : 10;
+    const totalCount = gridN * gridN;
+
     const biomeKeys = Object.keys(BIOMES);
     if (biomeKey === 'random') biomeKey = biomeKeys[Math.floor(Math.random() * biomeKeys.length)];
 
     const aiSpeed = diff === 'easy' ? 2.15 : diff === 'normal' ? 1.55 : 1.18;
-    const reward = 950 + enemyCount * 120 + (diff === 'hard' ? 250 : 0);
+    const reward = (gridN >= 16 ? 1800 : gridN >= 12 ? 1250 : 950) + enemyCount * 140 + (diff === 'hard' ? 300 : 0);
 
-    // 10 x 10 = exactly 100 towers on a massive top-down square battlefield!
-    const gridN = 10;
-    const margin = 0.06;
+    // Huge square continent: 16x16 (256 towers), 12x12 (144 towers), or 10x10 (100 towers)!
+    const margin = gridN >= 16 ? 0.038 : gridN >= 12 ? 0.048 : 0.06;
     const span = 1 - margin * 2;
     const step = span / (gridN - 1);
     const typesPool = ['barracks', 'barracks', 'barracks', 'tank', 'artillery', 'bunker', 'airfield', 'tesla'];
 
-    const cellMap = new Map();
+    const cellIdxMap = new Map();
     const towers = [];
     for (let r = 0; r < gridN; r++) {
       for (let c = 0; c < gridN; c++) {
-        const jx = (Math.random() - 0.5) * step * 0.28;
-        const jy = (Math.random() - 0.5) * step * 0.28;
-        const x = Math.max(0.045, Math.min(0.955, margin + c * step + jx));
-        const y = Math.max(0.045, Math.min(0.955, margin + r * step + jy));
+        const jx = (Math.random() - 0.5) * step * 0.24;
+        const jy = (Math.random() - 0.5) * step * 0.24;
+        const x = Math.max(0.03, Math.min(0.97, margin + c * step + jx));
+        const y = Math.max(0.03, Math.min(0.97, margin + r * step + jy));
         const distCenter = Math.hypot(x - 0.5, y - 0.5);
-        const isCenterCitadel = distCenter < 0.24;
+        const isCenterCitadel = distCenter < 0.22;
         const troops = isCenterCitadel
           ? (26 + Math.floor(Math.random() * 15))
           : (16 + Math.floor(Math.random() * 13));
         const type = isCenterCitadel
           ? ['tank', 'bunker', 'artillery', 'tesla', 'airfield'][Math.floor(Math.random() * 5)]
           : typesPool[Math.floor(Math.random() * typesPool.length)];
-        const entry = { x, y, faction: 'neutral', troops, type };
-        towers.push(entry);
-        cellMap.set(`${r},${c}`, entry);
+        const idx = towers.length;
+        towers.push({ x, y, faction: 'neutral', troops, type });
+        cellIdxMap.set(`${r},${c}`, idx);
       }
     }
 
-    // Blue HQ at bottom-center (2 starting towers: Barracks + Tank so Blue can form a Fortress fast!)
-    const blueMain = cellMap.get('9,4');
-    const blueSide = cellMap.get('8,5');
-    if (blueMain) { blueMain.faction = 'blue'; blueMain.troops = 28; blueMain.type = 'barracks'; }
-    if (blueSide) { blueSide.faction = 'blue'; blueSide.troops = 20; blueSide.type = 'tank'; }
+    const last = gridN - 1;
+    const mid = Math.floor(gridN / 2);
 
-    // 7 AI Empire strongholds spaced all around the massive 100-tower square!
+    // Blue HQ at bottom-center (2 starting towers: Barracks + Tank!)
+    const setCell = (r, c, fac, troops, type) => {
+      const idx = cellIdxMap.get(`${r},${c}`);
+      if (idx === undefined) return;
+      towers[idx].faction = fac;
+      towers[idx].troops = troops;
+      towers[idx].type = type;
+    };
+    setCell(last, mid - 1, 'blue', 30, 'barracks');
+    setCell(last - 1, mid, 'blue', 22, 'tank');
+
+    // 7 AI Empires spaced far apart around the vast continent perimeter!
     const aiStarts = [
-      { fac: 'red',     cells: ['0,5', '1,4'] },
-      { fac: 'yellow',  cells: ['0,8', '1,9'] },
-      { fac: 'purple',  cells: ['0,1', '1,0'] },
-      { fac: 'emerald', cells: ['5,9', '4,8'] },
-      { fac: 'orange',  cells: ['5,0', '4,1'] },
-      { fac: 'pink',    cells: ['8,9', '9,8'] },
-      { fac: 'teal',    cells: ['8,0', '9,1'] }
+      { fac: 'red',     cells: [[0, mid], [1, mid - 1]] },
+      { fac: 'yellow',  cells: [[0, last - 1], [1, last]] },
+      { fac: 'purple',  cells: [[0, 1], [1, 0]] },
+      { fac: 'emerald', cells: [[mid, last], [mid - 1, last - 1]] },
+      { fac: 'orange',  cells: [[mid, 0], [mid - 1, 1]] },
+      { fac: 'pink',    cells: [[last - 1, last], [last, last - 1]] },
+      { fac: 'teal',    cells: [[last - 1, 0], [last, 1]] }
     ];
     const aiBonus = diff === 'hard' ? 6 : diff === 'normal' ? 2 : 0;
     for (let i = 0; i < enemyCount; i++) {
       const s = aiStarts[i];
-      const t1 = cellMap.get(s.cells[0]);
-      const t2 = cellMap.get(s.cells[1]);
-      if (t1) { t1.faction = s.fac; t1.troops = 24 + aiBonus; t1.type = 'barracks'; }
-      if (t2) { t2.faction = s.fac; t2.troops = 18 + aiBonus; t2.type = (i % 2 === 0 ? 'tank' : 'artillery'); }
+      setCell(s.cells[0][0], s.cells[0][1], s.fac, 24 + aiBonus, 'barracks');
+      setCell(s.cells[1][0], s.cells[1][1], s.fac, 18 + aiBonus, i % 2 === 0 ? 'tank' : 'artillery');
+    }
+
+    // Carve out Grey Abandoned Cities (3x3 = 9 towers or 7-tower clusters with protected inner cores!)
+    // Claim 3 towers from any grey Abandoned City -> the ENTIRE city turns all yours!
+    const abandonedCities = [];
+    const buildCityCluster = (name, cr, cc, full3x3 = false) => {
+      const offsets = full3x3
+        ? [[-1,-1],[-1,0],[-1,1],[0,-1],[0,0],[0,1],[1,-1],[1,0],[1,1]]
+        : [[-1,0],[-1,1],[0,-1],[0,0],[0,1],[1,-1],[1,0]];
+      const indices = [];
+      for (const [dr, dc] of offsets) {
+        const idx = cellIdxMap.get(`${cr + dr},${cc + dc}`);
+        if (idx !== undefined && towers[idx].faction === 'neutral') {
+          // Make Abandoned City towers rich strategic prizes with beefy grey garrisons!
+          towers[idx].troops = (dr === 0 && dc === 0) ? 32 : (18 + Math.floor(Math.random() * 8));
+          indices.push(idx);
+        }
+      }
+      if (indices.length >= 5) {
+        abandonedCities.push({ name, towerIndices: indices });
+      }
+    };
+
+    if (gridN >= 16) {
+      buildCityCluster('Grand Citadel', 7, 7, true);     // Huge 9-tower central Abandoned City!
+      buildCityCluster('Ironhold',      4, 4, false);    // NW 7-tower Abandoned City
+      buildCityCluster('Sunspire',      4, 11, false);   // NE 7-tower Abandoned City
+      buildCityCluster('Ashford',      11, 4, false);    // SW 7-tower Abandoned City
+      buildCityCluster('Frostgate',    11, 11, false);   // SE 7-tower Abandoned City
+    } else if (gridN >= 12) {
+      buildCityCluster('Grand Citadel', 5, 5, true);
+      buildCityCluster('Ironhold',      3, 8, false);
+      buildCityCluster('Ashford',       8, 3, false);
+    } else {
+      buildCityCluster('Ironhold',      4, 3, false);
+      buildCityCluster('Sunspire',      5, 6, false);
     }
 
     return {
       id: Math.floor(1000 + Math.random() * 900),
-      name: `100-Tower Square · ${BIOMES[biomeKey].name}`,
+      name: `${totalCount}-Tower Square · ${BIOMES[biomeKey].name}`,
       biome: biomeKey,
       aiSpeed,
-      parTime: 300,
+      parTime: gridN >= 16 ? 480 : 320,
       reward,
-      tutorial: '100-TOWER MEGA SQUARE! Use Forward/Back/Left/Right (or WASD / Arrows / Mini-Map) to explore the huge battlefield. Towers can only send within their dashed range ring!',
+      tutorial: `${totalCount}-TOWER CONTINENT! Pan Forward/Back/Left/Right (D-Pad, WASD, or Mini-Map). Claim 3 towers of any grey Abandoned City to take it ALL — and remember, you can only attack the PERIMETER of forts & cities!`,
       towers,
       walls: [],
+      abandonedCities,
       isSkirmish: true,
-      isMega100: true
+      isMega100: true,
+      megaGridN: gridN
     };
   }
 
@@ -2505,10 +2786,10 @@
       saveData.camMode = 'topdown';
       persistSave();
       const bx = blueStart ? blueStart.nx : 0.5;
-      const by = blueStart ? Math.min(0.84, blueStart.ny) : 0.84;
+      const by = blueStart ? Math.min(0.88, blueStart.ny) : 0.88;
       state.topCam.cx = state.topCam.targetCx = bx;
       state.topCam.cy = state.topCam.targetCy = by;
-      state.topCam.zoom = state.topCam.targetZoom = 2.35;
+      state.topCam.zoom = state.topCam.targetZoom = getMegaDefaultZoom();
       clampTopCam();
     } else {
       state.topCam.cx = state.topCam.targetCx = 0.5;
@@ -2517,6 +2798,18 @@
     }
     state.topCam.panX = 0;
     state.topCam.panY = 0;
+
+    state.abandonedCities = (activeConfig.abandonedCities || []).map(c => ({
+      id: nextId++,
+      name: c.name || 'Abandoned City',
+      towerIds: (c.towerIndices || []).map(i => state.towers[i]?.id).filter(Boolean),
+      claimed: false,
+      claimedBy: null,
+      hull: [],
+      centroid: { nx: 0.5, ny: 0.5 },
+      houses: []
+    })).filter(c => c.towerIds.length >= 3);
+    refreshAbandonedCitiesGeometry();
 
     state.decors = generateDecorations(state.towers, state.walls);
     rebuildRoadPairs();
@@ -2564,6 +2857,15 @@
         SFX.blocked();
         const p = project((fromTower.nx + toTower.nx) / 2, (fromTower.ny + toTower.ny) / 2);
         addFloatText(p.x, p.y, 'OUT OF RANGE!', '#f87171');
+      }
+      return false;
+    }
+    const perimBlock = getPerimeterBlockInfo(fromTower, toTower);
+    if (perimBlock) {
+      if (isPlayer) {
+        SFX.blocked();
+        const p = project(toTower.nx, toTower.ny, 14);
+        addFloatText(p.x, p.y - 16, perimBlock.reason, '#fde047');
       }
       return false;
     }
@@ -2696,6 +2998,7 @@
           if (fallback) setCameraFocusTower(fallback);
         }
       }
+      checkAbandonedCityClaims(tower, attackerFaction);
       recomputeFortresses(true);
       checkEndCondition();
     } else {
@@ -2914,7 +3217,8 @@
         return (bFree * 14 + b.troops + (Math.random() - 0.5) * 14) - (aFree * 14 + a.troops);
       });
 
-      const ordersCount = (isMegaMap() && myTowers.length >= 5) ? 2 : 1;
+      const gridN = getMegaGridN();
+      const ordersCount = (gridN >= 14 && myTowers.length >= 8) ? 3 : (isMegaMap() && myTowers.length >= 5) ? 2 : 1;
       for (let ord = 0; ord < ordersCount; ord++) {
         const src = candidates[ord];
         if (!src) break;
@@ -2939,15 +3243,21 @@
           if (tgt.id === src.id) continue;
           if (!isWithinSendRange(src, tgt)) continue;
           if (isBlockedByWall(src, tgt)) continue;
+          if (getPerimeterBlockInfo(src, tgt)) continue;
           if (outgoing.some(l => l.toId === tgt.id)) continue;
 
           const dist = Math.hypot(tgt.nx - src.nx, tgt.ny - src.ny);
-          let score = -dist * (isMegaMap() ? 110 : 62);
+          let score = -dist * (gridN >= 14 ? 175 : isMegaMap() ? 110 : 62);
 
           if (tgt.faction === 'neutral') {
             score += 56 - tgt.troops * 0.95;
             if (tgt.type === 'tank' || tgt.type === 'artillery' || tgt.type === 'airfield') score += 9;
             if (src.troops > tgt.troops + 2) score += 10;
+            const city = getUnclaimedCityForTower(tgt.id);
+            if (city) {
+              const myCityCount = city.towerIds.filter(tid => findTower(tid)?.faction === fac).length;
+              score += 8 + myCityCount * 14;
+            }
           } else if (tgt.faction !== fac) {
             score += 28 - tgt.troops * 1.15;
             if (tgt.troops <= 10 && src.troops >= 14) score += 10;
@@ -3013,7 +3323,8 @@
     const airLvl = saveData.upgrades.airtech || 0;
     const logLvl = saveData.upgrades.logistics || 0;
     const rangeScale = getMapRangeScale();
-    const megaSpeedScale = isMegaMap() ? 0.58 : 1.0;
+    const gridN = getMegaGridN();
+    const megaSpeedScale = gridN >= 14 ? 0.38 : gridN >= 12 ? 0.48 : isMegaMap() ? 0.58 : 1.0;
 
     // 1. Update Towers
     for (const t of state.towers) {
@@ -3192,7 +3503,7 @@
     }
 
     // 2. Update Active Lanes & Spawn Units
-    const maxUnitsCap = isMegaMap() ? 360 : 500;
+    const maxUnitsCap = getMegaGridN() >= 14 ? 440 : isMegaMap() ? 360 : 500;
     for (let i = state.lanes.length - 1; i >= 0; i--) {
       const lane = state.lanes[i];
       const fromT = findTower(lane.fromId);
@@ -3568,6 +3879,7 @@
     drawCutTrail();
     drawFirstMoveHint();
     drawSiegeHoldRing();
+    drawAbandonedCityBanners();
     drawFloatTexts();
     drawMiniMap();
 
@@ -3598,6 +3910,22 @@
     ctx.fillStyle = state.biome.bgBot;
     ctx.fillRect(x, y, size, size);
 
+    // Abandoned Cities on mini-map (distinct weathered grey walled zones!)
+    for (const c of state.abandonedCities) {
+      if (c.claimed || !c.hull || c.hull.length < 3) continue;
+      ctx.fillStyle = 'rgba(148, 163, 184, 0.45)';
+      ctx.strokeStyle = 'rgba(226, 232, 240, 0.8)';
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      c.hull.forEach((v, i) => {
+        const mx = x + v.nx * size, my = y + v.ny * size;
+        if (i === 0) ctx.moveTo(mx, my); else ctx.lineTo(mx, my);
+      });
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+    }
+
     // Fortresses on mini-map
     for (const f of state.fortresses) {
       const fac = FACTIONS[f.faction] || FACTIONS.neutral;
@@ -3613,7 +3941,7 @@
     }
 
     // All towers as vivid dots
-    const dotR = isMegaMap() ? 2.6 : 3.5;
+    const dotR = getMegaGridN() >= 14 ? 2.0 : isMegaMap() ? 2.6 : 3.5;
     for (const t of state.towers) {
       const fac = FACTIONS[t.faction] || FACTIONS.neutral;
       const mx = x + t.nx * size;
@@ -3674,7 +4002,136 @@
     ctx.restore();
   }
 
+  function drawAbandonedCities() {
+    for (const city of state.abandonedCities) {
+      if (city.claimed || !city.hull || city.hull.length < 3) continue;
+      const verts = city.hull.map(v => project(v.nx, v.ny));
+      // Quick viewport cull
+      let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+      for (const v of verts) {
+        minX = Math.min(minX, v.x); maxX = Math.max(maxX, v.x);
+        minY = Math.min(minY, v.y); maxY = Math.max(maxY, v.y);
+      }
+      if (maxX < -80 || minX > viewW + 80 || maxY < -80 || minY > viewH + 80) continue;
+
+      // 1. Weathered Grey Ruined Courtyard
+      ctx.save();
+      ctx.beginPath();
+      ctx.moveTo(verts[0].x, verts[0].y);
+      for (let i = 1; i < verts.length; i++) ctx.lineTo(verts[i].x, verts[i].y);
+      ctx.closePath();
+      ctx.fillStyle = 'rgba(100, 116, 139, 0.56)';
+      ctx.fill();
+
+      // Cracked cobblestone tile grid inside
+      ctx.save();
+      ctx.clip();
+      ctx.strokeStyle = 'rgba(226, 232, 240, 0.22)';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      for (let gx = minX - (maxY - minY); gx < maxX + (maxY - minY); gx += 20) {
+        ctx.moveTo(gx, minY);
+        ctx.lineTo(gx + (maxY - minY) * 0.5, maxY);
+      }
+      ctx.stroke();
+      ctx.restore();
+
+      // Dashed stone perimeter trim
+      ctx.beginPath();
+      ctx.moveTo(verts[0].x, verts[0].y);
+      for (let i = 1; i < verts.length; i++) ctx.lineTo(verts[i].x, verts[i].y);
+      ctx.closePath();
+      ctx.strokeStyle = '#cbd5e1';
+      ctx.lineWidth = 3;
+      ctx.setLineDash([8, 5]);
+      ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.restore();
+
+      // 2. Ruined Grey Stone Perimeter Walls with Merlons
+      for (let i = 0; i < verts.length; i++) {
+        const a = verts[i], b = verts[(i + 1) % verts.length];
+        const avgS = (a.scale + b.scale) * 0.5;
+        const wallH = (isTopDownMode() ? 5 : 9) * avgS;
+        const thick = Math.max(4, 6.5 * avgS);
+
+        ctx.save();
+        ctx.strokeStyle = 'rgba(15, 23, 42, 0.34)';
+        ctx.lineWidth = thick + 3;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(a.x + 1.5, a.y + 3 * avgS);
+        ctx.lineTo(b.x + 1.5, b.y + 3 * avgS);
+        ctx.stroke();
+
+        ctx.fillStyle = '#475569';
+        ctx.beginPath();
+        ctx.moveTo(a.x, a.y);
+        ctx.lineTo(b.x, b.y);
+        ctx.lineTo(b.x, b.y - wallH);
+        ctx.lineTo(a.x, a.y - wallH);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.strokeStyle = '#94a3b8';
+        ctx.lineWidth = thick * 0.68;
+        ctx.beginPath();
+        ctx.moveTo(a.x, a.y - wallH);
+        ctx.lineTo(b.x, b.y - wallH);
+        ctx.stroke();
+        ctx.restore();
+      }
+    }
+  }
+
+  function drawAbandonedCityBanners() {
+    for (const city of state.abandonedCities) {
+      if (city.claimed || !city.hull || city.hull.length < 3) continue;
+      const verts = city.hull.map(v => project(v.nx, v.ny));
+      let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+      for (const v of verts) {
+        minX = Math.min(minX, v.x); maxX = Math.max(maxX, v.x);
+        minY = Math.min(minY, v.y); maxY = Math.max(maxY, v.y);
+      }
+      if (maxX < -80 || minX > viewW + 80 || maxY < -80 || minY > viewH + 80) continue;
+
+      const counts = {};
+      let leadFac = null, leadCount = 0;
+      for (const tid of city.towerIds) {
+        const tw = findTower(tid);
+        if (tw && tw.faction !== 'neutral') {
+          counts[tw.faction] = (counts[tw.faction] || 0) + 1;
+          if (counts[tw.faction] > leadCount) {
+            leadCount = counts[tw.faction];
+            leadFac = tw.faction;
+          }
+        }
+      }
+      const pc = project(city.centroid.nx, city.centroid.ny, 16);
+      const label = leadFac
+        ? `🏚 ${city.name.toUpperCase()} · ${FACTIONS[leadFac].name.split(' ')[0]} ${leadCount}/3`
+        : `🏚 ${city.name.toUpperCase()} · CLAIM 3 TO TAKE ALL`;
+      ctx.save();
+      ctx.font = '800 10px system-ui, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      const bw = ctx.measureText(label).width + 14;
+      const by = minY - Math.max(22, baseTowerRadius() * (verts[0].scale || 1) + 12);
+      ctx.fillStyle = 'rgba(15, 23, 42, 0.90)';
+      ctx.strokeStyle = leadFac ? FACTIONS[leadFac].light : '#cbd5e1';
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.roundRect(pc.x - bw / 2, by - 10, bw, 20, 7);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = leadFac ? FACTIONS[leadFac].light : '#e2e8f0';
+      ctx.fillText(label, pc.x, by);
+      ctx.restore();
+    }
+  }
+
   function drawFortressBases() {
+    drawAbandonedCities();
     const now = performance.now() / 1000;
     for (const f of state.fortresses) {
       const fac = FACTIONS[f.faction] || FACTIONS.neutral;
@@ -4146,6 +4603,7 @@
   }
 
   function drawLanes() {
+    const cull = isTopDownMode() && state.topCam.zoom > 1.05;
     for (const lane of state.lanes) {
       const f = findTower(lane.fromId);
       const t = findTower(lane.toId);
@@ -4154,6 +4612,8 @@
       const elev = lane.isAir ? 18 : 0;
       const p1 = project(f.nx, f.ny, elev);
       const p2 = project(t.nx, t.ny, elev);
+      if (cull && (Math.max(p1.x, p2.x) < -70 || Math.min(p1.x, p2.x) > viewW + 70 ||
+                   Math.max(p1.y, p2.y) < -70 || Math.min(p1.y, p2.y) > viewH + 70)) continue;
       const fac = FACTIONS[lane.faction];
       const avgS = (p1.scale + p2.scale) / 2;
 
@@ -4285,7 +4745,26 @@
         }
       }
     }
-    const invalid = blocked || tooFar;
+    const perimBlock = (hover && hover.id !== src.id) ? getPerimeterBlockInfo(src, hover) : null;
+    const invalid = blocked || tooFar || !!perimBlock;
+
+    // Highlight valid perimeter towers if the user hovers a protected interior fort/city tower!
+    if (perimBlock && perimBlock.perimeterIds) {
+      const pulse = 0.55 + 0.45 * Math.sin(performance.now() * 0.01);
+      ctx.save();
+      ctx.strokeStyle = `rgba(253, 224, 71, ${0.55 + pulse * 0.4})`;
+      ctx.lineWidth = 3.2;
+      ctx.setLineDash([6, 4]);
+      for (const pid of perimBlock.perimeterIds) {
+        const pt = findTower(pid);
+        if (!pt) continue;
+        const pp = project(pt.nx, pt.ny);
+        ctx.beginPath();
+        ctx.arc(pp.x, pp.y, baseTowerRadius() * pp.scale + 9, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
 
     ctx.save();
     ctx.strokeStyle = invalid ? 'rgba(239,68,68,0.88)' : (isAir ? 'rgba(56,189,248,0.95)' : 'rgba(96,165,250,0.92)');
@@ -4311,21 +4790,21 @@
     ctx.fill();
     ctx.restore();
 
-    if (tooFar) {
+    if (tooFar || perimBlock) {
       ctx.save();
       ctx.font = '800 11px system-ui, sans-serif';
       ctx.textAlign = 'center';
-      const label = 'OUT OF RANGE';
-      const tw = ctx.measureText(label).width + 14;
-      ctx.fillStyle = 'rgba(127, 29, 29, 0.92)';
-      ctx.strokeStyle = '#f87171';
-      ctx.lineWidth = 1.5;
+      const label = perimBlock ? perimBlock.reason : 'OUT OF RANGE';
+      const tw = ctx.measureText(label).width + 16;
+      ctx.fillStyle = perimBlock ? 'rgba(120, 53, 15, 0.94)' : 'rgba(127, 29, 29, 0.92)';
+      ctx.strokeStyle = perimBlock ? '#fbbf24' : '#f87171';
+      ctx.lineWidth = 1.6;
       ctx.beginPath();
-      ctx.roundRect(p2.x - tw / 2, p2.y - 34, tw, 20, 6);
+      ctx.roundRect(p2.x - tw / 2, p2.y - 36, tw, 22, 6);
       ctx.fill();
       ctx.stroke();
-      ctx.fillStyle = '#fecaca';
-      ctx.fillText(label, p2.x, p2.y - 20);
+      ctx.fillStyle = perimBlock ? '#fef08a' : '#fecaca';
+      ctx.fillText(label, p2.x, p2.y - 21);
       ctx.restore();
     }
 
@@ -4354,6 +4833,12 @@
     const items = [];
     for (const d of state.decors) {
       if (inView(d.nx, d.ny)) items.push({ ny: d.ny, kind: 'decor', ref: d });
+    }
+    for (const c of state.abandonedCities) {
+      if (c.claimed) continue;
+      for (const h of c.houses) {
+        if (inView(h.nx, h.ny)) items.push({ ny: h.ny, kind: 'house', ref: h, faction: 'neutral' });
+      }
     }
     for (const f of state.fortresses) {
       for (const h of f.houses) {
@@ -5068,6 +5553,35 @@
     ctx.fillStyle = '#ffffff';
     ctx.fillText(countText, 0, -storyH + 1);
 
+    // Abandoned City Ring & Protected Interior Wall-Lock Badge
+    const towerCity = getUnclaimedCityForTower(t.id);
+    if (towerCity) {
+      ctx.strokeStyle = 'rgba(203, 213, 225, 0.85)';
+      ctx.lineWidth = Math.max(1.5, 2.1 * p.scale);
+      ctx.setLineDash([4, 3]);
+      ctx.beginPath();
+      ctx.ellipse(0, 2 * p.scale, r * 1.15, r * (isTopDownMode() ? 1.12 : 0.78), 0, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.setLineDash([]);
+    }
+
+    if (isTowerInteriorProtected(t, 'blue')) {
+      const sx = -r * 0.72, sy = -storyH - r * 0.35;
+      const sr = Math.max(7, 8.5 * p.scale);
+      ctx.fillStyle = 'rgba(15, 23, 42, 0.92)';
+      ctx.strokeStyle = '#fbbf24';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.arc(sx, sy, sr, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = '#fde047';
+      ctx.font = `900 ${Math.max(8, Math.round(9.5 * p.scale))}px system-ui, sans-serif`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('🛡', sx, sy + 0.5);
+    }
+
     // Specialized Tower Corner Badge (T / A / S / H / Z)
     if (def.badge) {
       const bx = r * 0.74, by = 4 * p.scale;
@@ -5548,6 +6062,7 @@
     state.jets = [];
     state.result = null;
     state.fortresses = [];
+    state.abandonedCities = [];
     state.siegeHold = null;
     syncSiegeStowedBanner();
     syncTopDownNavUI();
@@ -5816,7 +6331,7 @@
         state.pointer.mode = 'minimap';
         state.topCam.targetCx = Math.max(0.02, Math.min(0.98, (pos.x - mm.x) / mm.size));
         state.topCam.targetCy = Math.max(0.02, Math.min(0.98, (pos.y - mm.y) / mm.size));
-        if (state.topCam.targetZoom <= 1.04) state.topCam.targetZoom = isMegaMap() ? 2.2 : 1.5;
+        if (state.topCam.targetZoom <= 1.04) state.topCam.targetZoom = isMegaMap() ? getMegaDefaultZoom() : 1.5;
         clampTopCam();
         syncTopDownNavUI();
         return;
@@ -5981,7 +6496,7 @@
       const mm = getMiniMapRect();
       state.topCam.targetCx = Math.max(0.02, Math.min(0.98, (pos.x - mm.x) / mm.size));
       state.topCam.targetCy = Math.max(0.02, Math.min(0.98, (pos.y - mm.y) / mm.size));
-      if (state.topCam.targetZoom <= 1.04) state.topCam.targetZoom = isMegaMap() ? 2.2 : 1.5;
+      if (state.topCam.targetZoom <= 1.04) state.topCam.targetZoom = isMegaMap() ? getMegaDefaultZoom() : 1.5;
       clampTopCam();
       syncTopDownNavUI();
       return;
@@ -6390,7 +6905,7 @@
         e.preventDefault();
         state.topCam.keys[e.code] = true;
         if (state.topCam.targetZoom <= 1.04) {
-          state.topCam.targetZoom = isMegaMap() ? 2.2 : 1.5;
+          state.topCam.targetZoom = isMegaMap() ? getMegaDefaultZoom() : 1.5;
           clampTopCam();
           syncTopDownNavUI();
         }
@@ -6530,7 +7045,7 @@
   document.getElementById('btn-cam').addEventListener('click', () => {
     saveData.camMode = saveData.camMode === 'behind' ? 'topdown' : saveData.camMode === 'topdown' ? 'high' : 'behind';
     if (saveData.camMode === 'topdown') {
-      state.topCam.targetZoom = isMegaMap() ? 2.35 : 1.0;
+      state.topCam.targetZoom = isMegaMap() ? getMegaDefaultZoom() : 1.0;
       const blueStart = state.towers.filter(t => t.faction === 'blue').sort((a, b) => b.ny - a.ny)[0];
       state.topCam.targetCx = (isMegaMap() && blueStart) ? blueStart.nx : 0.5;
       state.topCam.targetCy = (isMegaMap() && blueStart) ? blueStart.ny : 0.5;
@@ -6550,7 +7065,7 @@
       state.topCam.panX = dx;
       state.topCam.panY = dy;
       // Instant responsive nudge on quick tap too!
-      if (state.topCam.targetZoom <= 1.04) state.topCam.targetZoom = isMegaMap() ? 2.2 : 1.5;
+      if (state.topCam.targetZoom <= 1.04) state.topCam.targetZoom = isMegaMap() ? getMegaDefaultZoom() : 1.5;
       const step = 0.09 / Math.max(1, state.topCam.targetZoom * 0.7);
       state.topCam.targetCx += dx * step;
       state.topCam.targetCy += dy * step;
@@ -6581,7 +7096,7 @@
       state.topCam.targetCy = 0.5;
     } else {
       const blueStart = state.towers.filter(t => t.faction === 'blue').sort((a, b) => b.ny - a.ny)[0];
-      state.topCam.targetZoom = isMegaMap() ? 2.35 : 1.65;
+      state.topCam.targetZoom = isMegaMap() ? getMegaDefaultZoom() : 1.65;
       state.topCam.targetCx = blueStart ? blueStart.nx : 0.5;
       state.topCam.targetCy = blueStart ? blueStart.ny : 0.5;
     }
@@ -6590,13 +7105,15 @@
   });
 
   document.getElementById('nav-zoom-in').addEventListener('click', () => {
-    state.topCam.targetZoom = Math.min(isMegaMap() ? 3.5 : 2.5, state.topCam.targetZoom + 0.35);
+    const zStep = getMegaGridN() >= 14 ? 0.50 : 0.35;
+    state.topCam.targetZoom += zStep;
     clampTopCam();
     syncTopDownNavUI();
   });
 
   document.getElementById('nav-zoom-out').addEventListener('click', () => {
-    state.topCam.targetZoom = Math.max(0.95, state.topCam.targetZoom - 0.35);
+    const zStep = getMegaGridN() >= 14 ? 0.50 : 0.35;
+    state.topCam.targetZoom -= zStep;
     clampTopCam();
     syncTopDownNavUI();
   });
@@ -6746,6 +7263,12 @@
       aiTimers: state.aiTimers,
       focusTowerId: state.cam.focusTowerId,
       topCam: { cx: state.topCam.cx, cy: state.topCam.cy, zoom: state.topCam.zoom },
+      abandonedCities: state.abandonedCities.map(c => ({
+        name: c.name,
+        towerIds: c.towerIds.slice(),
+        claimed: !!c.claimed,
+        claimedBy: c.claimedBy || null
+      })),
       fortressTurrets: savedTurrets,
       nextId,
       towers: state.towers,
@@ -6795,6 +7318,17 @@
       nextId = Math.max(nextId, (snap.nextId || 100) + 1);
       state.decors = generateDecorations(state.towers, state.walls);
       rebuildRoadPairs();
+      state.abandonedCities = (snap.abandonedCities || []).map(c => ({
+        id: nextId++,
+        name: c.name || 'Abandoned City',
+        towerIds: Array.isArray(c.towerIds) ? c.towerIds.slice() : [],
+        claimed: !!c.claimed,
+        claimedBy: c.claimedBy || null,
+        hull: [],
+        centroid: { nx: 0.5, ny: 0.5 },
+        houses: []
+      }));
+      refreshAbandonedCitiesGeometry();
       state.fortresses = [];
       state.fortressTurrets = snap.fortressTurrets || {};
       for (const t of Object.values(state.fortressTurrets)) {
@@ -6813,7 +7347,7 @@
       if (snap.topCam) {
         state.topCam.cx = state.topCam.targetCx = snap.topCam.cx ?? 0.5;
         state.topCam.cy = state.topCam.targetCy = snap.topCam.cy ?? 0.5;
-        state.topCam.zoom = state.topCam.targetZoom = snap.topCam.zoom ?? (snap.levelConfig.isMega100 ? 2.35 : 1.0);
+        state.topCam.zoom = state.topCam.targetZoom = snap.topCam.zoom ?? getMegaDefaultZoom();
         clampTopCam();
       }
 
